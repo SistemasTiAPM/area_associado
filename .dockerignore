@@ -24,3 +24,6 @@ frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 app/static/spa/
+# Atlas de anatomia (ADR-0028): o pipeline offline fica fora da imagem. Os ativos gerados
+# (frontend/public/atlas/) entram no contexto de propósito: o Vite os copia para o build.
+ferramentas/

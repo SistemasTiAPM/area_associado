@@ -27,11 +27,12 @@
 - `docs/REQUISITOS-minha-apm.md` — requisitos RF/RNF, integrações, modelo de dados, máquina de
   estados das solicitações, eventos de uso, perfil editável, flags, lacunas (v0.1, anterior à
   spec v2; o delta está no levantamento).
-- `docs/adr/` — decisões de arquitetura (ADR-0001..0027; 0018 solicitações v2 com 8 status, 0019 serviço
+- `docs/adr/` — decisões de arquitetura (ADR-0001..0028; 0018 solicitações v2 com 8 status, 0019 serviço
   de jobs, 0020 limites por contagem no banco, 0021 flags v2, 0022 usuário de banco do backoffice, 0023 espelho
   no CRM por incident/opportunity, 0024 paridade com o App APM: web lê o CRM, job escreve, conversa,
   0025 direitos do titular por anonimização feita pelo operador, 0026 consentimento versionado e perfil
-  declarado no servidor, 0027 RD Station em simulação e fila de ligações).
+  declarado no servidor, 0027 RD Station em simulação e fila de ligações, 0028 atlas de anatomia 3D
+  próprio com dados abertos, fora da spec v2, em prova de conceito).
   Mudança de decisão = ADR nova.
 - `docs/PENDENCIAS.md` e `docs/CONCLUIDO.md` — **toda entrega atualiza os dois**: item resolvido
   sai de PENDENCIAS e entra em CONCLUIDO com data e evidência; descoberta nova entra em PENDENCIAS.
@@ -46,7 +47,7 @@ Legenda: **[atual]** já implementado · **[alvo Fase N]** decidido e planejado,
 |--------|-----------|-------------|
 | **Linguagem** | Python 3.12 (`python:3.12-slim`) | Mesma base do `login_associado` e do `mcp_hub`. [atual] |
 | **Backend** | FastAPI 0.115 + Gunicorn 23 / workers Uvicorn | 2 workers, bind `0.0.0.0:8000`, `--timeout 60`. [atual] API JSON em `/api/v1` [atual: `sessao`, `uso`; demais recursos nas fases 2–8]. |
-| **Frontend** | **React 18 + Vite 8 + TypeScript 5.9** em `frontend/`, build em estágio Node (`node:24-bookworm-slim`, npm 11) do Dockerfile, saída em `app/static/spa/` | [atual] **Sem Node em runtime.** O estágio Node roda `npm run check` (typecheck, ESLint com as regras de CSP, Vitest) antes do build. Sem biblioteca de UI e sem Tailwind: componentes próprios + `tokens.css`. Todo `font-size` em `rem`; tamanho do texto em 3 passos por `data-fonte` no `<html>`, guardado no servidor (ADR-0026). Visual dos mockups da agência (ADR-0017): fontes Sora e JetBrains Mono self-hosted (OFL), cards de vidro, trilho em pílula. Ícones SVG próprios. React Router **7** (`react-router`), `basename="/area"` com URLs reais (sem `localStorage` de rota); navegação com destino dinâmico só por `lib/navegacao.ts` (ESLint). Modais em portal (`document.body`) com a raiz `inert`. ADR-0001. |
+| **Frontend** | **React 18 + Vite 8 + TypeScript 5.9** em `frontend/`, build em estágio Node (`node:24-bookworm-slim`, npm 11) do Dockerfile, saída em `app/static/spa/` | [atual] **Sem Node em runtime.** O estágio Node roda `npm run check` (typecheck, ESLint com as regras de CSP, Vitest) antes do build. Sem biblioteca de UI e sem Tailwind: componentes próprios + `tokens.css`. Todo `font-size` em `rem`; tamanho do texto em 3 passos por `data-fonte` no `<html>`, guardado no servidor (ADR-0026). Visual dos mockups da agência (ADR-0017): fontes Sora e JetBrains Mono self-hosted (OFL), cards de vidro, trilho em pílula. Ícones SVG próprios. React Router **7** (`react-router`), `basename="/area"` com URLs reais (sem `localStorage` de rota); navegação com destino dinâmico só por `lib/navegacao.ts` (ESLint). Modais em portal (`document.body`) com a raiz `inert`. ADR-0001. **Atlas de anatomia (ADR-0028, prova de conceito):** `three` 0.187.0 (versão exata), importado só por `src/atlas/cena.ts` no pedaço lazy da rota `/area/atlas`; GLB sem textura nem compressão (só `KHR_mesh_quantization`), para a CSP não mudar; ativos estáticos em `/static/spa/atlas/` conferidos por tamanho e sha256; flag `atlas_anatomia` e rota `foraDoMenu`. |
 | **Páginas Jinja2** | `/auth/*`, `stub_login` (só testes), `erro`, `/verificar/{token}` | [atual] Só as páginas fora da SPA; `/` não tem página (redireciona ao Login APM ou a `/area`). `/verificar/{token}` usa o visual do mockup (`entrada.css`, Sora). A página de entrada (`entrada.html`) fica **guardada sem rota** desde 2026-10-20, por decisão do usuário. `boot.js` removido. Stub e erro no visual antigo (Neo Sans) até P-24. |
 | **Autenticação** | OIDC Authorization Code + PKCE S256, client **confidencial** (`client_secret_basic`) | [atual] `app/oidc.py` com `httpx` + `pyjwt` (RS256 fixo, `iss`/`aud`/`nonce`/`exp`/`auth_time` obrigatórios). **Sem refresh token**: sessão própria; expirou → SSO silencioso no IdP. [atual] Escopo `carteirinha` (tipo, situação, CRM, UF, filiação); sem tipo ou situação o login é recusado (ADR-0016). O client do IdP precisa permitir o escopo (P-09). |
 | **Back-channel IdP** | `http://login_associado:8000` na `rede_publica`, header `Host: login.apm.org.br` | [atual] Evita hairpin via Cloudflare e a zona `oauth_token` (3 r/s) do edge. `iss` continua `https://login.apm.org.br`. |
@@ -98,7 +99,10 @@ app/
                    # rd (enviar_rd, sincronizar_rd), ligacoes (fila diária da Central)
   templates/       # base, erro, stub_login (com persona; só testes), verificar; entrada (guardada, sem rota)
   static/          # style.css, fonts.css (Neo Sans), logo, favicons; entrada.css + Sora (sem rota); spa/ = build (gitignored)
-frontend/          # Vite + React + TS: src/{styles,api,shell,components,pages,state,lib,test}, e2e/ (Playwright)
+frontend/          # Vite + React + TS: src/{styles,api,shell,components,pages,state,lib,test,atlas}, e2e/ (Playwright);
+                   # public/atlas/ = ativos do atlas gerados pelo pipeline (gitignored)
+ferramentas/atlas/ # pipeline OFFLINE do atlas (fora da imagem): fontes/ (terceiros + licenças + sha256), preparar.py,
+                   # converter.mjs, sistemas.json, relatórios; operação em docs/ATLAS.md
 scripts/           # db_check.py (TLS, grants, allowlist de UPDATE), check_oidc.py, csp_check.py, check_hub.py, check_rd.py;
                    # do OPERADOR (credencial administrativa): anonimizar_titular.sql, retencao.sql (docs/RETENCAO.md)
 sql/               # 000–002 base; 003 feature_flag, 004 evento_uso, 005 associado, 006 associado_perfil,
@@ -107,8 +111,9 @@ sql/               # 000–002 base; 003 feature_flag, 004 evento_uso, 005 assoc
                    # 015 espelho no CRM, 016 paridade com o App (tipos, solicitacao_mensagem, solicitacao_leitura,
                    # flag solicitacoes_crm), 017 P13 (consentimento_texto, consentimento, perfil_declarado,
                    # pergunta_perfil, titular_pedido, associado.anonimizado_em, flag perfil_preferencias),
-                   # 018 RD Station (rd_contato_sync, motivo de supressão `preferencia`)
-                   # (UPDATE por tabela ou por coluna; allowlist em scripts/db_check.py; 019+ reservadas)
+                   # 018 RD Station (rd_contato_sync, motivo de supressão `preferencia`),
+                   # 019 flag atlas_anatomia (só a linha em feature_flag; sem tabela nem GRANT)
+                   # (UPDATE por tabela ou por coluna; allowlist em scripts/db_check.py; 020+ reservadas)
 tests/             # unidades sem rede/banco + integração com MySQL real (marcador `mysql`, TESTE_DB_*)
 deploy/nginx_porteiro/
 docs/              # SPEC, REQUISITOS, PENDENCIAS, CONCLUIDO, adr/, PROVISIONAMENTO, CUTOVER, ACESSO-CONSTRUCAO
@@ -256,5 +261,5 @@ Invariantes: código pronto para produção (erros, bordas, segurança, desempen
 **Sentinela tem precedência**; mudança fora do escopo aprovado exige novo plano.
 
 ---
-*Criado em 2026-10-01. Revisado em 2026-11-27 (Onda 3, rodada 2: RD Station em simulação e fila de ligações — ADR-0027, `sql/018`, `docs/CONTRATO-RD.md`). Revisado em 2026-11-19 (Onda 3, rodada 1: P13 Perfil e privacidade — ADR-0025 e ADR-0026, `sql/017`, tipografia em `rem`). Revisado em 2026-11-13 (ADR-0024: solicitações em paridade com o App APM — web lê o CRM, job escreve, conversa; `sql/016`). Revisado em 2026-10-30 (plano de execução em 7 ondas; ADR-0018..0022; Ondas 1 e 2 executadas: solicitações, Ajuda, carteirinha com revogação, jobs, React Router 7). Revisado em 2026-10-29 (spec v2 da agência e levantamento técnico como documentos que governam; skills de prontidão em `.claude/skills/`). Revisado em 2026-10-17 (Fase 0 da Minha APM: stack SPA, mcp_hub, jobs,
+*Criado em 2026-10-01. Revisado em 2026-12-16 (atlas de anatomia 3D em prova de conceito, fora das ondas — ADR-0028, `sql/019`, `docs/ATLAS.md`, `ferramentas/atlas/`). Revisado em 2026-11-27 (Onda 3, rodada 2: RD Station em simulação e fila de ligações — ADR-0027, `sql/018`, `docs/CONTRATO-RD.md`). Revisado em 2026-11-19 (Onda 3, rodada 1: P13 Perfil e privacidade — ADR-0025 e ADR-0026, `sql/017`, tipografia em `rem`). Revisado em 2026-11-13 (ADR-0024: solicitações em paridade com o App APM — web lê o CRM, job escreve, conversa; `sql/016`). Revisado em 2026-10-30 (plano de execução em 7 ondas; ADR-0018..0022; Ondas 1 e 2 executadas: solicitações, Ajuda, carteirinha com revogação, jobs, React Router 7). Revisado em 2026-10-29 (spec v2 da agência e levantamento técnico como documentos que governam; skills de prontidão em `.claude/skills/`). Revisado em 2026-10-17 (Fase 0 da Minha APM: stack SPA, mcp_hub, jobs,
 regras 13–21, Integrador; Fase 1: fundação implementada, marcadores [atual]; Fase 2a: perfil, carteirinha, regras 22–23). Revisado em 2026-10-19 (Fase 2b: hub implementado, regra 21 com o endereço e a escrita incerta). Revisado em 2026-10-20 (landing de entrada; visual dos mockups da agência, ADR-0017, regra 13). Atualizar ao mudar stack, fronteiras de módulo ou regras de segurança.*

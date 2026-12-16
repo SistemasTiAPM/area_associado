@@ -30,6 +30,77 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-16 — P-97 (parcial): ativos do atlas gerados, `sql/019` aplicada e flag ligada em produção
+
+Feito pelo William (operador) em 16/12, com a imagem `13f92574` no ar (sem o atlas). Da P-97 restam o
+deploy e a medição.
+
+- **📦 Ativos gerados neste host** (`npm ci`, `preparar.py`, `converter.mjs`): 1.658 estruturas, 1.081 nomes
+  (65,2 %), leve 9,0 MB, detalhado 27,8 MB, 29 arquivos. Os sha do manifesto são os mesmos da imagem testada
+  (`indice` `783696eb…`, `esqueleto-leve` `557bf47f…`): a geração é determinística, como previsto.
+- **🗄️ `sql/019_atlas_anatomia.sql` aplicada em produção.** sha256 conferido (`9fea0a1a…3e82`) e registrado
+  em `schema_migrations`. `db_check` na imagem em produção: `resultado : conforme`, 26 tabelas, migrações
+  001–017 e 019 (a `sql/018` segue pendente, P-90; uma não depende da outra).
+- **Flag `atlas_anatomia` ligada** (conferido na tabela: `ligada = 1`). **Sem efeito por enquanto:** a
+  imagem `13f92574` não conhece a flag nem tem a rota; `/static/spa/atlas/manifesto.json` em produção
+  responde 404. Quando o deploy entrar, a rota abre na hora para quem tiver o endereço.
+
+## 2026-12-16 — Atlas de anatomia 3D: prova de conceito (ADR-0028, `sql/019`; fora das ondas)
+
+Ideia do William (EasyAnat como referência); plano aprovado por ele em 16/12, com três decisões: v1 = modelo
+3D com busca, nomes em português como rascunho com aviso, prova de conceito antes. **Commit em 16/12, a pedido do William; deploy a seguir.**
+A `sql/019` foi aplicada no mesmo dia (entrada acima). Não fecha pendência: abre P-91 a P-97.
+
+- **🔌 Integrador — fontes e pipeline (`ferramentas/atlas/`, fora da imagem):** captura datada das fontes com
+  sha256 e o texto de cada licença (`fontes/FONTES.md`): BodyParts3D 4.0 (CC BY 4.0), tabela de termos TA2 do
+  Z-Anatomy (CC BY-SA 4.0 na captura, commit fixado; nenhuma malha deles) e Wikidata (CC0) como ponte.
+  `preparar.py` confere os resumos, baixa o zip de malhas com sha fixado, escolhe o conceito mais específico
+  de cada elemento, classifica em 12 sistemas e junta os nomes; `converter.mjs` solda, simplifica e quantiza,
+  e grava um GLB por sistema em dois níveis, com manifesto de tamanho e sha256. Saída determinística.
+- **🎨 Vitrine — página `/area/atlas`:** `three` 0.187.0 só em `src/atlas/cena.ts` (pedaço lazy); modelo com
+  redesenho sob demanda, seleção por toque, isolar, ocultar, enquadrar; busca sem acento, lista por sistema,
+  ficha com português, latim, inglês, lado e a origem do nome; botões para girar e aproximar (tudo o que o
+  modelo faz também se faz por teclado); sem WebGL 2 ou com perda de contexto, a consulta por texto continua.
+  Aviso fixo de prévia e de nomes em revisão; "Créditos e licenças" com as duas atribuições. Rota fora dos
+  menus (`foraDoMenu`).
+- **🛡️ Sentinela — revisão:** CSP inalterada (GLB sem textura nem compressão, sem WASM, sem `blob:`);
+  ativos só da própria origem, sem cookie e sem seguir redirect, conferidos por tamanho e sha256 antes do
+  uso; nome de arquivo do manifesto validado; endereços das licenças como texto (allowlist de links
+  inalterada); a medição não leva nada do que foi consultado.
+- **⚙️ Maestro — flag e analytics:** `atlas_anatomia` em `FLAGS_CONHECIDAS`, `ChaveFlag` e seed; ação
+  `atlas_medicao` (origem `ui`, 8 chaves tipadas) no catálogo, em `AcaoUi` e no REQUISITOS §8; OpenAPI
+  regenerado. Nenhum endpoint, nenhuma mudança no backend além dessas duas listas.
+- **🗄️ Atlas — `sql/019_atlas_anatomia.sql`** (sha256 `9fea0a1a…3e82`): uma linha em `feature_flag`,
+  desligada; sem tabela nem GRANT. Ensaiada em MySQL 8.4 descartável, 000→019, e reaplicada sem erro.
+- **📦 Estivador:** `ferramentas/` fora do contexto do Docker; `.cache`, `node_modules` do pipeline e
+  `frontend/public/atlas/` fora do git; `docs/ATLAS.md` (gerar, construir, ligar, ler a medição);
+  `docs/PROVISIONAMENTO.md` §2.10.
+
+**Defeitos achados pelos testes e corrigidos antes de fechar:** (1) a lista de sugestões da busca abria por
+baixo do card seguinte (e2e); (2) a medição só saía ao trocar de página dentro da área ou depois de 3 s de
+arrasto — quem fechasse a aba não deixaria dado nenhum; agora sai também ao ocultar ou fechar a aba, com
+`keepalive` (conferido no banco de teste); (3) o nome acessível do botão "Ver as estruturas de…" saía
+colado (Vitest); (4) dois testes de backend com a contagem de flags fixa.
+
+| Verificação (16/12) | Resultado |
+|---|---|
+| Pipeline | 2.234 elementos → 1.658 estruturas em 13 sistemas (1 sem sistema). Leve: 842.682 triângulos, **9,0 MB** (gzip 5,8); detalhado: 2.819.840 triângulos, 27,8 MB (gzip 20,0). Origem: 6.681.030 triângulos |
+| Nomes em português | **1.081 (65,2 %)** com nome próprio (227 pela ponte, 851 pelo nome, 3 Wikidata); 195 só do grupo; 382 só em inglês |
+| `pytest` com MySQL 8.4 real (000–019) | 639 coletados, rc=0 (1 novo: payload de `atlas_medicao`) |
+| Front: `tsc -b`, ESLint, Vitest | limpos; 293 testes em 30 arquivos (64 novos: índice 24, download 17, página 23) |
+| Build da imagem (`DOCKER_BUILDKIT=0`, tag de teste) | ok, com `npm run check` e OpenAPI em dia. `index-….js` **237,6 kB** (limite 250); `Atlas-….js` 671,3 kB (169,1 kB com gzip), só na rota. Camada da SPA: 0,7 → 40,3 MB |
+| `scripts.csp_check` e `scripts.db_check` no container de teste | `resultado : conforme` nos dois (27 tabelas) |
+| e2e Playwright, flag **desligada** | 52 passaram, 14 pulados: `/area/atlas` dá "Página não encontrada" e nenhum ativo é pedido |
+| e2e Playwright, flag **ligada** | 52 passaram, 14 pulados; 0 CSP, 0 axe; `e2e/atlas.spec.ts` nos 3 viewports: o modelo desenha (WebGL 2 por software), busca → ficha → isolar, sistema desligado é baixado sob demanda, GLB com `?v=` e `immutable`, medição recebida pelo servidor (202) |
+| Conferência visual | capturas do e2e: esqueleto de frente e em pé, artérias sobre o esqueleto, fêmur isolado com a cor de seleção |
+
+**Não verificado:** nada em aparelho real — primeira imagem em 4G, quadros por segundo e memória no iPhone
+são justamente o que a prova quer medir (P-97); os números de carga do e2e são de máquina local com WebGL
+por software e não valem como medida. WebKit não roda neste host. Compressão dos `.glb` na borda (P-95).
+Limites conhecidos: só o corpo masculino; 34,8 % das estruturas sem nome próprio em português; nomes sem
+revisão da área científica (P-92); os ativos não estão no git, então a imagem só leva o atlas se o pipeline
+rodar antes do build (P-94).
+
 ## 2026-11-27 — P-87 (parcial): `sql/017` aplicada e vhost de P13 no porteiro
 
 Feito pelo William (operador) em 27/11, com o deploy `13f92574` já no ar. Da P-87 resta só ligar

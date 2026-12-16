@@ -24,6 +24,7 @@ export const FLAGS_DESLIGADAS: Record<ChaveFlag, boolean> = {
   lgpd_consentimentos: false,
   solicitacoes_crm: false,
   perfil_preferencias: false,
+  atlas_anatomia: false,
 };
 
 export function fabricarSessao(parcial: Partial<Omit<Sessao, 'associado' | 'flags' | 'config'>> & {

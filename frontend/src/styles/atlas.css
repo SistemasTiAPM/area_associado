@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Atlas de anatomia (ADR-0028). Carregado só com a página (pedaço lazy).
+   Só tokens: nenhum hex aqui. Tamanhos de texto em rem.
+   ========================================================================== */
+.atlas {
+  display: grid;
+  gap: var(--gap-secao);
+}
+
+.atlas__aviso {
+  margin: 0;
+}
+
+.atlas__grade {
+  display: grid;
+  gap: var(--gap-cards);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .atlas__grade {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  }
+}
+
+/* ---------------------------------------------------------------- palco 3D */
+.atlas__palco {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+@media (min-width: 1024px) {
+  .atlas__palco {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+.atlas__tela {
+  position: relative;
+  height: min(62vh, 560px);
+  min-height: 300px;
+  border: 1px solid var(--atlas-palco-borda);
+  border-radius: var(--raio-subcard);
+  background: var(--atlas-palco);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .atlas__tela {
+    height: min(72vh, 760px);
+  }
+}
+
+.atlas__tela--oculta {
+  display: none;
+}
+
+.atlas__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* O arrasto é do modelo, não da página (o OrbitControls também define isto por CSSOM). */
+  touch-action: none;
+  cursor: grab;
+}
+
+.atlas__canvas:active {
+  cursor: grabbing;
+}
+
+.atlas__controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atlas__controle {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: var(--fs-pequeno);
+}
+
+.atlas__sem-modelo,
+.atlas__isolada {
+  margin: 0;
+}
+
+.atlas__isolada {
+  font-size: var(--fs-pequeno);
+  color: var(--ink-700);
+}
+
+/* ------------------------------------------------------------------ painel */
+.atlas__painel {
+  display: grid;
+  gap: var(--gap-cards);
+  min-width: 0;
+}
+
+.atlas__bloco {
+  display: grid;
+  gap: 12px;
+  padding: var(--pad-card);
+}
+
+/* Cada card de vidro é um contexto de empilhamento: sem isto a lista de sugestões da busca
+   abriria por baixo do card seguinte. */
+.atlas__bloco--busca {
+  position: relative;
+  z-index: 2;
+}
+
+.atlas__titulo-bloco {
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.atlas__dica {
+  margin: 0;
+  font-size: var(--fs-pequeno);
+  color: var(--ink-500);
+}
+
+.atlas__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul-texto);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  min-height: 24px;
+}
+
+.atlas__link:hover {
+  color: var(--navy-900);
+}
+
+/* ------------------------------------------------------------------- ficha */
+.atlas__ficha {
+  display: grid;
+  gap: 12px;
+}
+
+.atlas__nome {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--navy-900);
+  overflow-wrap: anywhere;
+}
+
+.atlas__dados,
+.atlas__medicao {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  font-size: var(--fs-pequeno);
+}
+
+.atlas__dados dt,
+.atlas__medicao dt {
+  color: var(--ink-500);
+}
+
+.atlas__dados dd,
+.atlas__medicao dd {
+  margin: 0;
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+}
+
+.atlas__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- sistemas */
+.atlas__sistemas,
+.atlas__niveis {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.atlas__lista-sistemas,
+.atlas__estruturas {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas__sistema {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.atlas__sistema:last-child {
+  border-bottom: 0;
+}
+
+.atlas__sistema-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.atlas__sistema-rotulo,
+.atlas__nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-size: var(--fs-base);
+  color: var(--ink-900);
+  cursor: pointer;
+}
+
+.atlas__sistema-rotulo input,
+.atlas__nivel input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--navy-900);
+}
+
+.atlas__sistema-meta {
+  font-size: var(--fs-meta);
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.atlas__cor {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--atlas-palco-borda);
+  border-radius: var(--raio-pill);
+  background: var(--atlas-outros);
+}
+
+.atlas__cor--esqueleto { background: var(--atlas-esqueleto); }
+.atlas__cor--musculos { background: var(--atlas-musculos); }
+.atlas__cor--arterias { background: var(--atlas-arterias); }
+.atlas__cor--veias { background: var(--atlas-veias); }
+.atlas__cor--coracao { background: var(--atlas-coracao); }
+.atlas__cor--nervoso { background: var(--atlas-nervoso); }
+.atlas__cor--respiratorio { background: var(--atlas-respiratorio); }
+.atlas__cor--digestorio { background: var(--atlas-digestorio); }
+.atlas__cor--urogenital { background: var(--atlas-urogenital); }
+.atlas__cor--sentidos { background: var(--atlas-sentidos); }
+.atlas__cor--glandulas { background: var(--atlas-glandulas); }
+.atlas__cor--pele { background: var(--atlas-pele); }
+
+.atlas__estado {
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--ink-500);
+}
+
+.atlas__estado--erro {
+  color: var(--erro-fg);
+}
+
+.atlas__abrir-lista {
+  justify-self: start;
+  font-size: var(--fs-meta);
+}
+
+.atlas__estruturas {
+  max-height: 320px;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-controle);
+  overflow-y: auto;
+}
+
+.atlas__estruturas[hidden] {
+  display: none;
+}
+
+.atlas__estrutura {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-900);
+  font: inherit;
+  font-size: var(--fs-pequeno);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.atlas__estrutura:hover {
+  background: var(--gray-100);
+}
+
+.atlas__estrutura[aria-current='true'] {
+  background: var(--amber-100);
+  color: var(--amber-texto);
+  font-weight: 600;
+}
+
+.atlas__rodape {
+  margin: 0;
+  font-size: var(--fs-pequeno);
+}
+
+/* ---------------------------------------------------------------- créditos */
+.atlas__creditos {
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-pequeno);
+  color: var(--ink-700);
+}
+
+.atlas__creditos h3 {
+  margin: 8px 0 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.atlas__creditos p,
+.atlas__creditos ul {
+  margin: 0;
+}
+
+.atlas__creditos ul {
+  padding-left: 18px;
+}
+
+.atlas__endereco {
+  font-family: var(--fonte-mono);
+  font-size: var(--fs-meta);
+  overflow-wrap: anywhere;
+}

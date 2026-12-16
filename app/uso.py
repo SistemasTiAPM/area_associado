@@ -263,6 +263,12 @@ CATALOGO: dict[str, Acao] = {
     "erro_exibido": _a("rota", "ui", codigo=_SLUG, request_id=_HEX16, rota=_ROTA),
     "vitais_web": _a("rota", "ui", lcp=_numero(60_000, 1), inp=_numero(60_000, 1), cls=_numero(10, 3), rota=_ROTA),
     "erro_js": _a("rota", "ui", tipo=_SLUG, rota=_ROTA),
+    # Atlas de anatomia (ADR-0028): medição de carga e fluidez no aparelho do associado.
+    # Só números e classes; nada sobre o que a pessoa consultou.
+    "atlas_medicao": _a("rota", "ui", classe=_enum("celular", "tablet", "desktop"),
+                        nivel=_enum("leve", "detalhado"), webgl=_enum("2", "1", "ausente"),
+                        sistemas=_int_ate(32), ms_primeiro_quadro=_int_ate(600_000),
+                        qps=_int_ate(240), mb_baixados=_int_ate(512), triangulos_mil=_int_ate(20_000)),
 }
 
 ACOES_UI: frozenset[str] = frozenset(nome for nome, a in CATALOGO.items() if "ui" in a.origens)

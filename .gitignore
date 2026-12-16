@@ -18,3 +18,8 @@ frontend/playwright-report/
 app/static/spa/
 # Estado do scripts/deploy.sh (sha da imagem anterior, para rollback).
 .deploy-anterior
+# Atlas de anatomia (ADR-0028): o pipeline offline baixa as malhas de origem e gera os ativos.
+# Nada disso vai para o git: refaz-se com `ferramentas/atlas` (docs/ATLAS.md).
+ferramentas/atlas/.cache/
+ferramentas/atlas/node_modules/
+frontend/public/atlas/

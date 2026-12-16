@@ -330,6 +330,26 @@ docker compose exec area-associado python -m scripts.db_check   # resultado : co
 O envio ao RD continua desligado depois disso: precisa de `RD_MODE=real` com as três credenciais no
 `.env.jobs` e da flag `comunicacao_outbox` — os dois só depois da P-46 (`docs/CONTRATO-RD.md`).
 
+### 2.10 Atlas de anatomia — `sql/019_atlas_anatomia` (2026-12-16, ADR-0028)
+
+Só uma linha em `feature_flag`: `atlas_anatomia`, **desligada**. Sem tabela, sem coluna, sem GRANT.
+**Reaplicável** (a reexecução só atualiza a descrição; nunca mexe em `ligada`). Pode ser aplicada antes ou
+depois do deploy: sem ela a flag não existe e a rota `/area/atlas` responde "Página não encontrada".
+
+```bash
+cd /home/ubuntu/area_associado
+M="mysql --defaults-extra-file=$HOME/.rds-admin.cnf --ssl-mode=REQUIRED area_associado"
+sha256sum sql/019_atlas_anatomia.sql   # 9fea0a1a9103cb7071a5d4478ca9b6d264face1372d3f6da053bfa182f1d3e82
+$M < sql/019_atlas_anatomia.sql && \
+$M -e "INSERT INTO schema_migrations (versao, arquivo, sha256) VALUES ('019','019_atlas_anatomia.sql','9fea0a1a9103cb7071a5d4478ca9b6d264face1372d3f6da053bfa182f1d3e82');" && \
+echo "OK 019"
+$M -e "SELECT chave, ligada FROM feature_flag WHERE chave = 'atlas_anatomia';"   # atlas_anatomia  0
+docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; migracoes … 019
+```
+
+Ligar a flag é outro passo, só na janela de medição da prova de conceito (`docs/ATLAS.md` §4). Abrir a
+todos os associados depende do parecer jurídico (P-91).
+
 ## 3. Conferir
 
 ```bash

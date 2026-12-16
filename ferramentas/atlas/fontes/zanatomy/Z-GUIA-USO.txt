@@ -1,0 +1,80 @@
+﻿‘Z-ANATOMY’
+THE LIBRE 3D ATLAS OF ANATOMY
+HOW TO USE, SUPPORT 
+AND COLLABORATE 
+  
+
+
+Z-Anatomy offers different ways to use its anatomical models, depending on your needs. Licences vary by publication date:
+* Before 2027: CC BY-SA 4.0.
+* From 2027 onwards: CC BY-NC-SA 4.0.
+Please consult the full licensing document before starting your project. The options below explain the permitted uses under each licence.
+________________
+
+
+1: I WANT TO REPORT AN ERROR OR SUGGEST A CORRECTION
+Please add a comment directly in the lexicon spreadsheets, on the row of the structure concerned. Include the name of the structure, a description of the issue (model, name, definition or translation), and a reference if possible (atlas, article, image).
+
+FOR THE HUMAN MODEL:
+Please right click and add your comment in the corresponding line of the Terminologia Anatomia (TA2-2019).
+
+FOR A (NON-HUMAN) ANIMAL MODEL:
+Please right click and add your comment in the corresponding line of the Nomina Anatomica Veterinaria (NAV).
+Comments let us track and process corrections efficiently. Please do not send corrections by email: we cannot handle them that way. 
+2: I WANT TO INTEGRATE Z-ANATOMY IMAGES INTO MY OWN SOLUTION
+You can use Z-Anatomy to export your own images and videos, subject to the licence of the model they come from. This means that their diffusive nature (ShareAlike) will affect the resulting combination.
+For the human model only, you can request an exception from Gauthier Kervyn and pay a fee to integrate exported images and videos into proprietary media. This exception is not available for the cat model. 
+
+Pricing (per image or per video): 1–10 units: €150 each · 11–50 units: €100 each · 51+ units: €75 each. Variants of the same image or video (resolutions, crops, languages, platform formats) count as one unit.
+Terms: non-exclusive, worldwide and perpetual for the listed content; limited to the media and channels stated in the licence; non-transferable and without the right to sublicense. Extracting or redistributing the 3D model itself is not allowed. Attribution to Z-Anatomy and BodyParts3D remains required.
+Process: send us the list of content to be covered and its intended use. We send you a quote, then an invoice. Once payment is received, we send you the written licence.
+________________
+
+
+3: I WANT TO INTEGRATE Z-ANATOMY 3D MODEL INTO A COMMERCIAL APPLICATION
+Under the ShareAlike licence, integrating the model into an application made to read it requires sharing the modified model and the code of this application under the same licence. The code that depends on the model and no longer works without it is a derivative and must be shared. The environment it runs in (a platform, a website, an information system), if it is independent and makes sense without the model, is not. 
+
+From 2027, commercial use also requires a licence.
+For the human model only, you can request a paid commercial licence from Gauthier Kervyn, which also supports the continued development of Z-Anatomy. It allows you to keep your application and its content proprietary, distribute it through app stores, and use current and future versions of the human model commercially.
+Pricing: €3,000 per year, renewable.
+Terms: limited to the application and company named in the licence; non-transferable and without the right to sublicense. Extracting or redistributing the 3D model itself is not allowed. Attribution to Z-Anatomy and BodyParts3D remains required in the application.
+Third-party components remain under their own licences and are not covered by this commercial licence.
+All commercial permissions must be granted in writing.
+________________
+
+
+4: I NEED A SPECIFIC SEGMENTATION, ANATOMICAL MODEL OR MODIFICATION
+You can commission Z-Anatomy to carry out the work.
+Contact us with a description of your needs, intended use, technical specifications, deadline and approximate budget.
+We will assess feasibility and provide a proposal with the scope, schedule and price.
+Commissioned work remains subject to the existing licensing principles. It does not grant exclusive ownership or remove ShareAlike requirements.
+Commissioned work on the human model can be combined with a licence under options 1 or 2. 
+________________
+
+
+5: I WANT TO SUPPORT Z-ANATOMY FINANCIALLY
+OUR CROWDFUNDING CAMPAIGN
+‘Z-Anatomy: towards high-quality open-source 3D anatomy’ (Coming soon)
+Help us fund three months of work to improve and finalise the Z-Anatomy male anatomical model, for open and rigorous 3D anatomy.
+DONATIONS, ESPECIALLY FROM THE UNITED STATES
+You can make a one-time or recurring donation via our project’s page on Software in the Public Interest (SPI), helping fund development, maintenance and infrastructure.
+You can support ongoing collective funding campaigns to help develop new anatomical models and share their development costs.
+________________
+
+
+6: I WANT Z-ANATOMY AS A PARTNER IN A FUNDED PROJECT
+Are you preparing an Erasmus+, Horizon Europe or other funding application in anatomy, health education, research or 3D technologies? You can invite Z-Anatomy to join your consortium.
+We can contribute to improving the existing models and develop new models and functions.
+We welcome academic, clinical, research and industry coordinators or partners. 
+________________
+
+
+7: I WANT TRAINING OR TECHNICAL ASSISTANCE
+Z-Anatomy offers training and technical support covering model use, navigation, adaptation and educational workflows.
+Contact us with your needs, target audience, number of participants and preferred dates. We will propose a suitable format and price.
+________________
+
+
+NOT SURE WHICH OPTION IS RIGHT FOR YOU?
+Simply contact us and describe what you want to achieve. We will help identify the most appropriate way to use Z-Anatomy or collaborate with the project.
+Contact: gauthier.kervyn@z-anatomy.com

@@ -1,0 +1,9 @@
+SELECT ?item ?ta98 ?fma ?ta2 ?la ?en ?pt ?ptbr WHERE {
+  ?item wdt:P1323 ?ta98 .
+  OPTIONAL { ?item wdt:P1402 ?fma }
+  OPTIONAL { ?item wdt:P7173 ?ta2 }
+  OPTIONAL { ?item rdfs:label ?la FILTER(LANG(?la)="la") }
+  OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en)="en") }
+  OPTIONAL { ?item rdfs:label ?pt FILTER(LANG(?pt)="pt") }
+  OPTIONAL { ?item rdfs:label ?ptbr FILTER(LANG(?ptbr)="pt-br") }
+}

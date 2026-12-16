@@ -2294,7 +2294,7 @@
             "additionalProperties": {
               "type": "boolean"
             },
-            "description": "Chaves: mensalidade_zero, fatura_valor, patrocinio, clube_economia, comunidade_posts, wallet, erp_financeiro, totalpass, notificacoes, encaminhamento_parceiro, reservas, inscricoes, comunicacao_outbox, cancelamento_online, lgpd_consentimentos, solicitacoes_crm, perfil_preferencias.",
+            "description": "Chaves: mensalidade_zero, fatura_valor, patrocinio, clube_economia, comunidade_posts, wallet, erp_financeiro, totalpass, notificacoes, encaminhamento_parceiro, reservas, inscricoes, comunicacao_outbox, cancelamento_online, lgpd_consentimentos, solicitacoes_crm, perfil_preferencias, atlas_anatomia.",
             "title": "Flags",
             "type": "object"
           },

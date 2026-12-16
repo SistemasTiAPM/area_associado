@@ -27,6 +27,11 @@ export interface Rota {
   /** Separada visualmente na sidebar (spec: "Onboarding acadêmico"). */
   separada?: boolean;
   /**
+   * Fora do menu lateral e da barra inferior: a rota existe e abre pela URL, mas não é
+   * anunciada. Usado em prova de conceito (atlas de anatomia, ADR-0028).
+   */
+  foraDoMenu?: boolean;
+  /**
    * Aceita um segmento a mais (`/beneficios/{slug}`, `/solicitacoes/{uuid}`, `/eventos/{id}`).
    * `publica`: o identificador é de catálogo (slug) e pode ir ao analytics, truncado.
    * `pessoal`: o identificador aponta para um dado do associado (protocolo) e é omitido
@@ -49,6 +54,16 @@ export const ROTAS: readonly Rota[] = [
   { id: 'solicitacoes', caminho: 'solicitacoes', titulo: 'Minhas solicitações', chamada: 'Acompanhe cada protocolo em um só lugar.', icone: 'caixa', subRota: 'pessoal', recurso: 'solicitacoes' },
   // P14 (TI-22): no rodapé do menu, junto de "Meu perfil"; fora da barra inferior.
   { id: 'ajuda', caminho: 'ajuda', titulo: 'Ajuda', chamada: 'Perguntas frequentes, canais da Central e pedidos comuns.', icone: 'ajuda', recurso: 'ajuda' },
+  // Prova de conceito (ADR-0028): só com a flag ligada e só por quem conhece o endereço.
+  {
+    id: 'atlas',
+    caminho: 'atlas',
+    titulo: 'Atlas de anatomia',
+    chamada: 'O corpo humano em 3D, para consultar quando precisar.',
+    icone: 'estetoscopio',
+    flag: 'atlas_anatomia',
+    foraDoMenu: true,
+  },
   {
     id: 'onb',
     caminho: 'onboarding',
@@ -73,6 +88,11 @@ export function rotaVisivel(rota: Rota, sessao: Sessao): boolean {
   if (rota.flag && !sessao.flags[rota.flag]) return false;
   if (rota.somenteTipo && sessao.associado.tipo !== rota.somenteTipo) return false;
   return true;
+}
+
+/** Rota que aparece nos menus: visível para a sessão e não marcada como `foraDoMenu`. */
+export function rotaNoMenu(rota: Rota, sessao: Sessao): boolean {
+  return !rota.foraDoMenu && rotaVisivel(rota, sessao);
 }
 
 /** Recurso da rota pronto no servidor (sem `recurso` = sempre pronto; ausente na sessão = não pronto). */

@@ -2102,6 +2102,7 @@ exibido no Meu valor (derivável), propriedades pessoais por linha.
 | 47 | `erro_exibido` | — (indicador 14) | `rota` | toast de erro exibido | `codigo`, `request_id` | ui | SH-09, PE-08 |
 | 48 | `vitais_web` | — (indicador 14: LCP) | `rota` | RUM próprio (`web-vitals` self-hosted) | `lcp`, `inp`, `cls` numéricos, `disp` | ui | RNF-12 |
 | 49 | `erro_js` | — (indicador 14: erros de JS) | `rota` | `window.onerror`/`unhandledrejection` | `tipo`, `arquivo` (sem stack com PII) | ui | RNF-17 |
+| 50 | `atlas_medicao` | — (fora da spec v2; ADR-0028) | `rota` | atlas de anatomia: uma medição por visita, depois de alguns segundos de arrasto do modelo ou, o que vier antes, ao ocultar ou fechar a aba; nada do que foi consultado | `classe` ∈ {celular, tablet, desktop}, `nivel` ∈ {leve, detalhado}, `webgl` ∈ {2, 1, ausente}, `sistemas`, `ms_primeiro_quadro`, `qps`, `mb_baixados`, `triangulos_mil` (inteiros) | ui | ADR-0028 |
 
 Fora de `evento_uso`, por desenho: `login` (`evento_log` `login_ok`/`login_falha`; indicadores 1 e
 14 leem de lá), supressões e envios de comunicação (`comunicacao_*`), leituras de dado pessoal

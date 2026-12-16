@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { ConteudoAvatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
-import { ROTAS, destino, rotaVisivel, type Rota } from '../rotas';
+import { ROTAS, destino, rotaNoMenu, rotaVisivel, type Rota } from '../rotas';
 import { useSessao } from '../state/SessaoContext';
 import { FormularioSair } from './FormularioSair';
 
@@ -25,7 +25,7 @@ const NO_RODAPE = new Set([ID_PERFIL, ID_AJUDA]);
 
 export function MenuLateral({ rotuloNav, aoNavegar, topo }: Props) {
   const { sessao } = useSessao();
-  const rotas = ROTAS.filter((r) => !NO_RODAPE.has(r.id) && rotaVisivel(r, sessao));
+  const rotas = ROTAS.filter((r) => !NO_RODAPE.has(r.id) && rotaNoMenu(r, sessao));
   const perfil = ROTAS.find((r) => r.id === ID_PERFIL);
   const ajuda = ROTAS.find((r) => r.id === ID_AJUDA && rotaVisivel(r, sessao));
 

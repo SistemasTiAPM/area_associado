@@ -1,0 +1,367 @@
+{
+  "_comentario": "Classificação das estruturas do BodyParts3D em sistemas (ADR-0028). A ordem é a ordem de avaliação: a primeira regra que casa vence. 'palavras' são expressões regulares sobre o nome em inglês normalizado (minúsculas, sem acento); 'ancestrais' são conceitos FMA das árvores IS-A e PART-OF. As palavras são avaliadas para todos os sistemas antes dos ancestrais, porque um vaso do fígado é vaso, não fígado.",
+  "sistemas": [
+    {
+      "id": "arterias",
+      "nome": "Artérias",
+      "palavras": [
+        "\\barter(y|ies|ial)\\b",
+        "\\baorta\\b",
+        "\\baortic\\b",
+        "\\bcarotid\\b",
+        "\\bpulmonary trunk\\b",
+        "\\bbrachiocephalic trunk\\b",
+        "\\bceliac trunk\\b",
+        "\\bthyrocervical trunk\\b",
+        "\\bcostocervical trunk\\b",
+        "\\barteria\\b",
+        "\\bpalmar arch\\b",
+        "\\bplantar arch\\b"
+      ],
+      "ancestrais": [
+        "FMA49894",
+        "FMA45623",
+        "FMA45842"
+      ]
+    },
+    {
+      "id": "veias",
+      "nome": "Veias",
+      "palavras": [
+        "\\bveins?\\b",
+        "\\bvenous\\b",
+        "\\bvena\\b",
+        "\\bcoronary sinus\\b",
+        "\\bhepatovenous\\b",
+        "\\bportal\\b",
+        "\\bsinus of dura\\b",
+        "\\b(sagittal|transverse|sigmoid|straight|cavernous|petrosal) sinus\\b"
+      ],
+      "ancestrais": [
+        "FMA45626",
+        "FMA45628",
+        "FMA45847",
+        "FMA82673",
+        "FMA50308"
+      ]
+    },
+    {
+      "id": "coracao",
+      "nome": "Coração",
+      "palavras": [
+        "\\bheart\\b",
+        "\\batrium\\b",
+        "\\batrial\\b",
+        "^(?!.*\\b(lateral|third|fourth|brain|cerebral)\\b).*\\bventric(le|ular)\\b",
+        "\\bmitral\\b",
+        "\\btricuspid\\b",
+        "\\bpericardi",
+        "\\bmyocardium\\b",
+        "\\bauricle of (left|right)? ?atri",
+        "\\bcardiac\\b",
+        "\\bpapillary muscle\\b",
+        "\\bchorda",
+        "\\bvalve\\b"
+      ],
+      "ancestrais": [
+        "FMA7088",
+        "FMA7165",
+        "FMA7166"
+      ]
+    },
+    {
+      "id": "esqueleto",
+      "nome": "Ossos e cartilagens",
+      "palavras": [
+        "\\bbone\\b",
+        "\\bvertebra\\b",
+        "\\brib\\b",
+        "\\bphalanx\\b",
+        "\\bcartilage\\b",
+        "\\bsternum\\b",
+        "\\bmanubrium\\b",
+        "\\bxiphoid\\b",
+        "\\bsacrum\\b",
+        "\\bcoccyx\\b",
+        "\\bskull\\b",
+        "\\bmandible\\b",
+        "\\bmaxilla\\b",
+        "\\bclavicle\\b",
+        "\\bscapula\\b",
+        "\\bhumerus\\b",
+        "\\bradius\\b",
+        "\\bulna\\b",
+        "\\bfemur\\b",
+        "\\btibia\\b",
+        "\\bfibula\\b",
+        "\\bpatella\\b",
+        "\\bintervertebral dis[ck]\\b",
+        "\\bligament",
+        "\\bmeniscus\\b",
+        "\\bcostal\\b",
+        "\\binterosseous membrane\\b"
+      ],
+      "ancestrais": [
+        "FMA5018",
+        "FMA55107",
+        "FMA23881",
+        "FMA23876"
+      ]
+    },
+    {
+      "id": "musculos",
+      "nome": "Músculos",
+      "palavras": [
+        "\\bmuscle\\b",
+        "\\btendon\\b",
+        "\\binterossei\\b",
+        "\\blumbricals?\\b",
+        "\\bdiaphragm\\b",
+        "\\baponeurosis\\b",
+        "\\bfascia\\b",
+        "\\b(long|short|lateral|medial|oblique|transverse|humeral|ulnar|radial|superficial|deep|clavicular|sternal|sternocostal|abdominal) head of\\b",
+        "\\b(ascending|descending|transverse|clavicular|sternocostal|abdominal) part of (left |right )?(trapezius|pectoralis|deltoid)",
+        "\\bretinaculum\\b",
+        "\\biliotibial tract\\b",
+        "\\bintertransversarii\\b",
+        "\\binterspinales\\b",
+        "\\blevator(es)?\\b",
+        "\\braphe\\b",
+        "\\btendinous\\b",
+        "\\btrochlea of (left |right )?superior oblique\\b"
+      ],
+      "ancestrais": [
+        "FMA5022",
+        "FMA10474"
+      ]
+    },
+    {
+      "id": "nervoso",
+      "nome": "Sistema nervoso",
+      "palavras": [
+        "\\bnerves?\\b",
+        "\\bgyrus\\b",
+        "\\bsulcus\\b",
+        "\\bcerebr",
+        "\\bcerebell",
+        "\\bbrain",
+        "\\bspinal cord\\b",
+        "\\bmedulla oblongata\\b",
+        "\\bpons\\b",
+        "\\bthalam",
+        "\\bhypothalam",
+        "\\bhippocamp",
+        "\\bamygdal",
+        "\\bcorpus callosum\\b",
+        "\\bganglion\\b",
+        "\\bplexus\\b",
+        "^(?=.*\\b(parietal|temporal|occipital|frontal|paracentral)\\b).*\\blobule\\b",
+        "\\bcaudate\\b",
+        "\\bputamen\\b",
+        "\\bglobus pallidus\\b",
+        "\\bnucleus\\b",
+        "\\bcolliculus\\b",
+        "\\bfornix\\b",
+        "\\bventricle\\b",
+        "\\bpineal\\b",
+        "\\bpituitary\\b",
+        "\\bhypophysis\\b",
+        "\\bneuraxis\\b",
+        "\\bcuneus\\b",
+        "\\bprecuneus\\b",
+        "\\binsula\\b",
+        "\\buncus\\b",
+        "\\boperculum\\b",
+        "\\bpeduncle\\b",
+        "\\btectum\\b",
+        "\\bmidbrain\\b",
+        "\\bdura mater\\b",
+        "\\bfalx\\b",
+        "\\btentorium\\b",
+        "\\bolfactory\\b",
+        "\\boptic (chiasm|tract)\\b",
+        "\\bdecussation\\b",
+        "\\bsubarachnoid\\b"
+      ],
+      "ancestrais": [
+        "FMA256237",
+        "FMA11195",
+        "FMA83143",
+        "FMA7157",
+        "FMA55675",
+        "FMA50801"
+      ]
+    },
+    {
+      "id": "respiratorio",
+      "nome": "Sistema respiratório",
+      "palavras": [
+        "\\blung\\b",
+        "\\bbronch",
+        "\\btrachea",
+        "\\blaryn",
+        "\\bpleura",
+        "\\bepiglottis\\b",
+        "\\bnasal cavity\\b",
+        "\\bpulmonary\\b",
+        "\\blobe of (left|right)? ?lung\\b",
+        "\\bvocal\\b",
+        "\\bconus elasticus\\b",
+        "\\bthyrohyoid\\b",
+        "\\bcricothyroid\\b"
+      ],
+      "ancestrais": [
+        "FMA12224",
+        "FMA7158",
+        "FMA265130",
+        "FMA45662"
+      ]
+    },
+    {
+      "id": "digestorio",
+      "nome": "Sistema digestório",
+      "palavras": [
+        "\\bstomach\\b",
+        "\\bgastric\\b",
+        "\\besophag",
+        "\\boesophag",
+        "\\bintestine\\b",
+        "\\bduoden",
+        "\\bjejun",
+        "\\bile(um|al)\\b",
+        "\\bcolon\\b",
+        "\\bcecum\\b",
+        "\\bcaecum\\b",
+        "\\bappendix\\b",
+        "\\brectum\\b",
+        "\\banal\\b",
+        "\\bliver\\b",
+        "\\bhepatic\\b",
+        "\\bgallbladder\\b",
+        "\\bbil(e|iary)\\b",
+        "\\bpancrea",
+        "\\btooth\\b",
+        "\\bteeth\\b",
+        "\\btongue\\b",
+        "\\bpharynx\\b",
+        "\\bsalivary\\b",
+        "\\bparotid\\b",
+        "\\bsubmandibular gland\\b",
+        "\\bsublingual gland\\b",
+        "\\bpalate\\b",
+        "\\bcystic duct\\b",
+        "\\bmouth\\b"
+      ],
+      "ancestrais": [
+        "FMA7152",
+        "FMA71132",
+        "FMA14092",
+        "FMA12516",
+        "FMA265228",
+        "FMA14665",
+        "FMA7197",
+        "FMA7200"
+      ]
+    },
+    {
+      "id": "urogenital",
+      "nome": "Sistemas urinário e genital",
+      "palavras": [
+        "\\bkidney\\b",
+        "\\brenal\\b",
+        "\\bureter\\b",
+        "^(?!.*\\bgall ?bladder\\b).*\\bbladder\\b",
+        "\\burethra",
+        "\\bprostat",
+        "\\btestis\\b",
+        "\\btesticle\\b",
+        "\\bepididymis\\b",
+        "\\bpenis\\b",
+        "\\bscrotum\\b",
+        "\\bseminal\\b",
+        "\\bductus deferens\\b",
+        "\\bvas deferens\\b",
+        "\\bcorpus (cavernosum|spongiosum)\\b",
+        "\\bdeferent duct\\b"
+      ],
+      "ancestrais": [
+        "FMA7159",
+        "FMA7160",
+        "FMA45664"
+      ]
+    },
+    {
+      "id": "sentidos",
+      "nome": "Olhos e orelhas",
+      "palavras": [
+        "\\beye",
+        "\\bcornea\\b",
+        "\\blens\\b",
+        "\\bretina\\b",
+        "\\bsclera\\b",
+        "\\biris\\b",
+        "\\bvitreous\\b",
+        "\\bchoroid\\b(?!.*plexus)",
+        "\\blacrimal\\b",
+        "\\bear\\b",
+        "\\bauricle\\b",
+        "\\bcochlea",
+        "\\btympan",
+        "\\bossicle",
+        "\\bmalleus\\b",
+        "\\bincus\\b",
+        "\\bstapes\\b",
+        "\\bsemicircular\\b",
+        "\\bconjunctiv",
+        "\\bciliar(y|is)\\b"
+      ],
+      "ancestrais": [
+        "FMA54448",
+        "FMA54449",
+        "FMA54450",
+        "FMA52780"
+      ]
+    },
+    {
+      "id": "glandulas",
+      "nome": "Glândulas, baço e linfáticos",
+      "palavras": [
+        "\\bthyroid\\b",
+        "\\bparathyroid\\b",
+        "\\badrenal\\b",
+        "\\bsuprarenal\\b",
+        "\\bspleen\\b",
+        "\\bsplenic\\b",
+        "\\bthymus\\b",
+        "\\blymph",
+        "\\btonsil\\b",
+        "\\bmammary\\b",
+        "\\bbreast\\b"
+      ],
+      "ancestrais": [
+        "FMA9668",
+        "FMA7162"
+      ]
+    },
+    {
+      "id": "pele",
+      "nome": "Pele e superfície",
+      "palavras": [
+        "\\bskin\\b",
+        "\\bintegument",
+        "\\bhair\\b",
+        "\\bnail\\b",
+        "\\bsubcutaneous\\b",
+        "\\bsuperficial fascia\\b"
+      ],
+      "ancestrais": [
+        "FMA72979",
+        "FMA7163"
+      ]
+    }
+  ],
+  "outros": {
+    "id": "outros",
+    "nome": "Outras estruturas"
+  }
+}

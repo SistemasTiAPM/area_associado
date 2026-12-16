@@ -131,6 +131,24 @@
   --selo-patrocinado-bg: var(--branco);
   --selo-patrocinado-fg: var(--ink-700);
 
+  /* ---- Atlas de anatomia (ADR-0028): cor de cada sistema no modelo 3D e na legenda.
+     São cores de superfície do modelo, nunca de texto; a seleção usa o âmbar da marca. ---- */
+  --atlas-esqueleto: #e9dfc6;
+  --atlas-musculos: #b4483f;
+  --atlas-arterias: #d43a32;
+  --atlas-veias: #3565ad;
+  --atlas-coracao: #9c2c33;
+  --atlas-nervoso: #e3bd52;
+  --atlas-respiratorio: #e59aa6;
+  --atlas-digestorio: #c88d5d;
+  --atlas-urogenital: #8b72b3;
+  --atlas-sentidos: #6eb1a9;
+  --atlas-glandulas: #7e9f52;
+  --atlas-pele: #e5c0a5;
+  --atlas-outros: #9aa6ab;
+  --atlas-selecao: var(--amber-500);
+  --atlas-palco: radial-gradient(120% 90% at 50% 0%, #f4f8f9 0%, #dbe7ea 55%, #c3d5da 100%);
+  --atlas-palco-borda: rgba(0, 65, 101, 0.12);
   /* ---- Tipografia ---- */
   --fonte-base: 'Sora', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;

@@ -1,0 +1,19 @@
+{
+  "name": "atlas-pipeline",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pipeline offline do atlas de anatomia (ADR-0028): converte as malhas do BodyParts3D em GLB. Não entra na imagem nem no build da SPA.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "converter": "node converter.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0"
+  }
+}

@@ -8,7 +8,7 @@ resolvido, ele **sai daqui e entra em [CONCLUIDO.md](CONCLUIDO.md)** com data e 
 - **Referências:** decisões em [docs/adr/](adr/), requisitos em [REQUISITOS-minha-apm.md](REQUISITOS-minha-apm.md),
   plano por fases em [REQUISITOS-minha-apm.md §12](REQUISITOS-minha-apm.md) e no roteiro abaixo.
 
-## 📍 Onde paramos — 2026-12-16 (Onda 3: rodada 1 no ar com as flags desligadas; rodada 2 commitada, deploy a seguir)
+## 📍 Onde paramos — 2026-12-16 (atlas de anatomia em prova de conceito, commitado, deploy a seguir; Onda 3: rodada 1 no ar com as flags desligadas; rodada 2 commitada, deploy a seguir)
 
 **Últimos commits:** área na `main` (`SistemasTiAPM/area_associado`, ver [CONCLUIDO.md](CONCLUIDO.md));
 hub `8bb3c43` na `main` de `SistemasTiAPM/mcp_hub`. Ambos no GitHub.
@@ -27,17 +27,28 @@ demonstração". Fases 1, 2a e 2b implantadas; RDS com `sql/001`–`007`.
 | 3 — Solicitações | **no ar** desde 30/10 (Onda 2); espelho no CRM em simulação (ADR-0023); **paridade com o App APM ligada para todos desde 19/11** (ADR-0024: flag `solicitacoes_crm` = 1, jobs com `JOBS_APLICAR=1`) | cancelar os registros de teste no CRM; P-27 (e-mails pendentes); P-80, P-81 |
 | 3b — P13 Perfil e privacidade (Onda 3, rodada 1) | **no ar desde 27/11** (imagem `13f92574`, web e jobs), `sql/017` **aplicada** e vhost com o bloco de P13 desde 27/11. `perfil_preferencias` e `lgpd_consentimentos` seguem desligadas: as rotas de P13 respondem 404 `recurso_desligado` e nada aparece na tela (ADR-0025, ADR-0026) | **P-87** (ligar `perfil_preferencias`, depois da P-90); P-54 antes de ligar `lgpd_consentimentos` |
 | 3b — RD Station em simulação e fila de ligações (Onda 3, rodada 2) | **construída e testada em 27/11, commitada em 16/12; deploy a seguir**: `sql/018`, cliente e simulado do RD, jobs `enviar_rd`, `sincronizar_rd` e `entregar_fila_ligacoes`, supressão por autorização e frequência (ADR-0027, `docs/CONTRATO-RD.md`). `RD_MODE=desligado` | deploy; **P-90** (aplicar `sql/018`, `CENTRAL_EMAIL`); P-46 (RD real); P-27 (SMTP) |
+| fora das ondas — Atlas de anatomia 3D (ADR-0028) | **prova de conceito construída, testada e commitada em 16/12; deploy a seguir**: pipeline offline (`ferramentas/atlas/`), página `/area/atlas` atrás da flag `atlas_anatomia` e fora dos menus. `sql/019` **aplicada em produção em 16/12** e flag **ligada** no mesmo dia, ainda sem efeito (a imagem no ar não tem o atlas). Corpo inteiro em 9,0 MB no nível leve; 65,2 % das estruturas com nome em português | commit e deploy; **P-97** (medir em aparelho real); **P-91** (jurídico) antes de abrir a todos; P-92 a P-96 antes da v1 |
 | 4 a 8 | não iniciadas | ver roteiro no fim deste arquivo |
 
 **O que está nas mãos de quem**
-- **Operador (você):** **P-87** (só falta ligar `perfil_preferencias`; `sql/017` e vhost feitos em 27/11); **P-90** (aplicar `sql/018`, definir `CENTRAL_EMAIL` no `.env.jobs`); P-01, certificado de origem; cancelar no CRM os registros de teste do contato sintético (`CAS-286631-X8D7T1`, oportunidade `c13e3197-…`, `CAS-286630-X4G6Z4`); conferir pela tela a resposta da Central e o desbloqueio; replicar o `.env.jobs` novo no cofre (P-36); P-80 e P-81 (rótulos e carências do App). P-36 (cofre)
+- **Operador (você):** **P-97** (medir a prova do atlas: falta o deploy com os ativos; `sql/019` aplicada e flag ligada em 16/12; desligar a flag no fim da medição); **P-87** (só falta ligar `perfil_preferencias`; `sql/017` e vhost feitos em 27/11); **P-90** (aplicar `sql/018`, definir `CENTRAL_EMAIL` no `.env.jobs`); P-01, certificado de origem; cancelar no CRM os registros de teste do contato sintético (`CAS-286631-X8D7T1`, oportunidade `c13e3197-…`, `CAS-286630-X4G6Z4`); conferir pela tela a resposta da Central e o desbloqueio; replicar o `.env.jobs` novo no cofre (P-36); P-80 e P-81 (rótulos e carências do App). P-36 (cofre)
   adiada por decisão sua.
 - **TI / infra:** P-27, credencial SMTP.
 - **CRM admin:** P-37, contatos de teste no CRM para a agência entrar pelo Login APM; P-29, flows em
   update de `contact`; P-30, homologar a foto (`CanStoreFullImage=False` hoje); P-76, códigos de status
   do tenant e assunto por tipo.
 - **mcp_hub:** P-75 (consulta por cursor), P-76 (`detalhes` no 404). P-74 fechada em 13/11 (sem ferramenta de status, por desenho).
-- **Negócio:** P-31 (confirmar os campos do endereço), P-32 (formato de telefone), P-10 e P-22.
+- **Negócio:** P-31 (confirmar os campos do endereço), P-32 (formato de telefone), P-10 e P-22; P-92 e P-96 (atlas: nomes em rascunho e limites do conteúdo).
+- **Jurídico:** P-91 (conteúdo CC BY-SA do atlas), além de P-54.
+- **Agência:** P-93 (mockup do atlas).
+
+**2026-12-16 — atlas de anatomia (fora das ondas, ADR-0028).** A ideia veio do EasyAnat, que não pode ser
+embutido e é aberto a qualquer pessoa; a decisão foi construir um atlas próprio com dados abertos. A prova
+de conceito está pronta no working tree: 1.658 estruturas em 13 sistemas, busca, ficha, isolar e ocultar,
+sem mudar a CSP nem o backend. **Commitada em 16/12; deploy a seguir.** O que falta para decidir a v1 são os
+números em celular de verdade (P-97) e o parecer sobre o conteúdo CC BY-SA (P-91). Operação em
+[`ATLAS.md`](ATLAS.md). **Sobre os commits:** a rodada 2 da Onda 3 estava registrada aqui como commitada em
+27/11, mas o commit não tinha sido feito; ela entrou em 16/12, num commit próprio, antes do commit do atlas.
 
 **2026-10-21:** P-02 e P-05 concluídas. A área roda com `HUB_MODE=real` e
 `HUB_ESCRITA_HABILITADA=false`: o perfil mostra os dados do CRM só para leitura. A faixa de
@@ -145,6 +156,18 @@ Cada onda começa com plano (`docs/PLANO-EXECUCAO.md`) e aprovação (CLAUDE.md 
 
 | P-41 | P1 | **Respondida ao mcp_hub em 2026-10-30** (hipótese de **10 mil associados ativos** até o número real, EXT-23/P-49). **Conta web `area-associado`:** `perfil_consultar` 1×/24 h por associado que abre o Perfil (≈ 5 %/dia → ≈ 500/dia) + 1 por worker a cada deploy; `/verificar` em tempo quase real (TI-45, Onda 2) via `associado.situacao` com cache 5–15 min e limite global 60/min por processo (2 workers → teto 120/min; ≈ 100–300/dia); escrita < 50/dia. Total ≈ 1.000 registros PII/dia, pico teórico 150/min → **pedir 200/min e manter 5.000/dia** (hoje 120/min e 5.000/dia; subir só quando TI-45 entrar). **Conta `area-associado-jobs`** (Onda 2; `client_credentials` próprio, só `ler`, grants exatos em `situacao` e `perfil_consultar`, mesma allowlist): situação noturna em lote 10.000/noite (01h–05h, ≤ 5/s) + `diff_cadastro` só para quem acessou em 90 d (≈ 3.000 `perfil_consultar`/noite) → **300/min e 15.000 PII/dia**; cai para ≈ 2.000/dia com `associado.alterados_desde(cursor)` (TI-51). Dataverse: ≈ 26.000 pedidos/noite, abaixo de 6.000/5 min. Rever com `evento_uso` + `auditoria_chamada` 30 dias após a virada. Hub registrou como M-1/M-8. | usuário (painel do hub) | taxa e cota das duas contas | **respondida; aplicação pelo operador** | 2026-10-21 |
 ---
+
+## Atlas de anatomia (ADR-0028, fora das ondas)
+
+| ID | Pri | Item | Dono | Bloqueia | Estado | Desde |
+|---|---|---|---|---|---|---|
+| P-97 | P0 | **Medir a prova de conceito em aparelho real.** **Feito em 16/12 pelo William:** ativos gerados neste host (mesmos sha da imagem testada), `sql/019` aplicada em produção e `atlas_anatomia` **ligada**. **A flag está ligada sem efeito:** a imagem no ar (`13f92574`) não tem o atlas, então `/area/atlas` segue "Página não encontrada"; no instante em que o deploy entrar, a rota abre para qualquer associado que tenha o endereço. **Falta:** deploy de uma imagem construída **com os ativos** (`docs/ATLAS.md` §2 e §3; commit feito em 16/12); depois abrir `/area/atlas` em celulares intermediários (Android em 4G e iPhone), seguindo o roteiro do `docs/ATLAS.md` §4; desligar a flag; ler `evento_uso` com a consulta do §5. Metas na ADR-0028: primeira imagem ≤ 5 s, ≥ 30 quadros/s com 3 sistemas, iPhone sem recarregar com tudo ligado. Com a flag ligada, qualquer associado que tenha o endereço entra: a rota só não aparece nos menus. | operador + quem for medir | decisão sobre a v1 | aberta | 2026-12-16 |
+| P-91 | P0 | **Parecer jurídico sobre o conteúdo aberto do atlas.** (1) A tabela de nomes vem do Z-Anatomy sob **CC BY-SA 4.0**: quem a recebe pode copiar e redistribuir nas mesmas condições; o termo de uso da Minha APM precisa de exceção para esse arquivo (`termos-pt.json`), e a tela de créditos já diz isso. (2) O autor do Z-Anatomy afirma que integrar **o modelo** num aplicativo exige abrir o código; usamos só a tabela de termos, nenhuma malha: confirmar que a leitura se sustenta. (3) A captura é de 16/12/2026, antes da mudança anunciada para licença não comercial em 2027: confirmar que a cópia fica em CC BY-SA. (4) Crédito do BodyParts3D (CC BY 4.0) e a frase "não significa parceria nem endosso". Evidências em `ferramentas/atlas/fontes/` (`FONTES.md`). | jurídico / TI | **abrir o atlas a todos** (ligar a flag fora da janela de medição) | aberta | 2026-12-16 |
+| P-92 | P1 | **Área científica: nomes em rascunho.** Decisão de 16/12: publicar os nomes das fontes abertas sem revisão prévia, com aviso. Falta: a diretoria científica ter ciência do aviso e do texto "conteúdo para estudo, não orienta conduta"; definir quem recebe os erros apontados e em que prazo corrige; revisar os 382 nomes que hoje aparecem só em inglês e os 195 que só têm o nome do grupo (`ferramentas/atlas/relatorio-nomes.json`). | diretoria científica / negócio | v1 do atlas | aberta | 2026-12-16 |
+| P-93 | P1 | **Mockup da tela do atlas.** A spec v2 e os mockups da agência não têm esta tela; a prova usa os componentes e tokens atuais (ADR-0017 pede mockup para o visual). Pedir à agência: tela do atlas nos 3 viewports, posição no menu, ícone, cores dos sistemas. | agência / Vitrine | v1 do atlas | aberta | 2026-12-16 |
+| P-94 | P1 | **Onde moram os ativos do atlas na v1.** Hoje vão dentro da imagem (+39,6 MB na camada da SPA) e dependem de alguém rodar o pipeline antes do build; `scripts/deploy.sh` não sabe disso (num clone novo a imagem sai sem atlas). Decidir: manter na imagem com o pipeline como passo do deploy, volume montado, ou armazenamento de objetos atrás do porteiro. | Estivador | v1 do atlas | aberta | 2026-12-16 |
+| P-95 | P2 | **Tipo e compressão dos `.glb` na borda.** O FastAPI serve `.glb` como `text/plain; charset=utf-8` (o Python não conhece a extensão), com `nosniff`; funciona, porque a página lê bytes. Verificar em produção se Cloudflare ou o porteiro comprimem esse tráfego (com gzip o nível leve cai de 9,0 para 5,8 MB) e decidir se vale declarar `model/gltf-binary` no backend e ligar a compressão para esse tipo. Mexer no backend exige plano. | Estivador / Maestro | meta de carga em 4G | aberta | 2026-12-16 |
+| P-96 | P2 | **Limites do conteúdo.** O BodyParts3D só tem o corpo masculino e a segmentação não passou por revisão clínica formal. Avaliar fonte aberta para o modelo feminino (conferir a licença na data) e o que a área científica quer rever antes da v1. | negócio / diretoria científica | — | aberta | 2026-12-16 |
 
 ## Dependências externas da spec v2 (levantamento de 2026-10-29)
 

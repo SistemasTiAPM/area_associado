@@ -62,7 +62,8 @@ export type ChaveFlag =
   | 'cancelamento_online'
   | 'lgpd_consentimentos'
   | 'solicitacoes_crm'
-  | 'perfil_preferencias';
+  | 'perfil_preferencias'
+  | 'atlas_anatomia';
 
 /** Corpo de erro único da API (REQUISITOS §3.0). */
 export interface CorpoErro {

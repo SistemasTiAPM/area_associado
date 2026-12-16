@@ -1,0 +1,5 @@
+SELECT ?item ?fma ?pt ?ptbr ?la WHERE {
+  ?item wdt:P1402 ?fma .
+  { ?item rdfs:label ?pt FILTER(LANG(?pt)="pt") } UNION { ?item rdfs:label ?ptbr FILTER(LANG(?ptbr)="pt-br") }
+  OPTIONAL { ?item rdfs:label ?la FILTER(LANG(?la)="la") }
+}

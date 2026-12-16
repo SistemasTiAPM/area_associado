@@ -1,0 +1,295 @@
+{
+  "niveis": [
+    {
+      "id": "leve",
+      "proporcao": 0.12,
+      "erro": 0.012,
+      "bits": 12
+    },
+    {
+      "id": "detalhado",
+      "proporcao": 0.4,
+      "erro": 0.003,
+      "bits": 14
+    }
+  ],
+  "sistemas": {
+    "arterias": {
+      "leve": {
+        "estruturas": 426,
+        "triangulos_origem": 980676,
+        "triangulos": 124078,
+        "vertices": 63408,
+        "bytes": 1503284,
+        "gzip": 878557,
+        "brotli": 803492
+      },
+      "detalhado": {
+        "estruturas": 426,
+        "triangulos_origem": 980676,
+        "triangulos": 416652,
+        "vertices": 209320,
+        "bytes": 4427408,
+        "gzip": 3036373,
+        "brotli": 2798895
+      }
+    },
+    "veias": {
+      "leve": {
+        "estruturas": 225,
+        "triangulos_origem": 1078234,
+        "triangulos": 131054,
+        "vertices": 66563,
+        "bytes": 1451636,
+        "gzip": 940277,
+        "brotli": 867633
+      },
+      "detalhado": {
+        "estruturas": 225,
+        "triangulos_origem": 1078234,
+        "triangulos": 440214,
+        "vertices": 221131,
+        "bytes": 4543836,
+        "gzip": 3285706,
+        "brotli": 3033160
+      }
+    },
+    "coracao": {
+      "leve": {
+        "estruturas": 20,
+        "triangulos_origem": 106360,
+        "triangulos": 14300,
+        "vertices": 7084,
+        "bytes": 154512,
+        "gzip": 108008,
+        "brotli": 98534
+      },
+      "detalhado": {
+        "estruturas": 20,
+        "triangulos_origem": 106360,
+        "triangulos": 47814,
+        "vertices": 23833,
+        "bytes": 489620,
+        "gzip": 370712,
+        "brotli": 332656
+      }
+    },
+    "esqueleto": {
+      "leve": {
+        "estruturas": 275,
+        "triangulos_origem": 664176,
+        "triangulos": 96510,
+        "vertices": 48462,
+        "bytes": 1129556,
+        "gzip": 681468,
+        "brotli": 631648
+      },
+      "detalhado": {
+        "estruturas": 275,
+        "triangulos_origem": 664176,
+        "triangulos": 317102,
+        "vertices": 157902,
+        "bytes": 3329500,
+        "gzip": 2344548,
+        "brotli": 2169223
+      }
+    },
+    "musculos": {
+      "leve": {
+        "estruturas": 408,
+        "triangulos_origem": 2455364,
+        "triangulos": 296036,
+        "vertices": 148844,
+        "bytes": 3208184,
+        "gzip": 2139860,
+        "brotli": 2010867
+      },
+      "detalhado": {
+        "estruturas": 408,
+        "triangulos_origem": 2455364,
+        "triangulos": 988028,
+        "vertices": 493641,
+        "bytes": 10119184,
+        "gzip": 7276622,
+        "brotli": 6769176
+      }
+    },
+    "nervoso": {
+      "leve": {
+        "estruturas": 135,
+        "triangulos_origem": 542368,
+        "triangulos": 71730,
+        "vertices": 36144,
+        "bytes": 799404,
+        "gzip": 525223,
+        "brotli": 482782
+      },
+      "detalhado": {
+        "estruturas": 135,
+        "triangulos_origem": 542368,
+        "triangulos": 244462,
+        "vertices": 122515,
+        "bytes": 2527244,
+        "gzip": 1858834,
+        "brotli": 1752417
+      }
+    },
+    "respiratorio": {
+      "leve": {
+        "estruturas": 33,
+        "triangulos_origem": 105440,
+        "triangulos": 12866,
+        "vertices": 6644,
+        "bytes": 150012,
+        "gzip": 92590,
+        "brotli": 85592
+      },
+      "detalhado": {
+        "estruturas": 33,
+        "triangulos_origem": 105440,
+        "triangulos": 43458,
+        "vertices": 21893,
+        "bytes": 455636,
+        "gzip": 323196,
+        "brotli": 291326
+      }
+    },
+    "digestorio": {
+      "leve": {
+        "estruturas": 75,
+        "triangulos_origem": 199940,
+        "triangulos": 28044,
+        "vertices": 14114,
+        "bytes": 325540,
+        "gzip": 202094,
+        "brotli": 184283
+      },
+      "detalhado": {
+        "estruturas": 75,
+        "triangulos_origem": 199940,
+        "triangulos": 95440,
+        "vertices": 47153,
+        "bytes": 994356,
+        "gzip": 700583,
+        "brotli": 633876
+      }
+    },
+    "urogenital": {
+      "leve": {
+        "estruturas": 18,
+        "triangulos_origem": 17128,
+        "triangulos": 3402,
+        "vertices": 1729,
+        "bytes": 45068,
+        "gzip": 25788,
+        "brotli": 23475
+      },
+      "detalhado": {
+        "estruturas": 18,
+        "triangulos_origem": 17128,
+        "triangulos": 9496,
+        "vertices": 4776,
+        "bytes": 106036,
+        "gzip": 70626,
+        "brotli": 64367
+      }
+    },
+    "sentidos": {
+      "leve": {
+        "estruturas": 34,
+        "triangulos_origem": 296228,
+        "triangulos": 36288,
+        "vertices": 18316,
+        "bytes": 384580,
+        "gzip": 278153,
+        "brotli": 249518
+      },
+      "detalhado": {
+        "estruturas": 34,
+        "triangulos_origem": 296228,
+        "triangulos": 121846,
+        "vertices": 60702,
+        "bytes": 1237096,
+        "gzip": 950865,
+        "brotli": 897910
+      }
+    },
+    "glandulas": {
+      "leve": {
+        "estruturas": 5,
+        "triangulos_origem": 9700,
+        "triangulos": 1264,
+        "vertices": 642,
+        "bytes": 15972,
+        "gzip": 10194,
+        "brotli": 9444
+      },
+      "detalhado": {
+        "estruturas": 5,
+        "triangulos_origem": 9700,
+        "triangulos": 4744,
+        "vertices": 2382,
+        "bytes": 50792,
+        "gzip": 36621,
+        "brotli": 33523
+      }
+    },
+    "pele": {
+      "leve": {
+        "estruturas": 3,
+        "triangulos_origem": 224348,
+        "triangulos": 26904,
+        "vertices": 13441,
+        "bytes": 271068,
+        "gzip": 204520,
+        "brotli": 183046
+      },
+      "detalhado": {
+        "estruturas": 3,
+        "triangulos_origem": 224348,
+        "triangulos": 89686,
+        "vertices": 44719,
+        "bytes": 897984,
+        "gzip": 683100,
+        "brotli": 677721
+      }
+    },
+    "outros": {
+      "leve": {
+        "estruturas": 1,
+        "triangulos_origem": 1068,
+        "triangulos": 206,
+        "vertices": 107,
+        "bytes": 3032,
+        "gzip": 2118,
+        "brotli": 1938
+      },
+      "detalhado": {
+        "estruturas": 1,
+        "triangulos_origem": 1068,
+        "triangulos": 898,
+        "vertices": 453,
+        "bytes": 9956,
+        "gzip": 7445,
+        "brotli": 6440
+      }
+    }
+  },
+  "total": {
+    "triangulos_origem": 6681030,
+    "leve": {
+      "bytes": 9441848,
+      "gzip": 6088850,
+      "brotli": 5632252,
+      "triangulos": 842682,
+      "vertices": 425498
+    },
+    "detalhado": {
+      "bytes": 29188648,
+      "gzip": 20945231,
+      "brotli": 19460690,
+      "triangulos": 2819840,
+      "vertices": 1410420
+    }
+  }
+}

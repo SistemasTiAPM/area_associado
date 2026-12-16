@@ -20,6 +20,8 @@ export interface PropsPagina {
 // Telas da Onda 2 em pedaços próprios (orçamento de 250 kB do bundle inicial, vite.config.ts).
 const PaginaSolicitacoes = lazy(() => import('./pages/Solicitacoes').then((m) => ({ default: m.PaginaSolicitacoes })));
 const PaginaAjuda = lazy(() => import('./pages/Ajuda').then((m) => ({ default: m.PaginaAjuda })));
+// Atlas de anatomia (ADR-0028): o `three` só é baixado por quem abre esta página.
+const PaginaAtlas = lazy(() => import('./pages/Atlas').then((m) => ({ default: m.PaginaAtlas })));
 
 /** Telas já implementadas; as demais seguem "em construção" até a sua fase. */
 const PAGINAS: Record<string, ComponentType<PropsPagina>> = {
@@ -27,6 +29,7 @@ const PAGINAS: Record<string, ComponentType<PropsPagina>> = {
   card: PaginaCarteirinha,
   solicitacoes: PaginaSolicitacoes,
   ajuda: PaginaAjuda,
+  atlas: PaginaAtlas,
 };
 
 /**
