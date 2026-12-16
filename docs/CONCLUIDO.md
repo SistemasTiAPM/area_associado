@@ -42,8 +42,10 @@ isolado num worktree (pytest rc=0, OpenAPI em dia).
 - **Conferência por fora:** `/health` 200, `/` 303, `/db-health` 403, `/area/atlas` sem sessão 303 para o
   login. `/static/spa/atlas/manifesto.json` 200, com os mesmos sha gerados (13 sistemas). GLB com
   `immutable` e comprimido pela borda com Brotli (`esqueleto-leve.glb`: 669 kB no lugar de 1.130 kB).
-- **Flag `atlas_anatomia` ligada desde antes do deploy:** a rota está aberta a qualquer associado logado
-  que tenha o endereço; fora dos menus. Desligar ao fim da medição (P-97).
+- **Flag `atlas_anatomia`:** ligada pelo operador antes do deploy e desligada por ele às 16:22, cinco minutos
+  antes de o deploy entrar (este registro dizia "ligada" sem ter sido conferido depois do deploy). Com ela
+  ligada, a rota abre a qualquer associado logado que tenha o endereço; fora dos menus. Ligar só na janela
+  de medição (P-97).
 - **Não feito:** o serviço de jobs não foi recriado e segue na imagem `13f92574` (os jobs novos da rodada 2
   só existem na imagem nova); `sql/018` segue pendente (P-90).
 
