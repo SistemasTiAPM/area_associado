@@ -534,6 +534,14 @@ def _comunicar(ids, agora, aplicar=True):
     return ctx
 
 
+def _enviar_rd(ids, agora, aplicar=True):
+    from app.jobs import rd
+
+    ctx = _ctx(agora, aplicar=aplicar)
+    rd.enviar_rd(ctx, ids=ids)
+    return ctx
+
+
 def test_comunicacao_dry_run_suprime_rd_e_nao_envia_email(ambiente):
     cid = _cid()
     _perfil(cid)
@@ -543,6 +551,11 @@ def test_comunicacao_dry_run_suprime_rd_e_nao_envia_email(ambiente):
     _comunicar(ids, _agora() + timedelta(seconds=1), aplicar=False)
     fila = _outbox(sid)
     assert fila[("A04", "email", "associado")]["status"] == "pendente"
+    # O canal `rd` é do job `enviar_rd` (ADR-0027): o de e-mail nem o lê…
+    assert fila[("A04", "rd", "associado")]["status"] == "pendente"
+    # …e, com o RD desligado, o gatilho é suprimido mesmo em simulação (RF-CM-01).
+    _enviar_rd(ids, _agora() + timedelta(seconds=1), aplicar=False)
+    fila = _outbox(sid)
     assert fila[("A04", "rd", "associado")]["status"] == "suprimido"
     assert fila[("A04", "rd", "associado")]["supressao_motivo"] == "sem_credencial"
 
@@ -556,7 +569,10 @@ def test_comunicacao_envia_email_marca_enviado_e_registra(ambiente):
     fila = _outbox(sid)
     email = fila[("A04", "email", "associado")]
     assert email["status"] == "enviado" and email["externo_id"] == "smtp_stub" and email["tentativas"] == 1
-    assert fila[("A04", "rd", "associado")]["status"] == "suprimido" and ctx.gravados == 2
+    assert fila[("A04", "rd", "associado")]["status"] == "pendente" and ctx.gravados == 1
+    assert _enviar_rd(ids, _agora() + timedelta(seconds=1)).gravados == 1  # RD desligado: suprimido
+    fila = _outbox(sid)
+    assert fila[("A04", "rd", "associado")]["status"] == "suprimido"
     with _db() as db:
         envio = db.execute(text("SELECT situacao, origem_retorno, erro_codigo FROM comunicacao_envio "
                                 "WHERE comunicacao_evento_id = :id"), {"id": email["id"]}).all()

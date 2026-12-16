@@ -69,6 +69,7 @@ POLITICAS: dict[str, Politica] = {
             "comunicacao_evento", "notificacao",                           # 012 (por coluna)
             "solicitacao_mensagem", "solicitacao_leitura",                 # 016 (por coluna)
             "perfil_declarado", "pergunta_perfil",                         # 017 (por coluna)
+            "rd_contato_sync",                                             # 018 (por coluna)
         }),
     ),
     "apm_area_bo": Politica(

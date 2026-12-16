@@ -182,6 +182,9 @@ def _link(solicitacao_id: str) -> str:
 def _efeitos(sess: Session, r: Resultado, *, agora: datetime) -> None:
     """Comunicação produzida na MESMA transação da transição (RF-NO-04, RF-CM-01)."""
     tipo = rotulos.rotulo_tipo(r.tipo_servico)
+    if r.tipo_servico == "cancelamento_associacao" and r.para in rotulos.TERMINAIS:
+        # O pedido de cancelamento fechou (desistiu, concluiu): `cf_apm_cancelamento_pedido` muda no RD.
+        comunicacao.marcar_sincronia_rd(sess, contact_id=r.contact_id, motivo="cancelamento", agora=agora)
     if r.para == "pendente_associado":
         # Pedido vindo do CRM não tem resposta pela área (ADR-0023): a Central liga.
         corpo = (f"{tipo}: a Central de Relacionamento precisa de mais informações e vai falar com você."

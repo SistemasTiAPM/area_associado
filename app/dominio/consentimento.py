@@ -23,7 +23,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from . import limites_negocio
+from . import comunicacao, limites_negocio
 
 logger = logging.getLogger("area_associado.consentimento")
 
@@ -137,6 +137,13 @@ def registrar(*, contact_id: str, sub_hash: str | None, finalidade: str, canal: 
         if not sem_mudanca:
             db.execute(_SQL_INSERIR, {"c": contact_id, "sub_hash": sub_hash, "f": finalidade, "canal": canal,
                                       "valor": valor, "versao": versao, "request_id": request_id})
+            # Mesma transação da decisão (RF-PE-12; ADR-0027): o que estava para sair deixa
+            # de sair, e o RD recebe o estado novo no próximo ciclo do job.
+            if valor == "retirado" and (finalidade, canal) == comunicacao.FINALIDADE_OFERTAS:
+                comunicacao.suprimir_do_contato(db, contact_id=contact_id, canal="rd",
+                                                gatilhos=comunicacao.GATILHOS_OFERTA_PARCEIRO,
+                                                motivo="sem_consentimento")
+            comunicacao.marcar_sincronia_rd(db, contact_id=contact_id, motivo="consentimento")
         item = _item(db, contact_id, finalidade, canal)
         if item is None:  # o texto vigente acabou de ser lido nesta transação
             raise ConsentimentoDesconhecido(finalidade)

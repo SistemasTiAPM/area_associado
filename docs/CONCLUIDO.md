@@ -30,6 +30,79 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-11-27 — P-87 (parcial): `sql/017` aplicada e vhost de P13 no porteiro
+
+Feito pelo William (operador) em 27/11, com o deploy `13f92574` já no ar. Da P-87 resta só ligar
+`perfil_preferencias`.
+
+- **🗄️ `sql/017_perfil_privacidade.sql` aplicada em produção.** sha256 conferido (`8a1fbe09…4921`) e
+  registrado em `schema_migrations`. `db_check`: `resultado : conforme`, 26 tabelas, migrações 001–017;
+  `UPDATE` por coluna em `perfil_declarado` e `pergunta_perfil`, nenhum em `consentimento`,
+  `consentimento_texto` e `titular_pedido`. Lido pela aplicação: prontidão `privacidade = True`;
+  `perfil_preferencias` e `lgpd_consentimentos` desligadas (só `solicitacoes_crm` ligada).
+- **📦 Vhost do porteiro:** `area_associado.conf` trocado pelo exemplo do repositório (cópia anterior em
+  `area_associado.conf.bak-p13-20261127`); a diferença é só a zona `area_titular` e o
+  `location ^~ /api/v1/perfil/dados/`. `nginx -t` ok, recarregado, log sem erro. Conferido de fora:
+  `GET /health` 200, `GET /` 303, `/db-health` 403, `/api/v1/sessao` sem sessão 401 e o limite novo (6 `POST`
+  seguidos em `/api/v1/perfil/dados/exportar` sem sessão: 401 ×4 e 429 ×2).
+- **Correção de documento:** o comando de conferência `curl -sI …/health` devolve **405**, não 200 — `-I`
+  manda `HEAD` e as rotas da aplicação só aceitam `GET` (já era assim antes do vhost novo). Trocado por
+  `curl -s -o /dev/null -w '%{http_code}\n'` em `docs/CUTOVER.md`, `docs/OPERACAO.md` e na skill
+  `nova-fase-minha-apm`.
+
+## 2026-11-27 — Onda 3, rodada 2: RD Station em simulação e fila de ligações (ADR-0027, `sql/018`)
+
+Plano apresentado e aprovado pelo William em 27/11 ("aprovado o plano"). Fecha a **P-88**. Absorve TI-53 e
+TI-59. **Commit em 16/12, a pedido do William (o de 27/11, anotado aqui antes, não chegou a ser feito); a `sql/018` ainda não foi aplicada em produção** (P-90). Nada sai de
+verdade: `RD_MODE` nasce `desligado` (P-46) e o SMTP de produção é simulado (P-27).
+
+- **🔌 Integrador — contrato e cliente:** `docs/CONTRATO-RD.md` conferido na documentação oficial do RD em
+  27/11 e contra o `totalpass`. `app/integracoes/rdstation.py` (token só em memória, URL fixa, sem redirect,
+  corpo de resposta nunca logado, allowlist de campos, recusa de CPF) e `rdstation_stub.py`.
+  `scripts/check_rd.py` (uma leitura inócua; não imprime segredo).
+- **Ajuste encontrado na etapa 1** (documentação × REQUISITOS §5.9, registrado nos dois e na ADR-0027): o
+  `PATCH` de contato não aceita `cf_*` e tem teto de 24/dia por contato; não há descadastro pela API além de
+  `available_for_mailing`, que é proibido; `account_info` saiu da documentação. Por isso os campos
+  `cf_apm_*` vão no payload da conversão, a retirada da autorização vira `cf_apm_suprimir_ofertas` (em até
+  um ciclo do job) e a conferência da conta é por `GET /platform/contacts/fields`.
+- **🛡️ Sentinela — configuração:** `RD_MODE=desligado|real|stub` (`stub` só em development/test; `real`
+  exige as três credenciais, só no `.env.jobs`), `RD_TIMEOUT`, `RD_TAGS`, `JOBS_INTERVALO_RD`,
+  `JOBS_LIGACOES_HORA`.
+- **🗄️ Atlas — `sql/018_rd_station.sql`** (sha256 `e016b555…20cb`): `rd_contato_sync` (uma linha por
+  associado, `versao`, `UPDATE` por coluna) e motivo `preferencia` nos dois ENUMs de supressão. Ensaiada em
+  MySQL 8.4 descartável, 000→018, e reaplicada sem erro. Allowlist do `db_check` e prontidão (`rd`).
+  `scripts/anonimizar_titular.sql` passou a cobrir a tabela nova (comando montado na hora: funciona com ou
+  sem a `sql/018`).
+- **⚙️ Maestro — domínio:** supressão na produção da outbox, só no canal `rd` e só em oferta/engajamento:
+  cancelamento aberto, oferta de parceiro sem autorização (`sem_consentimento`), frequência "só o essencial"
+  (`preferencia`). Retirar a autorização ou pedir "só o essencial" suprime o pendente e marca a sincronia na
+  mesma transação (RF-PE-12). Pedido de cancelamento aberto ou fechado também marca.
+- **🔌 Integrador — jobs:** `enviar_rd` (canal `rd` → conversão `minha_apm_<gatilho>`; RD inativo =
+  `suprimido: sem_credencial`, como antes), `sincronizar_rd` (estado do momento em `minha_apm_preferencias`;
+  fecha só a versão lida; nunca desiste) e `entregar_fila_ligacoes` (diário, 8h, e-mail interno sem
+  telefone; o item sai quando a solicitação fecha ou passa de 30 dias). O `enviar_comunicacao` deixou de ler
+  o canal `rd`.
+
+| Verificação (27/11) | Resultado |
+|---|---|
+| `pytest` com MySQL 8.4 real (000–018, credencial administrativa do banco descartável) | 638 coletados, rc=0 (48 novos: 32 unidades + 16 integrações) |
+| Front: `tsc -b`, ESLint, Vitest | sem mudança de tela nesta rodada; 229 testes, limpos |
+| OpenAPI | em dia (nenhuma rota nova) |
+
+Não verificado: build da imagem e e2e (nenhuma tela nem rota mudou); o RD real — tudo foi contra o
+simulado; o envio do e-mail da fila por SMTP real. Limites conhecidos: os identificadores de conversão e a
+lista de "oferta de parceiro" são provisórios (P-46, P-54); se o RD trocar o refresh token a cada renovação,
+o operador precisa atualizar o `.env.jobs` (o job avisa); `CENTRAL_EMAIL` está vazio em produção.
+
+## 2026-11-27 — Deploy da rodada 1 da Onda 3 (`13f92574`)
+
+Pedido do William em 27/11 ("pode implantar"). `scripts/deploy.sh`: build, `healthy`, smokes `db_check`,
+`check_oidc`, `csp_check` e `/health` público ok; anterior `b4783bdf` (rollback: `scripts/deploy.sh
+--rollback`). Serviço de jobs recriado na mesma imagem, `modo=APLICAR`, primeiras execuções `ok`. Flags
+`perfil_preferencias` e `lgpd_consentimentos` desligadas e `sql/017` ainda não aplicada (P-87): na tela só
+mudou a tipografia para `rem`, idêntica no tamanho padrão. `POST /api/v1/perfil/dados/exportar` sem sessão
+responde 401.
+
 ## 2026-11-19 — Onda 3, rodada 1: P13 Perfil e privacidade (ADR-0025, ADR-0026, `sql/017`)
 
 Pedido do William em 19/11 ("vamos começar a Onda 3"), plano aprovado no mesmo dia. Decisões dele: DEC-06

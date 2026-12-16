@@ -226,3 +226,36 @@ def texto_interno(gatilho: str, *, tipo: str, solicitacao_id: str, nome: str | N
         "Aviso automático da Minha APM (serviço de jobs). Não responda este e-mail.\n"
     )
     return assunto, corpo
+
+
+ROTULO_LIGACAO: dict[str, str] = {
+    "cancelamento_conversa": "Pediu cancelamento e aceitou conversar",
+    "sem_retorno_2": "Solicitação sem retorno pela segunda vez",
+}
+
+
+def texto_fila_ligacoes(data: str, itens: list[dict[str, str | None]]) -> tuple[str, str]:
+    """Fila de ligações do dia para a Central (spec §10.5; TI-59). Cada item traz
+    motivo, nome, número de associado, tipo e protocolo — sem telefone, e-mail,
+    CPF ou o que o associado escreveu: o atendente abre o cadastro no CRM."""
+    assunto = f"Minha APM: fila de ligações de {_limpo(data, 10)} ({len(itens)})"
+    linhas = [f"Ligações a fazer hoje: {len(itens)}.", ""]
+    for n, item in enumerate(itens, start=1):
+        motivo = ROTULO_LIGACAO.get(item.get("motivo") or "", "Ligação pedida")
+        novo = " (novo)" if item.get("novo") else ""
+        linhas += [
+            f"{n}. {motivo}{novo}",
+            f"   Associado: {_limpo(item.get('nome'), 160) or 'não informado'}",
+            f"   Número de associado: {_limpo(item.get('num_contato'), 20) or 'não informado'}",
+            f"   Tipo: {_limpo(item.get('tipo'), 80)}",
+            f"   Protocolo no CRM: {_limpo(item.get('protocolo'), 32) or 'ainda sem protocolo'}",
+            f"   Na fila desde: {_limpo(item.get('desde'), 10)}",
+            "",
+        ]
+    linhas += [
+        "O telefone está no cadastro do CRM. O item sai desta lista quando a solicitação é encerrada",
+        "ou depois de 30 dias.",
+        "",
+        "Aviso automático da Minha APM (serviço de jobs). Não responda este e-mail.",
+    ]
+    return assunto, "\n".join(linhas) + "\n"

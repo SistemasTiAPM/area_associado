@@ -144,6 +144,19 @@ UPDATE `fila_ligacao`
        `status` = IF(`status` IN ('pendente', 'em_contato'), 'cancelada', `status`)
  WHERE `contact_id` = @cid;
 
+-- 3b. Fila de sincronia com o RD Station (sql/018): a linha fica sem dono e sem pendência
+--     (o identificador novo não significa nada para o RD). A tabela pode ainda não existir
+--     neste banco, por isso o comando é montado na hora. O contato no RD é tratado pelo
+--     encarregado no próprio RD (docs/RETENCAO.md).
+SET @tem_rd := (SELECT COUNT(*) FROM information_schema.TABLES
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rd_contato_sync');
+SET @sql_rd := IF(@tem_rd = 1,
+    'UPDATE `rd_contato_sync` SET `contact_id` = @anon, `pendente_desde` = NULL, `proxima_em` = NULL, `atualizado_em` = @agora WHERE `contact_id` = @cid',
+    'DO 0');
+PREPARE cmd_rd FROM @sql_rd;
+EXECUTE cmd_rd;
+DEALLOCATE PREPARE cmd_rd;
+
 -- 4. Trilhas: perdem o vínculo com o CRM. `evento_uso` também perde o HMAC;
 --    `evento_log` mantém o HMAC (trilha de segurança). Sem índice por
 --    `contact_id` em `evento_log`: a consulta varre as partições (segundos a minutos).

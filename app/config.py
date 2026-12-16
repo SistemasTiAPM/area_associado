@@ -199,9 +199,28 @@ class Settings(BaseSettings):
     # Ensaio em produção: só estes contact_id (vírgula) entram no espelho e na
     # sincronização. Vazio = todos. Só para execução avulsa (`--uma-vez`).
     jobs_ensaio_contatos: str | None = Field(None, alias="JOBS_ENSAIO_CONTATOS")
-    # Destino dos avisos internos (A05 equipe, A16 Central). Ausente = o
-    # aviso interno é suprimido (`sem_credencial`), nunca vai a outro lugar.
+    # Destino dos avisos internos (A05 equipe, A16 Central) e da fila de
+    # ligações diária. Ausente = o aviso interno é suprimido (`sem_credencial`)
+    # e a fila não é entregue; nunca vai a outro lugar.
     central_email: str | None = Field(None, alias="CENTRAL_EMAIL")
+    # Fila de ligações da Central (spec §10.5, TI-59): hora local da entrega diária.
+    jobs_ligacoes_hora: int = Field(8, alias="JOBS_LIGACOES_HORA")
+
+    # ------------------------------------------------------------------ #
+    # RD Station Marketing (ADR-0027; docs/CONTRATO-RD.md) — SÓ o serviço #
+    # de jobs fala com o RD; o web ignora estas chaves. Credenciais em    #
+    # `.env.jobs`. `desligado` = nada sai (evento do canal `rd` nasce     #
+    # suprimido); `stub` = simulado em memória, só em development/test.   #
+    # A URL do RD é constante do cliente (não é configuração).            #
+    # ------------------------------------------------------------------ #
+    rd_mode: str = Field("desligado", alias="RD_MODE")
+    rd_client_id: str | None = Field(None, alias="RD_CLIENT_ID")
+    rd_client_secret: str | None = Field(None, alias="RD_CLIENT_SECRET")
+    rd_refresh_token: str | None = Field(None, alias="RD_REFRESH_TOKEN")
+    rd_timeout: float = Field(15.0, alias="RD_TIMEOUT")
+    # Tags aplicadas ao contato em cada conversão (separadas por vírgula).
+    rd_tags: str = Field("minha-apm", alias="RD_TAGS")
+    jobs_intervalo_rd: int = Field(60, alias="JOBS_INTERVALO_RD")
 
     # ------------------------------------------------------------------ #
     # Propriedades derivadas                                             #
@@ -209,6 +228,10 @@ class Settings(BaseSettings):
     @property
     def jobs_ensaio_contatos_lista(self) -> tuple[str, ...]:
         return tuple(self.jobs_ensaio_contatos.split(",")) if self.jobs_ensaio_contatos else ()
+
+    @property
+    def rd_tags_lista(self) -> tuple[str, ...]:
+        return tuple(t for t in self.rd_tags.split(",") if t)
 
     @property
     def is_production(self) -> bool:
@@ -435,6 +458,8 @@ class Settings(BaseSettings):
             ("JOBS_SYNC_CADENCIA_H", self.jobs_sync_cadencia_h, 1, 48),
             ("JOBS_SYNC_LIMITE", self.jobs_sync_limite, 1, 50),
             ("JOBS_SYNC_LINHAS_DIA", self.jobs_sync_linhas_dia, 100, 100000),
+            ("JOBS_INTERVALO_RD", self.jobs_intervalo_rd, 30, 3600),
+            ("JOBS_LIGACOES_HORA", self.jobs_ligacoes_hora, 0, 23),
         ):
             if not minimo <= valor <= maximo:
                 raise ValueError(f"{nome} deve ficar entre {minimo} e {maximo}")
@@ -448,6 +473,7 @@ class Settings(BaseSettings):
         self.jobs_ensaio_contatos = ",".join(contatos) or None
         if self.jobs_aplicar and self.app_env not in ("development", "test") and self.hub_mode == "stub":
             raise ValueError("JOBS_APLICAR=1 com HUB_MODE=stub só em development/test")
+        self._validar_rd()
         if self.central_email is not None:
             self.central_email = self.central_email.strip().lower() or None
         if self.central_email is not None:
@@ -455,6 +481,28 @@ class Settings(BaseSettings):
 
             if not email_valido(self.central_email):
                 raise ValueError("CENTRAL_EMAIL inválido (um endereço, sem nome nem vírgula)")
+
+
+    def _validar_rd(self) -> None:
+        """RD Station (ADR-0027). O simulado "envia" para a memória e marcaria como
+        enviado o que nunca saiu: só em development/test. Fora deles, ou a
+        integração está desligada, ou tem as três credenciais."""
+        self.rd_mode = self.rd_mode.lower().strip()
+        if self.rd_mode not in ("desligado", "real", "stub"):
+            raise ValueError("RD_MODE inválido (use desligado|real|stub)")
+        if self.rd_mode == "stub" and self.app_env not in ("development", "test"):
+            raise ValueError("RD_MODE=stub só em development/test (use desligado ou real)")
+        if self.rd_mode == "real":
+            for nome, valor in (("RD_CLIENT_ID", self.rd_client_id), ("RD_CLIENT_SECRET", self.rd_client_secret),
+                                ("RD_REFRESH_TOKEN", self.rd_refresh_token)):
+                if not valor or len(valor.strip()) < 16 or valor != valor.strip():
+                    raise ValueError(f"RD_MODE=real exige {nome} (ao menos 16 caracteres, sem espaços nas pontas)")
+        if not 2.0 <= self.rd_timeout <= 60.0:
+            raise ValueError("RD_TIMEOUT deve ficar entre 2 e 60 segundos")
+        tags = [t.strip().lower() for t in self.rd_tags.split(",") if t.strip()]
+        if len(tags) > 5 or any(not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", t) for t in tags):
+            raise ValueError("RD_TAGS aceita até 5 tags simples (letras, dígitos, hífen e sublinhado)")
+        self.rd_tags = ",".join(tags)
 
 
 @lru_cache

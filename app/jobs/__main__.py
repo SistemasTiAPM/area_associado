@@ -48,9 +48,9 @@ def _anunciar(agenda: Agenda) -> None:
     from .registro import jobs
 
     s = get_settings()
-    logger.info("jobs: modo=%s hub=%s escrita_hub=%s smtp=%s hub_client_id=%s central_email=%s",
+    logger.info("jobs: modo=%s hub=%s escrita_hub=%s smtp=%s rd=%s hub_client_id=%s central_email=%s",
                 "APLICAR" if s.jobs_aplicar else "SIMULAR (dry-run)", s.hub_mode, s.hub_escrita_habilitada,
-                s.smtp_mode, s.hub_client_id, "definido" if s.central_email else "ausente")
+                s.smtp_mode, s.rd_mode, s.hub_client_id, "definido" if s.central_email else "ausente")
     for job in jobs():
         logger.info("jobs: %-26s %-36s próxima %s%s", job.nome, job.quando.descricao,
                     _quando_local(agenda.proxima[job.nome]), " [efeito externo]" if job.efeito_externo else "")

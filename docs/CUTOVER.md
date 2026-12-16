@@ -56,8 +56,10 @@ docker compose exec area-associado python -m scripts.check_oidc
 # liberar indexação: remover o X-Robots-Tag de construção do vhost (o site já é público)
 sed -i '/X-Robots-Tag "noindex, nofollow"/d' /home/ubuntu/nginx-proxy/sites-enabled/area_associado.conf
 docker exec nginx_porteiro nginx -t && docker exec nginx_porteiro nginx -s reload
-curl -sI https://minha.apm.org.br/ | head -1          # 200
-curl -sI https://minha.apm.org.br/db-health | head -1 # 403
+# GET, não `curl -sI`: -I manda HEAD e as rotas da aplicação só aceitam GET (HEAD = 405)
+curl -s -o /dev/null -w '%{http_code}\n' https://minha.apm.org.br/health      # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://minha.apm.org.br/            # 303 (Login APM)
+curl -s -o /dev/null -w '%{http_code}\n' https://minha.apm.org.br/db-health   # 403
 ```
 
 Depois: replicar o `.env` no Secrets Manager `prod/area-associado/env`, rodar `bash

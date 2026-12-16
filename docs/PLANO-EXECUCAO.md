@@ -115,8 +115,10 @@ as rotas novas em "em construção" até as migrações.
 
 > **Estado em 2026-11-19 — rodada 1 construída** (núcleo de P13: TI-25, 26, 27, 28, 64, 90; ADR-0025 e
 > ADR-0026; `sql/017`, e não a `sql/019` prevista abaixo). Atrás de `perfil_preferencias` e
-> `lgpd_consentimentos`; commitada em 27/11, sem deploy até o pedido do William. **Rodada 2** (TI-53 RD Station em
-> simulação e TI-59 fila de ligações) tem plano próprio — P-88. Evidências em `docs/CONCLUIDO.md`.
+> `lgpd_consentimentos`; no ar desde 27/11 (`13f92574`), com as flags desligadas.
+> **Rodada 2 construída em 2026-11-27** (TI-53 RD Station em simulação e TI-59 fila de ligações; ADR-0027,
+> `sql/018`, `docs/CONTRATO-RD.md`), commitada em 16/12. Com isso a Onda 3 está
+> construída inteira. Evidências em `docs/CONCLUIDO.md`.
 
 Decisões antes: DEC-06 (anonimização), DEC-26 (tratamento), DEC-27 (fonte). Ordem: TI-25 `sql/019` → TI-26
 domínio/API → TI-27 front → TI-28 retenção (`RETENCAO.md`, scripts do operador) → TI-90 padrão de acesso a

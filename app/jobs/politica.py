@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 
 from ..integracoes.email import EmailError
 from ..integracoes.hub import HubError
+from ..integracoes.rdstation import RdError
 
 RECUO_MINUTOS: tuple[int, ...] = (1, 2, 4, 8, 16, 32, 60, 60, 60, 60)
 MAX_TENTATIVAS = len(RECUO_MINUTOS)  # 10
@@ -70,6 +71,22 @@ def classificar_hub(exc: HubError) -> Falha:
     if exc.codigo in _HUB_PERMANENTES:
         return Falha(PERMANENTE, codigo)
     if exc.codigo in _HUB_SISTEMICOS:
+        return Falha(SISTEMICO, codigo)
+    return Falha(TRANSITORIO, codigo)
+
+
+# ADR-0027: entrada recusada, contato inexistente e conteúdo fora da allowlist não se
+# resolvem repetindo. Credencial, limite da conta, integração desligada e conta sem o
+# campo-chave são configuração: param a rodada sem gastar tentativa.
+_RD_PERMANENTES = frozenset({"entrada_invalida", "nao_encontrado", "conteudo_recusado"})
+_RD_SISTEMICOS = frozenset({"credencial", "limite_taxa", "desligado", "campo_chave_ausente"})
+
+
+def classificar_rd(exc: RdError) -> Falha:
+    codigo = codigo_seguro(exc.codigo, "rd_erro")
+    if exc.codigo in _RD_PERMANENTES:
+        return Falha(PERMANENTE, codigo)
+    if exc.codigo in _RD_SISTEMICOS:
         return Falha(SISTEMICO, codigo)
     return Falha(TRANSITORIO, codigo)
 

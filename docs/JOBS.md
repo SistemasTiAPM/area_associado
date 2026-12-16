@@ -1,6 +1,7 @@
 # Serviço de jobs — `area-associado-jobs` (runbook)
 
-ADR-0019 (agendador in-process, trava `GET_LOCK`, `job_execucao`, dry-run), ADR-0018 (máquina de
+ADR-0019 (agendador in-process, trava `GET_LOCK`, `job_execucao`, dry-run), ADR-0027 (RD Station e fila
+de ligações), ADR-0018 (máquina de
 estados), ADR-0003 §5 (outbox e recuo), REQUISITOS §7.3/§7.5, RNF-17/RNF-19. Código em `app/jobs/`;
 contrato com o hub em `docs/CONTRATO-HUB.md` → "Solicitações". O job do WordPress (ADR-0006) ainda não
 existe. Criado em 2026-10-30 (Onda 2, frente C).
@@ -51,7 +52,10 @@ cada volta (≤ 15 s) e a cada item processado.
 | `sincronizar_solicitacoes` | 15 min (`JOBS_INTERVALO_SYNC`) | leitura do hub → local | só conta os contatos que consultaria | Contatos com pedido no CRM, não terminal, consultados há mais de `JOBS_SYNC_CADENCIA_H` (6 h): `solicitacao.listar` com `JOBS_SYNC_LIMITE` (10) linhas, 50 se o pedido não estiver na página; casa por `registro_id`; transita **só quando o par `statecode/statuscode` muda** (0/1 de criação não move nada; 0/3 → `pendente_associado` com mensagem padrão + protocolo; resolvida/cancelada → concluída, inclusive de `pendente_associado`). Código desconhecido, registro sumido e terminal local → divergência no `evento_log`. Para no teto diário `JOBS_SYNC_LINHAS_DIA` (5.000 linhas lidas, dia de São Paulo; a cota PII do hub conta linhas) com execução `erro` "teto diário" |
 | `enviar_mensagens` | 20 s (`JOBS_INTERVALO_MENSAGENS`) | **externo** (CRM) | só conta a fila; a purga do texto de falhas antigas roda | ADR-0024. Outbox `solicitacao_mensagem` (`pendente`/`erro` com `proxima_em ≤ agora`) → `solicitacao.interagir` (`interacao_id` = id da linha, idempotente). Sucesso → `enviada` e **`texto = NULL`**. 429 `limite_titular` (10/h e 40/dia por associado, App + Minha APM) → tudo do contato espera o `Retry-After`, sem gastar tentativa. `registro_fechado`, `interacao_nao_permitida`, `nao_encontrado`, `conflito`, `entrada_invalida` → `falhou` (a tela mostra "Não enviada"). `interacao_desabilitada`, `canal_nao_configurado`, `limite_taxa`, escrita desligada → param a rodada. Demais → recuo 1…60 min, 10 tentativas. Ordem preservada dentro de cada solicitação. Texto de `falhou` há mais de 7 dias é apagado. Precisa da `sql/016` |
 | `marcar_sem_retorno` | 15 min (`JOBS_INTERVALO_SEM_RETORNO`) | local | **roda** | igual: 1º vencimento do prazo → marcador `sem_retorno_desde`, evento, notificação, outbox A05 (associado, equipe, RD); 2º (prazo × 2) → `fila_ligacao` |
-| `enviar_comunicacao` | 1 min (`JOBS_INTERVALO_COMUNICACAO`) | **externo** (e-mail) | supressões locais (RD `sem_credencial`; interno sem `CENTRAL_EMAIL` `sem_credencial`; fato mudou `fato_mudou`) acontecem; e-mails só são logados | A04/A05/A06/A16 ao associado (endereço lido do cache `associado_perfil` na hora, nunca gravado na outbox); A05 equipe / A16 Central para `CENTRAL_EMAIL`; `app` → `enviado`; recuo e 10 tentativas como o espelho; `comunicacao_envio` a cada envio/falha. Com `SMTP_MODE=stub` em **staging** nada é marcado (o e-mail espera o SMTP real, P-27); em development/test o stub marca `enviado` com `externo_id=smtp_stub` |
+| `enviar_comunicacao` | 1 min (`JOBS_INTERVALO_COMUNICACAO`) | **externo** (e-mail) | supressões locais (interno sem `CENTRAL_EMAIL` `sem_credencial`; fato mudou `fato_mudou`) acontecem; e-mails só são logados | A04/A05/A06/A16 ao associado (endereço lido do cache `associado_perfil` na hora, nunca gravado na outbox); A05 equipe / A16 Central para `CENTRAL_EMAIL`; `app` → `enviado`; recuo e 10 tentativas como o espelho; `comunicacao_envio` a cada envio/falha. Com `SMTP_MODE=stub` em **staging** nada é marcado (o e-mail espera o SMTP real, P-27); em development/test o stub marca `enviado` com `externo_id=smtp_stub` |
+| `enviar_rd` | 1 min (`JOBS_INTERVALO_RD`) | **externo** (RD Station) | RD inativo: suprime o canal `rd` (`sem_credencial`), como com `=1`. RD ativo: suprime o que mudou (`fato_mudou`, `cancelamento`, `sem_consentimento`, `preferencia`) e só loga as conversões | ADR-0027. Canal `rd` de `comunicacao_evento` → conversão `minha_apm_<gatilho>` com os campos `cf_apm_*` do contato (e-mail lido do cache na hora). RD **ativo** = `RD_MODE` ≠ `desligado` + flag `comunicacao_outbox` + `sql/018`. Sucesso → `enviado`, `externo_id` = `event_uuid`, `comunicacao_envio` (`rd_api`). Recuo 1…60 min, 10 tentativas → `falhou`; credencial, 429 ou conta sem `cf_apm_contactid` param a rodada sem gastar tentativa |
+| `sincronizar_rd` | 1 min (`JOBS_INTERVALO_RD`) | **externo** (RD Station) | só conta a fila; nada muda. RD inativo: não faz nada (a marca fica) | ADR-0027. `rd_contato_sync` pendente → conversão `minha_apm_preferencias` com o **estado do momento** (`cf_apm_suprimir_ofertas`, `cf_apm_cancelamento_pedido`, canal, categoria). Fecha só a `versao` que leu; falha transitória recua até 60 min e **nunca desiste**; sem e-mail ou recusa definitiva fecha com `erro_codigo` (a próxima mudança marca de novo) |
+| `entregar_fila_ligacoes` | diário 08h local (`JOBS_LIGACOES_HORA`) | **externo** (e-mail) | só loga quantos itens enviaria | spec §10.5. Um e-mail a `CENTRAL_EMAIL` com as ligações do dia (motivo, nome, número de associado, tipo, protocolo do CRM; **sem telefone**). Item listado enquanto `pendente`, com a solicitação aberta e até 30 dias. Sem `CENTRAL_EMAIL` ou com `SMTP_MODE=stub` fora de development/test: nada sai e a execução registra erro. 3 tentativas na rodada; `evento_log` `fila_ligacoes_entregue`/`fila_ligacoes_falhou` |
 | `situacao_carteirinhas` | diário 03h local (`JOBS_SITUACAO_HORA`) | leitura do hub → local | **roda** | igual: quem tem carteirinha e acessou em 90 dias, leitura com mais de 20 h; lotes ≤ 200 (`JOBS_SITUACAO_LOTE`) × `JOBS_SITUACAO_RODADAS`, pausa `JOBS_SITUACAO_PAUSA` entre chamadas; `cancelado` revoga a carteirinha, `ativo` reativa; 5 leituras seguidas sem resposta → execução `erro` |
 
 Todos: um por vez, trava `GET_LOCK('area_job_<nome>', 0)` (dois containers por engano nunca rodam o
@@ -82,9 +86,19 @@ HUB_CLIENT_SECRET=<segredo da conta de jobs no hub — M-8>
 # invalid_scope e derrubaria até as leituras. true só quando a conta ganhar `escrever` (ADR-0023, §4b).
 HUB_ESCRITA_HABILITADA=false
 JOBS_APLICAR=0
-# CENTRAL_EMAIL=central@apm.org.br     # avisos internos A05/A16 (vazio = suprimidos)
+# CENTRAL_EMAIL=central@apm.org.br     # avisos internos A05/A16 e fila de ligações (vazio = nada sai)
+# RD Station (ADR-0027) — só depois da P-46. Sem estas linhas o modo é `desligado`.
+# RD_MODE=real
+# RD_CLIENT_ID=<client_id do app OAuth2 da área no RD>
+# RD_CLIENT_SECRET=<client_secret>
+# RD_REFRESH_TOKEN=<refresh token gerado na autorização do app>
 EOF
 ```
+
+- **RD Station:** as três credenciais ficam só aqui. Conferir com
+  `docker compose --profile jobs exec area-associado-jobs python -m scripts.check_rd` (não imprime segredo
+  nem envia nada). Se o log trouxer `rd_refresh_token_mudou`, o RD devolveu um refresh token novo: gerar o
+  atual e trocar `RD_REFRESH_TOKEN` antes do próximo reinício do serviço. Contrato em `docs/CONTRATO-RD.md`.
 
 - **Conta do hub:** `area-associado-jobs` (TI-51, M-8; `docs/OPERACAO.md` §10), cota própria (P-41). Sem
   o `.env.jobs`, o serviço usa a conta do web (`area-associado`) e divide a cota de 120/min com as telas —

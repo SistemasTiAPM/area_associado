@@ -308,6 +308,28 @@ Vhost: bloco novo `location ^~ /api/v1/perfil/dados/` e zona `area_titular` em
 `deploy/nginx_porteiro/area_associado.conf.example` — copiar para o arquivo real do porteiro e recarregar
 (`nginx -t` antes).
 
+### 2.9 RD Station em simulação — `sql/018_rd_station` (2026-11-27, ADR-0027)
+
+Tabela `rd_contato_sync` (fila de sincronia dos campos do contato com o RD, `GRANT UPDATE` por coluna) e o
+motivo de supressão `preferencia` nos ENUMs de `comunicacao_evento` e `comunicacao_supressao` (mudança só de
+metadados). **Reaplicável.** Pode ser aplicada antes ou depois do deploy: sem ela nada é marcado para
+sincronia, a frequência "só o essencial" não suprime e o envio ao RD fica inativo — como hoje.
+
+```bash
+cd /home/ubuntu/area_associado
+M="mysql --defaults-extra-file=$HOME/.rds-admin.cnf --ssl-mode=REQUIRED area_associado"
+sha256sum sql/018_rd_station.sql   # e016b5558554e145207bcc9b01dfb4b6dd0a7ff01da16a495d9249f545df20cb
+$M < sql/018_rd_station.sql && \
+$M -e "INSERT INTO schema_migrations (versao, arquivo, sha256) VALUES ('018','018_rd_station.sql','e016b5558554e145207bcc9b01dfb4b6dd0a7ff01da16a495d9249f545df20cb');" && \
+echo "OK 018"
+$M -e "SHOW GRANTS FOR 'apm_area'@'%';" | grep rd_contato_sync              # 1 linha, UPDATE por coluna
+$M -e "SHOW COLUMNS FROM comunicacao_evento LIKE 'supressao_motivo';"       # termina em 'preferencia'
+docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; migracoes … 018
+```
+
+O envio ao RD continua desligado depois disso: precisa de `RD_MODE=real` com as três credenciais no
+`.env.jobs` e da flag `comunicacao_outbox` — os dois só depois da P-46 (`docs/CONTRATO-RD.md`).
+
 ## 3. Conferir
 
 ```bash

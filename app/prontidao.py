@@ -38,6 +38,8 @@ RECURSOS: dict[str, frozenset[str]] = {
     # P13 (sql/017): preferências, consentimentos e pedidos do titular.
     "privacidade": frozenset({"consentimento_texto", "consentimento", "perfil_declarado", "pergunta_perfil",
                               "titular_pedido"}),
+    # RD Station (sql/018): fila de sincronia dos campos do contato e motivo `preferencia`.
+    "rd": frozenset({"rd_contato_sync"}),
 }
 _TODAS: tuple[str, ...] = tuple(sorted(set().union(*RECURSOS.values())))
 

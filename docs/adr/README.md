@@ -38,6 +38,7 @@ Pendências referenciadas (P-xx) estão no plano de implementação; as regras c
 | [ADR-0024](0024-solicitacoes-em-paridade-com-o-app.md) | Solicitações em paridade com o App APM: web lê o CRM, job escreve, conversa pela Timeline (adenda à 0023) | Aceita | 2026-11-13 |
 | [ADR-0025](0025-direitos-do-titular-por-anonimizacao.md) | Direitos do titular pelo perfil: exportação síncrona e exclusão por anonimização feita pelo operador (DEC-06) | Aceita | 2026-11-19 |
 | [ADR-0026](0026-consentimento-versionado-e-perfil-declarado.md) | Consentimento versionado append-only e perfil declarado no servidor: tratamento e tamanho de fonte (DEC-26, DEC-27) | Aceita | 2026-11-19 |
+| [ADR-0027](0027-outbox-de-comunicacao-e-rd-station.md) | RD Station em simulação: conversões pela outbox, sincronia de estado por campos (DEC-18) e fila de ligações por e-mail | Aceita | 2026-11-27 |
 
 ## Mapa de dependências
 

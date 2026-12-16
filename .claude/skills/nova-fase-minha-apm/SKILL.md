@@ -91,7 +91,8 @@ docker compose exec area-associado python -m scripts.db_check      # TLS, grants
 docker compose exec area-associado python -m scripts.check_oidc
 docker compose exec area-associado python -m scripts.check_hub <contact_id de teste>   # se tocou o hub
 docker compose exec area-associado python -m scripts.csp_check
-curl -sI https://minha.apm.org.br/ | head -1          # 200/303; /db-health deve dar 403
+curl -s -o /dev/null -w '%{http_code}\n' https://minha.apm.org.br/health   # 200 (GET: `curl -sI` manda HEAD = 405)
+curl -s -o /dev/null -w '%{http_code}\n' https://minha.apm.org.br/         # 303; /db-health deve dar 403
 ```
 
 Mudou o `.env`? Replicar no Secrets Manager `prod/area-associado/env` (P-36) — ato do operador.

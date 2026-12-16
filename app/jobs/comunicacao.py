@@ -5,7 +5,7 @@ Por linha pendente e vencida (`enviar_apos`, `proxima_tentativa_em`):
 
 | canal / destinatário                 | o que acontece |
 |--------------------------------------|----------------|
-| `rd` (qualquer)                      | `suprimido: sem_credencial` até a Onda 3 (RD Station; flag `comunicacao_outbox`) |
+| `rd` (qualquer)                      | não é deste job: quem consome é `enviar_rd` (`app/jobs/rd.py`, ADR-0027) |
 | `email` + `associado`                | e-mail transacional (A04, A05, A06, A16) para o endereço do cache `associado_perfil` — o endereço NUNCA é gravado na outbox |
 | `email`/`interno` + `central`/`equipe` | e-mail para `CENTRAL_EMAIL`; ausente = `suprimido: sem_credencial` |
 | `app`                                | nada a enviar (a `notificacao` nasceu com o fato) — marcado `enviado` (origem `app`) |
@@ -66,8 +66,17 @@ _SQL_FILA = (
 )
 
 
-def fila(agora: datetime, lote: int, ids: Sequence[int] | None = None) -> list[Any]:
+def fila(agora: datetime, lote: int, ids: Sequence[int] | None = None, *, canal: str | None = None,
+         sem_canal: str | None = None) -> list[Any]:
+    """Linhas vencidas da outbox. `canal` restringe a um canal; `sem_canal` exclui um
+    (o canal `rd` tem job próprio: recuo e disjuntor de um destino não atrasam o outro)."""
     sql, params = _SQL_FILA, {"agora": agora, "lote": int(lote)}
+    if canal is not None:
+        sql += " AND canal = :canal"
+        params["canal"] = canal
+    if sem_canal is not None:
+        sql += " AND canal <> :sem_canal"
+        params["sem_canal"] = sem_canal
     if ids is not None:
         sql += " AND id IN :ids"
         params["ids"] = list(ids)
@@ -114,7 +123,8 @@ def _marcar_enviado(r: Any, agora: datetime, *, origem: str, externo_id: str | N
     return bool(feito)
 
 
-def _registrar_falha(r: Any, classe: str, codigo: str, agora: datetime) -> None:
+def _registrar_falha(r: Any, classe: str, codigo: str, agora: datetime, *, origem: str = "smtp",
+                     job: str = "enviar_comunicacao") -> None:
     tentativas = int(r.tentativas) + 1
     proxima = None if classe == PERMANENTE else proxima_tentativa(tentativas, agora)
     with _sessao() as db:
@@ -124,11 +134,11 @@ def _registrar_falha(r: Any, classe: str, codigo: str, agora: datetime) -> None:
         ), {"status": "falhou" if proxima is None else "erro", "t": min(tentativas, 20), "prox": proxima,
             "agora": agora, "id": r.id}).rowcount
         if feito:
-            _registrar_envio(db, r, "falha", "smtp", agora, codigo)
+            _registrar_envio(db, r, "falha", origem, agora, codigo)
     if feito and proxima is None:
         logger.error("comunicação %d (%s/%s/%s) falhou: %s", r.id, r.gatilho, r.canal, r.destinatario, codigo)
         audit.registrar_sistema(categoria="erro", tipo="comunicacao_falhou", severidade="erro",
-                                origem="enviar_comunicacao", contact_id=str(r.contact_id),
+                                origem=job, contact_id=str(r.contact_id),
                                 detalhes={"comunicacao_evento_id": int(r.id), "gatilho": r.gatilho,
                                           "canal": r.canal, "destinatario": r.destinatario, "codigo": codigo,
                                           "tentativas": tentativas})
@@ -235,7 +245,7 @@ def enviar_comunicacao(ctx: Contexto, *, ids: Sequence[int] | None = None) -> No
         presos = _reabrir_presos(ctx.agora)
         if presos:
             logger.warning("comunicação: %d envio(s) preso(s) em 'enviando' reabertos", presos)
-    itens = fila(ctx.agora, s.jobs_lote, ids)
+    itens = fila(ctx.agora, s.jobs_lote, ids, sem_canal="rd")
     ctx.lidos = len(itens)
     seguidas = 0
     simulados: list[str] = []
@@ -244,10 +254,6 @@ def enviar_comunicacao(ctx: Contexto, *, ids: Sequence[int] | None = None) -> No
             return
         ctx.pulso()
         # 1) Supressões locais (dois modos).
-        if r.canal == "rd":
-            if _suprimir(r, "sem_credencial", ctx.agora):
-                ctx.gravados += 1
-            continue
         if r.destinatario in ("central", "equipe") and not s.central_email:
             if _suprimir(r, "sem_credencial", ctx.agora):
                 ctx.gravados += 1

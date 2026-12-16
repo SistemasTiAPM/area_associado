@@ -11,7 +11,7 @@ from datetime import time as dtime
 from .. import prontidao
 from ..dominio.solicitacoes import esquema
 from ..config import get_settings
-from . import carteirinha, comunicacao, mensagens, solicitacoes
+from . import carteirinha, comunicacao, ligacoes, mensagens, rd, solicitacoes
 from .agenda import Quando
 from .base import Job
 
@@ -36,6 +36,11 @@ def _mensagens_prontas() -> str | None:
     return motivo
 
 
+def _rd_pronto() -> str | None:
+    """A fila de sincronia do RD nasce na sql/018 (ADR-0027)."""
+    return None if prontidao.disponivel("rd") else "sql/018 ausente (sincronia do RD)"
+
+
 def jobs() -> tuple[Job, ...]:
     s = get_settings()
     return (
@@ -54,7 +59,16 @@ def jobs() -> tuple[Job, ...]:
             descricao="marcador A05 no 1º vencimento do prazo; fila de ligações no 2º"),
         Job("enviar_comunicacao", Quando(intervalo_s=s.jobs_intervalo_comunicacao),
             lambda ctx: comunicacao.enviar_comunicacao(ctx), pronto=_solicitacoes_prontas, efeito_externo=True,
-            descricao="outbox comunicacao_evento → e-mail transacional (A04, A05, A06, A16); RD suprimido"),
+            descricao="outbox comunicacao_evento → e-mail transacional (A04, A05, A06, A16); canal rd é do enviar_rd"),
+        Job("enviar_rd", Quando(intervalo_s=s.jobs_intervalo_rd),
+            lambda ctx: rd.enviar_rd(ctx), pronto=_solicitacoes_prontas, efeito_externo=True,
+            descricao="outbox comunicacao_evento (canal rd) → conversão no RD Station; RD inativo = suprimido"),
+        Job("sincronizar_rd", Quando(intervalo_s=s.jobs_intervalo_rd),
+            lambda ctx: rd.sincronizar_rd(ctx), pronto=_rd_pronto, efeito_externo=True,
+            descricao="rd_contato_sync → campos cf_apm_* do contato no RD (autorização, frequência, cancelamento)"),
+        Job("entregar_fila_ligacoes", Quando(horario=dtime(hour=s.jobs_ligacoes_hora)),
+            ligacoes.entregar_fila_ligacoes, pronto=_solicitacoes_prontas, efeito_externo=True,
+            descricao="fila de ligações do dia por e-mail interno à Central (sem telefone; spec §10.5)"),
         Job("situacao_carteirinhas", Quando(horario=dtime(hour=s.jobs_situacao_hora)),
             lambda ctx: carteirinha.situacao_carteirinhas(ctx), pronto=carteirinha.pronto,
             descricao="associado.situacao no hub para quem acessou em 90 dias; revogação"),

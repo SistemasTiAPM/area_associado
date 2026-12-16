@@ -426,6 +426,8 @@ def _efeitos_criacao(db: Session, *, contact_id: str, sid: str, tipo_servico: st
         if campos.get("quer_conversa") is True:
             comunicacao.pedir_ligacao(db, contact_id=contact_id, motivo="cancelamento_conversa",
                                       solicitacao_id=sid, agora=agora)
+        # Quem pediu cancelamento sai dos fluxos de oferta: o RD recebe o campo no próximo ciclo.
+        comunicacao.marcar_sincronia_rd(db, contact_id=contact_id, motivo="cancelamento", agora=agora)
         return
     comunicacao.notificar(
         db, contact_id=contact_id, tipo="solicitacao_criada", chave=f"A04:{sid}",

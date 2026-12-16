@@ -1425,13 +1425,13 @@ Arquitetura (DEC-18): a área **emite** campos e eventos (outbox produzida na tr
 - **Descrição:** supressão local antes de enfileirar: pendência financeira suspende ofertas comerciais (`cf_apm_suprimir_ofertas`); benefício solicitado há < 14 dias sai da recomendação e da comunicação; quem pediu cancelamento sai dos fluxos de efetivo (`cf_apm_cancelamento_pedido`); consentimento retirado = **nunca mais enfileira** para o canal e descadastro síncrono no RD com fallback na outbox (spec:§12.3).
 - **Fonte:** `vw_consentimento_atual`, `associado_financeiro`, `solicitacao` · **Endpoint:** — · **Evento:** `consentimento_alterar` · **Flag:** `comunicacao_outbox` · **Fase:** 3b
 - **UI:** descadastro em um toque no perfil (RF-PE-12).
-- **Aceite:** teste: consentimento negado ⇒ linha em `comunicacao_supressao`, nunca em `enviado`.
+- **Aceite:** teste: consentimento negado ⇒ linha em `comunicacao_supressao`, nunca em `enviado`. **Implementado em 27/11 (ADR-0027):** autorização e frequência "só o essencial" (motivo `preferencia`, `sql/018`) suprimem na produção e de novo no job; a retirada suprime o pendente na mesma transação e chega ao RD como campo, não como descadastro síncrono; pendência financeira e "solicitado há < 14 dias" continuam sem fonte.
 
 **RF-CM-04 — Envio ao RD Station (job `outbox_rd`)**
 - **Descrição:** job no serviço de jobs lê `pendente` com `enviar_apos ≤ agora`, **revalida o fato** (a solicitação ainda está no status que originou o gatilho?), envia `POST /platform/events` (conversão com `conversion_identifier` por gatilho) e atualiza campos `cf_apm_*`; recuo exponencial; `falhou` após N tentativas vai ao B01. OAuth2 refresh → access em memória de processo.
 - **Fonte:** `app/integracoes/rdstation.py` (`RD_MODE=real|stub`, stub proibido em produção; `scripts/check_rd.py`) · **Endpoint:** — · **Evento:** `comunicacao_envio` · **Flag:** `comunicacao_outbox` · **Fase:** 3b (TI-53); real com P-46
 - **UI:** —
-- **Aceite:** `cf_apm_contactid` sempre presente; `available_for_mailing` nunca enviado; webhook de retorno do RD só na F2 por ADR (rota pública nova).
+- **Aceite:** `cf_apm_contactid` sempre presente; `available_for_mailing` nunca enviado; webhook de retorno do RD só na F2 por ADR (rota pública nova). **Implementado em simulação em 27/11:** job `enviar_rd` (o nome `outbox_rd` não foi usado) e `sincronizar_rd`; conta sem `cf_apm_contactid` para a rodada.
 
 **RF-CM-05 — Retorno por UTM e código do gatilho**
 - **Descrição:** o clique volta com UTM e `g=A0n` (RF-SH-15) e vira `comunicacao_envio.clicado_em` + `detalhes.gatilho` no `pagina_ver` de entrada; indicador 10 lê daqui.
@@ -1681,8 +1681,13 @@ expõe** por módulo, no namespace `/api/interno/v1`, autenticado por **token de
 - **Falha e degradação:** sem credencial ou RD fora, a outbox acumula (`pendente`/`erro`) e, após
   N tentativas, `falhou` → B01; nada é perdido; nenhum e-mail de marketing sai pela área.
 - **Pendências:** P-46 (app OAuth2, campos novos, tabela gatilho → `conversion_identifier`, dono
-  único dos campos), P-54 (base legal por finalidade), P-63 (egress). ADR candidata "Outbox de
-  comunicação e RD Station" (Onda 3).
+  único dos campos), P-54 (base legal por finalidade), P-63 (egress).
+- **Implementado em simulação em 27/11 (ADR-0027; `docs/CONTRATO-RD.md`), com três ajustes à lista acima,**
+  porque a documentação oficial do RD não os sustenta: os campos `cf_apm_*` vão no payload da conversão
+  (não por `PATCH`, que não aceita `cf_*` e tem teto de 24/dia por contato); não há descadastro pela API —
+  a retirada da autorização vira `cf_apm_suprimir_ofertas`, em até um ciclo do job; a conferência da
+  conta é por `GET /platform/contacts/fields` (`account_info` saiu da documentação). Modo `RD_MODE=desligado`
+  (padrão) além de `real|stub`; `stub` só em development/test.
 
 ### 5.10 Parceiros sem API — CSV do plano B (spec:§13.3) — novo na v0.2
 

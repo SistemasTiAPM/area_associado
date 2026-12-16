@@ -31,13 +31,15 @@
 | `comunicacao_evento` / `_envio` / `_supressao` | outbox e rastro de comunicação | **24 meses** | `scripts/retencao.sql` | id novo; pendente vira suprimido |
 | `fila_ligacao` | pedidos de ligação | **24 meses** | `scripts/retencao.sql` | id novo; anotação → NULL |
 | `email_verificacao` | pedidos de troca de e-mail (só HMAC) | **30 dias** (sql/007) | `scripts/retencao.sql` | hashes zerados |
+| `rd_contato_sync` | marca de sincronia dos campos com o RD (sem e-mail nem conteúdo) | enquanto associado | uma linha por contato, sobrescrita; anonimizar | id novo, sem pendência |
 | `evento_uso` | analytics pseudonimizado | **24 meses** | `DROP PARTITION` (sql/008) | id novo, sem `sub_hash` |
 | `evento_log` | trilha de segurança e de negócio | `request` **12 meses**; `seguranca`/`negocio`/`erro` **5 anos** — P-54 | `EXCHANGE PARTITION` + arquivo (sql/008) | só o `contact_id` em claro é trocado; HMAC fica |
 | `job_execucao` | rastro dos jobs (sem dado pessoal) | **90 dias**, mantendo a última `ok` de cada job | `scripts/retencao.sql` | — |
 | `feature_flag`, `parametro`, `faq`, `texto_sistema`, `schema_migrations` | configuração | permanente | nunca | — |
 
 O que **não** está na área e por isso não aparece aqui: CPF (ADR-0014), a conversa com a Central e o cadastro
-oficial (CRM), a conta de acesso (Login APM). O encarregado trata esses sistemas à parte.
+oficial (CRM), a conta de acesso (Login APM) e o contato no RD Station, com as conversões e os campos
+`cf_apm_*` que a área enviou (ADR-0027). O encarregado trata esses sistemas à parte.
 
 ## 3. Rotina do operador
 

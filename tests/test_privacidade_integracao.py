@@ -491,7 +491,7 @@ def _anonimizar(protocolo: str) -> tuple[str, str]:
 _TABELAS_COM_CONTATO = ("associado", "associado_perfil", "perfil_declarado", "pergunta_perfil", "consentimento",
                         "email_verificacao", "solicitacao", "solicitacao_mensagem", "solicitacao_leitura",
                         "notificacao", "comunicacao_evento", "comunicacao_envio", "comunicacao_supressao",
-                        "fila_ligacao", "evento_uso", "evento_log", "titular_pedido")
+                        "fila_ligacao", "evento_uso", "evento_log", "titular_pedido", "rd_contato_sync")
 
 
 def test_script_do_operador_anonimiza_sem_delete_e_so_com_pedido_aberto():

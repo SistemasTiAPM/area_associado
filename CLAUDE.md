@@ -27,11 +27,11 @@
 - `docs/REQUISITOS-minha-apm.md` — requisitos RF/RNF, integrações, modelo de dados, máquina de
   estados das solicitações, eventos de uso, perfil editável, flags, lacunas (v0.1, anterior à
   spec v2; o delta está no levantamento).
-- `docs/adr/` — decisões de arquitetura (ADR-0001..0026; 0018 solicitações v2 com 8 status, 0019 serviço
+- `docs/adr/` — decisões de arquitetura (ADR-0001..0027; 0018 solicitações v2 com 8 status, 0019 serviço
   de jobs, 0020 limites por contagem no banco, 0021 flags v2, 0022 usuário de banco do backoffice, 0023 espelho
   no CRM por incident/opportunity, 0024 paridade com o App APM: web lê o CRM, job escreve, conversa,
   0025 direitos do titular por anonimização feita pelo operador, 0026 consentimento versionado e perfil
-  declarado no servidor).
+  declarado no servidor, 0027 RD Station em simulação e fila de ligações).
   Mudança de decisão = ADR nova.
 - `docs/PENDENCIAS.md` e `docs/CONCLUIDO.md` — **toda entrega atualiza os dois**: item resolvido
   sai de PENDENCIAS e entra em CONCLUIDO com data e evidência; descoberta nova entra em PENDENCIAS.
@@ -54,7 +54,8 @@ Legenda: **[atual]** já implementado · **[alvo Fase N]** decidido e planejado,
 | **CSRF** | [atual] Form field `csrf` (`/auth/*`); na API, `X-CSRF-Token` + `Sec-Fetch-Site: same-origin` (ou `Origin` = `PUBLIC_BASE_URL`) + `Content-Type` JSON/multipart | `app/csrf.py` (`exigir_csrf`). Token entregue em `GET /api/v1/sessao`. Recusa vai para `evento_log` (`csrf_recusado`). |
 | **Integração D365** | **`mcp_hub`** (`http://mcp_hub:8000`, `Host: mcp.apm.org.br`), OAuth `client_credentials` com `ferramentas:ler` (+ `ferramentas:escrever` só com `HUB_ESCRITA_HABILITADA=true`, depois da P-29), REST `/api/v1/ferramentas/{nome}` | [atual] `app/integracoes/hub.py` + simulado `hub_stub.py`; contrato em `docs/CONTRATO-HUB.md`, implementado no hub na Fase 2b (`SistemasTiAPM/mcp_hub` `8bb3c43`; provisão P-02, P-05, P-29). Solicitações em paridade com o App APM (ADR-0024, flag `solicitacoes_crm`): **o web só lê** (`solicitacao.listar`, `interacoes_listar`, `produtos`), **o job escreve** (`criar`, `interagir`); catálogo de tipos comum com o App em `dominio/solicitacoes/catalogo_crm.py` (mudar só junto com o App). Leitura **e escrita** no CRM só pelo hub; ERP só leitura. Escrita desligada = perfil só de leitura e rotas de escrita em 404 `recurso_desligado` sem chamar o hub. Token do hub só em memória de processo. Timeouts `HUB_TIMEOUT` (leitura) e `HUB_TIMEOUT_ESCRITA` (30 s). `HUB_MODE=real\|stub` (stub proibido em produção). Smoke: `scripts/check_hub.py`. ADR-0002. |
 | **Site WordPress** | MySQL `portal_apm` (Locaweb), usuário somente leitura próprio | [alvo Fase 5] `app/integracoes/portal_wp.py`, **só no serviço de jobs**; o processo web nunca conecta na Locaweb. Cache em `noticia_cache`/`evento_cache`. ADR-0006, P-07. |
-| **Jobs** | Serviço `area-associado-jobs`, mesma imagem, `python -m app.jobs`, 256M | [atual desde 30/10, profile `jobs`, dry-run por padrão] Agendador in-process, `GET_LOCK` por job, `job_execucao`, `JOBS_APLICAR` (dry-run por padrão), conta própria no hub (ADR-0019). Outbox de solicitações (espelho no CRM), sincronização de status, outbox de mensagens da conversa (`enviar_mensagens`, ADR-0024), comunicação, `sem_retorno`, situação das carteirinhas. [alvo] sincronização do portal, cache de perfil. |
+| **RD Station** | API do RD Station Marketing (`https://api.rd.services`), OAuth2 com refresh token | [atual em simulação] `app/integracoes/rdstation.py` + simulado `rdstation_stub.py`, **só no serviço de jobs**; contrato em `docs/CONTRATO-RD.md`. `RD_MODE=desligado\|real\|stub` (`stub` só em development/test; credenciais só no `.env.jobs`). Envio só com modo ligado + flag `comunicacao_outbox` + `sql/018`. Só eventos de conversão, com os campos `cf_apm_*` no payload (allowlist; nunca CPF, nome nem `available_for_mailing`); a retirada da autorização chega como `cf_apm_suprimir_ofertas`. Smoke: `scripts/check_rd.py`. ADR-0027; real depende da P-46. |
+| **Jobs** | Serviço `area-associado-jobs`, mesma imagem, `python -m app.jobs`, 256M | [atual desde 30/10, profile `jobs`, dry-run por padrão] Agendador in-process, `GET_LOCK` por job, `job_execucao`, `JOBS_APLICAR` (dry-run por padrão), conta própria no hub (ADR-0019). Outbox de solicitações (espelho no CRM), sincronização de status, outbox de mensagens da conversa (`enviar_mensagens`, ADR-0024), comunicação, `sem_retorno`, situação das carteirinhas, RD Station (`enviar_rd`, `sincronizar_rd`) e fila de ligações diária (`entregar_fila_ligacoes`, ADR-0027). [alvo] sincronização do portal, cache de perfil. |
 | **Imagens** | Pillow 13 (foto de perfil), segno (QR em SVG) | [atual] Em memória, magic bytes, `MAX_IMAGE_PIXELS`, 512×512 para o CRM (`entityimage`), miniatura 128×128 local. ADR-0005. |
 | **E-mail** | SMTP com STARTTLS (`app/integracoes/email.py`), `SMTP_MODE=real\|stub` | [atual] Código de troca de e-mail e aviso ao endereço antigo (ADR-0015). Stub proibido em produção; credencial própria pendente (P-27). |
 | **ORM / Driver** | SQLAlchemy 2.0 + PyMySQL 1.1 | [atual] `ssl_ca=/etc/ssl/rds/global-bundle.pem`, `ssl_verify_cert`, `ssl_verify_identity`. Bundle baixado no `Dockerfile`. |
@@ -92,19 +93,22 @@ app/
                    # do App, leitura_crm = fusão área ∪ CRM, mensagens = conversa/outbox);
                    # P13: preferencias (perfil declarado + pergunta), consentimento (trilha versionada),
                    # titular (exportação e pedido de exclusão), agregacao (recorte mínimo de 20)
-  integracoes/     # hub.py (cliente mcp_hub), hub_stub.py, email.py (SMTP)
+  integracoes/     # hub.py (cliente mcp_hub), hub_stub.py, email.py (SMTP), rdstation.py + rdstation_stub.py (só jobs)
+  jobs/            # agenda, base, registro, politica; solicitacoes, mensagens, comunicacao, carteirinha,
+                   # rd (enviar_rd, sincronizar_rd), ligacoes (fila diária da Central)
   templates/       # base, erro, stub_login (com persona; só testes), verificar; entrada (guardada, sem rota)
   static/          # style.css, fonts.css (Neo Sans), logo, favicons; entrada.css + Sora (sem rota); spa/ = build (gitignored)
 frontend/          # Vite + React + TS: src/{styles,api,shell,components,pages,state,lib,test}, e2e/ (Playwright)
-scripts/           # db_check.py (TLS, grants, allowlist de UPDATE), check_oidc.py, csp_check.py, check_hub.py;
+scripts/           # db_check.py (TLS, grants, allowlist de UPDATE), check_oidc.py, csp_check.py, check_hub.py, check_rd.py;
                    # do OPERADOR (credencial administrativa): anonimizar_titular.sql, retencao.sql (docs/RETENCAO.md)
 sql/               # 000–002 base; 003 feature_flag, 004 evento_uso, 005 associado, 006 associado_perfil,
                    # 007 email_verificacao, 008 partições, 009 flags v2, 010 solicitação, 011 job_execucao,
                    # 012 comunicação/notificação, 013 ajuda/parâmetros, 014 revogação da carteirinha,
                    # 015 espelho no CRM, 016 paridade com o App (tipos, solicitacao_mensagem, solicitacao_leitura,
                    # flag solicitacoes_crm), 017 P13 (consentimento_texto, consentimento, perfil_declarado,
-                   # pergunta_perfil, titular_pedido, associado.anonimizado_em, flag perfil_preferencias)
-                   # (UPDATE por tabela ou por coluna; allowlist em scripts/db_check.py; 018+ reservadas)
+                   # pergunta_perfil, titular_pedido, associado.anonimizado_em, flag perfil_preferencias),
+                   # 018 RD Station (rd_contato_sync, motivo de supressão `preferencia`)
+                   # (UPDATE por tabela ou por coluna; allowlist em scripts/db_check.py; 019+ reservadas)
 tests/             # unidades sem rede/banco + integração com MySQL real (marcador `mysql`, TESTE_DB_*)
 deploy/nginx_porteiro/
 docs/              # SPEC, REQUISITOS, PENDENCIAS, CONCLUIDO, adr/, PROVISIONAMENTO, CUTOVER, ACESSO-CONSTRUCAO
@@ -195,7 +199,8 @@ JSON, nunca 303.
     `unsafe-inline`. Estilo dinâmico por classe ou custom property via CSSOM. `img-src` só `'self'`,
     `data:` e `CSP_IMG_HOSTS`. O e2e falha em qualquer `securitypolicyviolation`. ADR-0013.
 16. **Integração só em `app/integracoes/`.** Cliente com timeout explícito, erro tipado, sem seguir
-    redirect, sem logar corpo de resposta de terceiro.
+    redirect, sem logar corpo de resposta de terceiro. O RD Station só é chamado pelo serviço de jobs,
+    nunca pelo processo web (ADR-0027).
 17. **CPF nunca entra na área.** Chave do associado em tabelas e APIs é `contact_id` (+ `sub_hash`
     para correlação). O hub resolve `contact_id → CPF` quando a fonte exige. ADR-0014.
 18. **Locaweb só pelo job.** O processo web nunca abre conexão com `portal_apm`; serve do cache local.
@@ -251,5 +256,5 @@ Invariantes: código pronto para produção (erros, bordas, segurança, desempen
 **Sentinela tem precedência**; mudança fora do escopo aprovado exige novo plano.
 
 ---
-*Criado em 2026-10-01. Revisado em 2026-11-19 (Onda 3, rodada 1: P13 Perfil e privacidade — ADR-0025 e ADR-0026, `sql/017`, tipografia em `rem`). Revisado em 2026-11-13 (ADR-0024: solicitações em paridade com o App APM — web lê o CRM, job escreve, conversa; `sql/016`). Revisado em 2026-10-30 (plano de execução em 7 ondas; ADR-0018..0022; Ondas 1 e 2 executadas: solicitações, Ajuda, carteirinha com revogação, jobs, React Router 7). Revisado em 2026-10-29 (spec v2 da agência e levantamento técnico como documentos que governam; skills de prontidão em `.claude/skills/`). Revisado em 2026-10-17 (Fase 0 da Minha APM: stack SPA, mcp_hub, jobs,
+*Criado em 2026-10-01. Revisado em 2026-11-27 (Onda 3, rodada 2: RD Station em simulação e fila de ligações — ADR-0027, `sql/018`, `docs/CONTRATO-RD.md`). Revisado em 2026-11-19 (Onda 3, rodada 1: P13 Perfil e privacidade — ADR-0025 e ADR-0026, `sql/017`, tipografia em `rem`). Revisado em 2026-11-13 (ADR-0024: solicitações em paridade com o App APM — web lê o CRM, job escreve, conversa; `sql/016`). Revisado em 2026-10-30 (plano de execução em 7 ondas; ADR-0018..0022; Ondas 1 e 2 executadas: solicitações, Ajuda, carteirinha com revogação, jobs, React Router 7). Revisado em 2026-10-29 (spec v2 da agência e levantamento técnico como documentos que governam; skills de prontidão em `.claude/skills/`). Revisado em 2026-10-17 (Fase 0 da Minha APM: stack SPA, mcp_hub, jobs,
 regras 13–21, Integrador; Fase 1: fundação implementada, marcadores [atual]; Fase 2a: perfil, carteirinha, regras 22–23). Revisado em 2026-10-19 (Fase 2b: hub implementado, regra 21 com o endereço e a escrita incerta). Revisado em 2026-10-20 (landing de entrada; visual dos mockups da agência, ADR-0017, regra 13). Atualizar ao mudar stack, fronteiras de módulo ou regras de segurança.*

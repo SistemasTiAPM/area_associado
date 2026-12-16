@@ -34,6 +34,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from . import comunicacao
+
 logger = logging.getLogger("area_associado.preferencias")
 
 ATUACAO: dict[str, str] = {
@@ -289,6 +291,12 @@ def salvar(contact_id: str, campos: dict[str, Any]) -> tuple[Preferencias, list[
             parametros = {c: _para_banco(c, campos[c]) for c in ordenados}
             parametros.update({"contact_id": contact_id, "agora": _agora()})
             db.execute(_sql_gravar(ordenados), parametros)
+            # O RD usa frequência e canal para segmentar (ADR-0027): mesma transação.
+            if "frequencia" in mudou or "canal_preferido" in mudou:
+                if "frequencia" in mudou and campos["frequencia"] == "minima":
+                    comunicacao.suprimir_do_contato(db, contact_id=contact_id, canal="rd",
+                                                    gatilhos=comunicacao.GATILHOS_OFERTA, motivo="preferencia")
+                comunicacao.marcar_sincronia_rd(db, contact_id=contact_id, motivo="preferencia")
         depois = _da_linha(db.execute(_SQL_LER, {"c": contact_id}).first())
     return depois, mudou
 

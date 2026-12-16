@@ -375,14 +375,18 @@ def test_registro_tabela_de_jobs():
     jobs = registro.jobs()
     nomes = [j.nome for j in jobs]
     assert nomes == ["espelhar_solicitacoes", "sincronizar_solicitacoes", "enviar_mensagens",
-                     "marcar_sem_retorno", "enviar_comunicacao", "situacao_carteirinhas"]
+                     "marcar_sem_retorno", "enviar_comunicacao", "enviar_rd", "sincronizar_rd",
+                     "entregar_fila_ligacoes", "situacao_carteirinhas"]
     assert {j.nome for j in jobs if j.efeito_externo} == {"espelhar_solicitacoes", "sincronizar_solicitacoes",
-                                                         "enviar_mensagens", "enviar_comunicacao"}
+                                                         "enviar_mensagens", "enviar_comunicacao", "enviar_rd",
+                                                         "sincronizar_rd", "entregar_fila_ligacoes"}
     q = registro.por_nome()
     assert q["espelhar_solicitacoes"].quando.intervalo_s == 60
     assert q["sincronizar_solicitacoes"].quando.intervalo_s == 900  # cadência por contato: JOBS_SYNC_CADENCIA_H
     assert q["marcar_sem_retorno"].quando.intervalo_s == 900
     assert q["situacao_carteirinhas"].quando.horario == dtime(3)
+    assert q["enviar_rd"].quando.intervalo_s == 60 and q["sincronizar_rd"].quando.intervalo_s == 60
+    assert q["entregar_fila_ligacoes"].quando.horario == dtime(8)  # spec §10.5: diário, às 8h
 
 
 # =================================================================== dry-run
@@ -438,10 +442,11 @@ def test_comunicacao_dry_run_suprime_localmente_e_nao_envia(monkeypatch):
     from app.integracoes import email as email_mod
     from app.jobs import comunicacao
 
-    linhas = [_linha_com(id=1, canal="rd"), _linha_com(id=2, canal="interno", destinatario="central"),
-              _linha_com(id=3), _linha_com(id=4, canal="app")]
+    linhas = [_linha_com(id=2, canal="interno", destinatario="central"), _linha_com(id=3),
+              _linha_com(id=4, canal="app")]
     suprimidos = []
-    monkeypatch.setattr(comunicacao, "fila", lambda *a, **k: linhas)
+    filtros = []
+    monkeypatch.setattr(comunicacao, "fila", lambda *a, **k: filtros.append(k) or linhas)
     monkeypatch.setattr(comunicacao, "_suprimir", lambda r, motivo, agora: suprimidos.append((r.id, motivo)) or True)
     monkeypatch.setattr(comunicacao, "_reabrir_presos", lambda agora: pytest.fail("mexeu em 'enviando' no dry-run"))
     monkeypatch.setattr(comunicacao, "_fato", lambda db, r: SimpleNamespace(status="criada"))
@@ -459,9 +464,10 @@ def test_comunicacao_dry_run_suprime_localmente_e_nao_envia(monkeypatch):
     monkeypatch.setattr(comunicacao, "_sessao", escopo)
     ctx = _ctx(aplicar=False)
     comunicacao.enviar_comunicacao(ctx)
-    # RD: sem credencial até a Onda 3; interno sem CENTRAL_EMAIL: sem credencial.
-    assert suprimidos == [(1, "sem_credencial"), (2, "sem_credencial")]
-    assert ctx.lidos == 4 and ctx.gravados == 2
+    # O canal `rd` tem job próprio (ADR-0027): este nem o lê. Interno sem CENTRAL_EMAIL: sem credencial.
+    assert filtros == [{"sem_canal": "rd"}]
+    assert suprimidos == [(2, "sem_credencial")]
+    assert ctx.lidos == 3 and ctx.gravados == 1
 
 
 def test_comunicacao_smtp_simulado_em_staging_nao_marca_enviado(monkeypatch):

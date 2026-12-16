@@ -355,7 +355,7 @@ def test_prontidao_cache_e_falha_fechada(monkeypatch):
 
     monkeypatch.setattr(prontidao, "_ler_tabelas", ler)
     prontidao.limpar_cache()
-    assert prontidao.recursos() == {"solicitacoes": False, "ajuda": True, "privacidade": False}
+    assert prontidao.recursos() == {"solicitacoes": False, "ajuda": True, "privacidade": False, "rd": False}
     assert prontidao.disponivel("ajuda") and not prontidao.disponivel("inexistente")
     assert len(chamadas) == 1  # cache
 
@@ -364,12 +364,12 @@ def test_prontidao_cache_e_falha_fechada(monkeypatch):
 
     monkeypatch.setattr(prontidao, "_ler_tabelas", fora)
     prontidao.limpar_cache()
-    assert prontidao.recursos() == {"solicitacoes": False, "ajuda": False, "privacidade": False}
+    assert prontidao.recursos() == {"solicitacoes": False, "ajuda": False, "privacidade": False, "rd": False}
     monkeypatch.setattr(prontidao, "_ler_tabelas", lambda: frozenset(set().union(*prontidao.RECURSOS.values())))
     assert prontidao.recursos()["solicitacoes"] is False  # falha também fica em cache (curto)
     real = time.monotonic
     monkeypatch.setattr(prontidao.time, "monotonic", lambda: real() + prontidao.TTL_FALHA_S + 1)
-    assert prontidao.recursos() == {"solicitacoes": True, "ajuda": True, "privacidade": True}
+    assert prontidao.recursos() == {"solicitacoes": True, "ajuda": True, "privacidade": True, "rd": True}
     prontidao.limpar_cache()
 
 

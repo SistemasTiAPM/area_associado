@@ -71,7 +71,8 @@ Cloudflare e a EC2 não é detectado). O caminho correto é `sites-enabled/certs
    docker exec nginx_porteiro nginx -t && docker exec nginx_porteiro nginx -s reload
    ```
    Os vhosts não mudam: todos incluem `_ssl.inc`, que aponta para `origin.pem`/`origin.key`.
-3. **Conferir** antes do strict: `curl -sI https://minha.apm.org.br/health | head -1` (200) e, do host,
+3. **Conferir** antes do strict: `curl -s -o /dev/null -w '%{http_code}\n' https://minha.apm.org.br/health`
+   (200; com `curl -sI` vem 405, porque `-I` manda HEAD e a rota só aceita GET) e, do host,
    `openssl s_client -connect 127.0.0.1:443 -servername minha.apm.org.br </dev/null 2>/dev/null | openssl x509 -noout -issuer`.
 4. **Zona Full (strict)** no Cloudflare (SSL/TLS → Overview). Repetir o `curl` nos 7 hosts
    (`app totalpass parceiros login formulario minha mcp`): qualquer 526 = voltar para *Full* e revisar o
