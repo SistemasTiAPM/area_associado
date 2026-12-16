@@ -30,6 +30,23 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-16 — Deploy `2168aa4c`: rodada 2 da Onda 3 e atlas de anatomia no ar
+
+A pedido do William. Dois commits na `main`, enviados ao GitHub no mesmo dia junto com este registro:
+`3350514` (rodada 2 da Onda 3, ADR-0027) e `2168aa4` (atlas de anatomia, ADR-0028). O primeiro foi conferido
+isolado num worktree (pytest rc=0, OpenAPI em dia).
+
+- **📦 `scripts/deploy.sh`:** imagem `2168aa4c` (461 MB, com os ativos do atlas), container `healthy`, smoke
+  `db_check`, `check_oidc`, `csp_check` e `/health` público ok. Anterior: `13f92574` (rollback:
+  `scripts/deploy.sh --rollback`).
+- **Conferência por fora:** `/health` 200, `/` 303, `/db-health` 403, `/area/atlas` sem sessão 303 para o
+  login. `/static/spa/atlas/manifesto.json` 200, com os mesmos sha gerados (13 sistemas). GLB com
+  `immutable` e comprimido pela borda com Brotli (`esqueleto-leve.glb`: 669 kB no lugar de 1.130 kB).
+- **Flag `atlas_anatomia` ligada desde antes do deploy:** a rota está aberta a qualquer associado logado
+  que tenha o endereço; fora dos menus. Desligar ao fim da medição (P-97).
+- **Não feito:** o serviço de jobs não foi recriado e segue na imagem `13f92574` (os jobs novos da rodada 2
+  só existem na imagem nova); `sql/018` segue pendente (P-90).
+
 ## 2026-12-16 — P-97 (parcial): ativos do atlas gerados, `sql/019` aplicada e flag ligada em produção
 
 Feito pelo William (operador) em 16/12, com a imagem `13f92574` no ar (sem o atlas). Da P-97 restam o
