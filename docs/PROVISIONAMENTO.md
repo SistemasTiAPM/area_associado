@@ -356,7 +356,8 @@ Cria `atlas_apontamento`: os erros que o associado aponta no atlas (estrutura, t
 versão do conteúdo). **Nenhum GRANT**: vale o `SELECT, INSERT` do schema; a tabela é só INSERT para a
 aplicação (fora de `TABELAS_COM_UPDATE`). Sem semente e sem `ALTER`. **Reaplicável** (`CREATE TABLE IF NOT
 EXISTS`). Ensaiada em MySQL 8.4 descartável com `sql/000`–`020` em 17/12/2026 (suíte completa, 28 tabelas,
-`db_check` conforme, reaplicação sem efeito).
+`db_check` conforme, reaplicação sem efeito). **Aplicada em produção em 17/12/2026** pelo operador, depois do
+deploy `cc3e4e6c` (sha256 conferido e registrado; `db_check` conforme, 27 tabelas).
 
 Pode ser aplicada antes ou depois do deploy da v1. Sem ela, com a flag ligada, o atlas funciona e "Apontar
 erro" responde 503 `recurso_indisponivel`; a exportação de dados do titular sai sem a seção do atlas.
@@ -370,7 +371,7 @@ $M -e "INSERT INTO schema_migrations (versao, arquivo, sha256) VALUES ('020','02
 echo "OK 020"
 $M -e "SHOW COLUMNS FROM atlas_apontamento;"                                   # 9 colunas, de id a request_id
 $M -e "SHOW GRANTS FOR 'apm_area'@'%';" | grep -c atlas_apontamento            # 0 (nenhuma concessão própria)
-docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; tabelas : 28; migracoes … 020
+docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; tabelas : 28 (27 enquanto a sql/018 não for aplicada); migracoes … 020
 ```
 
 Se o `sha256sum` mostrar outro valor, **não aplique**: o arquivo foi alterado depois deste registro.

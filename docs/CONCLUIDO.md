@@ -30,12 +30,49 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-17 — P-99 (parcial): `sql/020` aplicada em produção
+
+Feito pelo William (operador) em 17/12, depois do deploy `cc3e4e6c`. Da P-99 restam a janela de teste e a
+medição do iPhone com todos os sistemas ligados.
+
+- **🗄️ `sql/020_atlas_apontamento.sql` aplicada em produção.** sha256 conferido (`370b70ce…cc16`) e registrado
+  em `schema_migrations`. `SHOW COLUMNS`: 9 colunas, de `id` a `request_id`. Nenhuma concessão cita a tabela
+  (`grep -c atlas_apontamento` nos grants = 0): vale o `SELECT, INSERT` do schema, só INSERT para a aplicação.
+- **`db_check` na imagem em produção:** `resultado : conforme`, 27 tabelas, migrações 001–017, 019 e 020 (a
+  `sql/018` segue pendente, P-90).
+- **Conferido em seguida com o usuário da aplicação (só leitura):** os dois índices (`contact_id, criado_em` e
+  `estrutura_id, criado_em`) e os sete CHECK existem; a tabela está vazia; a flag `atlas_anatomia` segue em 0.
+- **Não conferido:** nenhum apontamento foi gravado em produção; o caminho inteiro (201 e linha na tabela) só
+  foi exercitado no e2e de 17/12 e fica para a janela de teste.
+
+## 2026-12-17 — Deploy `cc3e4e6c`: v1 do atlas de anatomia no ar, com a flag desligada
+
+A pedido do William. Os quatro commits da v1 (`99ebe27`, `4ca4c6e`, `6cb258a`, `cc3e4e6`) foram enviados ao
+GitHub (`4132369..cc3e4e6`) e o deploy rodou em seguida.
+
+- **Flag `atlas_anatomia`:** desligada pelo operador às 20:10:01 UTC, antes do deploy; relida na tabela antes e
+  depois do deploy (`ligada = 0`). Com ela desligada o item não aparece no menu e a rota de apontamentos
+  responde 404 `recurso_desligado` (comportamento conferido no e2e de 17/12, não em produção com sessão).
+- **📦 `scripts/deploy.sh`:** conferência dos ativos no host (`atlas: 29 arquivos conferidos (37.6 MB)`), imagem
+  `cc3e4e6c` (461 MB), container `healthy`, smoke `db_check` (conforme, 26 tabelas, migrações até a 019),
+  `check_oidc`, `csp_check` e `/health` público ok. Anterior: `2168aa4c` (rollback:
+  `scripts/deploy.sh --rollback`). O estágio Node veio do cache do build de conferência da mesma árvore
+  (`npm run check` com 363 testes e `conferir-atlas` rodaram nele).
+- **Conferência por fora:** `/health` 200, `/` 303, `/db-health` e `/auth-health` 403, `/area/atlas` sem sessão
+  303, `POST /api/v1/atlas/apontamentos` sem sessão 401. `/static/spa/atlas/manifesto.json` 200, versão 2,
+  `public, max-age=86400`, com os sha da geração de 17/12 (`indice` `32ed02722e7d0216`, `termos`
+  `43f6e48a433d98d7`, `descricoes` `a072a9011840680a`), iguais aos dos arquivos dentro do container. Nenhum
+  erro no log do container depois da troca.
+- **Não feito:** `sql/020` não aplicada no momento do deploy (aplicada pelo operador logo depois, entrada
+  acima); a v1 não foi vista com a flag ligada em produção nem medida em aparelho
+  (P-99); o serviço de jobs não foi recriado e segue na imagem `13f92574`; `sql/018` segue pendente (P-90).
+
 ## 2026-12-17 — Atlas de anatomia: v1 construída e testada (ADR-0029, `sql/020`; fora das ondas)
 
 Plano aprovado pelo William em 16/12, com três decisões: texto da Wikipédia em português e, na falta, do
 artigo em inglês traduzido; atlas no menu lateral para todos; lista própria de erros apontados. **Commitada em
-17/12, a pedido do William, em quatro commits (pipeline, apontamentos, tela, empacotamento e documentos); sem
-push nem deploy** (os dois só a pedido). Fecha a P-94 e a P-97 (entrada abaixo); abre a P-98 e a
+17/12, a pedido do William, em quatro commits (pipeline, apontamentos, tela, empacotamento e documentos); push e
+deploy feitos no mesmo dia, a pedido** (entrada acima). Fecha a P-94 e a P-97 (entrada abaixo); abre a P-98 e a
 P-99; atualiza P-91, P-92, P-93, P-95 e P-96.
 
 - **🔌 Integrador — conteúdo e pipeline (`ferramentas/atlas/`):** `capturar_wikipedia.py` (biblioteca padrão,
