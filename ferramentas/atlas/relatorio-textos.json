@@ -1,0 +1,3357 @@
+{
+  "artigos_usados": {
+    "en": 164,
+    "pt": 484
+  },
+  "capturado_em": {
+    "en": "2026-12-16",
+    "pt": "2026-12-16"
+  },
+  "com_texto": 1013,
+  "com_texto_pct": 61.1,
+  "conceitos_de_navegacao_com_texto": 505,
+  "estruturas": 1658,
+  "por_origem": {
+    "en": 239,
+    "grupo-en": 26,
+    "grupo-pt": 107,
+    "pt": 641,
+    "sem": 645
+  },
+  "por_sistema": {
+    "arterias": {
+      "en": 65,
+      "grupo-en": 4,
+      "grupo-pt": 10,
+      "pt": 129,
+      "sem": 218
+    },
+    "coracao": {
+      "sem": 20
+    },
+    "digestorio": {
+      "en": 2,
+      "grupo-pt": 2,
+      "pt": 25,
+      "sem": 46
+    },
+    "esqueleto": {
+      "en": 39,
+      "grupo-en": 2,
+      "grupo-pt": 55,
+      "pt": 79,
+      "sem": 100
+    },
+    "glandulas": {
+      "grupo-pt": 2,
+      "pt": 3
+    },
+    "musculos": {
+      "en": 48,
+      "grupo-en": 19,
+      "grupo-pt": 27,
+      "pt": 232,
+      "sem": 82
+    },
+    "nervoso": {
+      "en": 45,
+      "grupo-pt": 1,
+      "pt": 61,
+      "sem": 28
+    },
+    "outros": {
+      "sem": 1
+    },
+    "pele": {
+      "grupo-pt": 2,
+      "pt": 1
+    },
+    "respiratorio": {
+      "en": 2,
+      "grupo-pt": 2,
+      "pt": 3,
+      "sem": 26
+    },
+    "sentidos": {
+      "en": 8,
+      "grupo-pt": 4,
+      "pt": 20,
+      "sem": 2
+    },
+    "urogenital": {
+      "pt": 18
+    },
+    "veias": {
+      "en": 30,
+      "grupo-en": 1,
+      "grupo-pt": 2,
+      "pt": 70,
+      "sem": 122
+    }
+  },
+  "redirects_recusados": [
+    "en: Caudate lobe of liver -> Lobes of liver",
+    "en: Deltoid branch of thoracoacromial artery -> Thoracoacromial artery",
+    "en: Eleventh rib -> Rib cage",
+    "en: Hippocampal commissure -> Fornix (neuroanatomy)",
+    "en: Left heart -> Heart",
+    "en: Left lobe of liver -> Lobes of liver",
+    "en: Left lung -> Lung",
+    "en: Lower gastrointestinal tract -> Gastrointestinal tract",
+    "en: Lower limb -> Human leg",
+    "en: Main bronchus -> Bronchus",
+    "en: Musculophrenic artery -> Intercostal arteries",
+    "en: Occiput -> Occipital bone",
+    "en: Pharyngeal constrictor -> Pharyngeal muscles",
+    "en: Right heart -> Heart",
+    "en: Right lobe of liver -> Lobes of liver",
+    "en: Right lung -> Lung",
+    "en: Right main bronchus -> Bronchus",
+    "en: Sensory root of ciliary ganglion -> Roots of the ciliary ganglion",
+    "en: Sinciput -> Forehead",
+    "en: Tectum -> Midbrain",
+    "en: Terminal ileum -> Ileum",
+    "en: Thoracic spine -> Thoracic vertebrae",
+    "en: Transverse mesocolon -> Mesentery",
+    "en: Vocal muscle -> Thyroarytenoid muscle",
+    "pt: Osso do quadril -> Quadril",
+    "pt: Veia cardíaca maior -> Veia",
+    "pt: Veia porta hepática -> Sistema porta hepático",
+    "pt: Ventrículo direito -> Ventrículo",
+    "pt: Ventrículo esquerdo -> Ventrículo",
+    "pt: Átrio direito -> Aurícula",
+    "pt: Átrio esquerdo -> Aurícula"
+  ],
+  "sem_texto": [
+    {
+      "en": "Accessory subsuperior branch of posterior basal segmental artery",
+      "id": "FMA68734",
+      "s": "arterias"
+    },
+    {
+      "en": "Acromial branch of left thoraco-acromial artery",
+      "id": "FMA23069",
+      "s": "arterias"
+    },
+    {
+      "en": "Acromial branch of right thoraco-acromial artery",
+      "id": "FMA23068",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior branch of anterior segmental artery",
+      "id": "FMA68682",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior branch of lateral segmental artery",
+      "id": "FMA68691",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior cusp of aortic valve",
+      "id": "FMA7253",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior division of left renal artery",
+      "id": "FMA70487",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior division of right renal artery",
+      "id": "FMA70486",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior inferior pancreaticoduodenal artery",
+      "id": "FMA70479",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior inferior segmental hepatic artery",
+      "id": "FMA70443",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior part of apical segmental artery",
+      "id": "FMA68664",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior superior segmental hepatic artery",
+      "id": "FMA70442",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior temporal branch of left lateral occipital artery",
+      "id": "FMA50679",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior temporal branch of right lateral occipital artery",
+      "id": "FMA50678",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterolateral central branch of left middle cerebral artery",
+      "id": "FMA50378",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterolateral central branch of right middle cerebral artery",
+      "id": "FMA50377",
+      "s": "arterias"
+    },
+    {
+      "en": "Apical part of apical segmental artery",
+      "id": "FMA68661",
+      "s": "arterias"
+    },
+    {
+      "en": "Apical part of posterior segmental artery",
+      "id": "FMA68669",
+      "s": "arterias"
+    },
+    {
+      "en": "Artery of central sulcus",
+      "id": "FMA77439",
+      "s": "arterias"
+    },
+    {
+      "en": "Artery of left postcentral sulcus",
+      "id": "FMA50484",
+      "s": "arterias"
+    },
+    {
+      "en": "Artery of left precentral sulcus",
+      "id": "FMA50481",
+      "s": "arterias"
+    },
+    {
+      "en": "Artery of right postcentral sulcus",
+      "id": "FMA50483",
+      "s": "arterias"
+    },
+    {
+      "en": "Artery of right precentral sulcus",
+      "id": "FMA50480",
+      "s": "arterias"
+    },
+    {
+      "en": "Ascending branch of left colic artery",
+      "id": "FMA14828",
+      "s": "arterias"
+    },
+    {
+      "en": "Basal branch of anterior basal segmental artery",
+      "id": "FMA68722",
+      "s": "arterias"
+    },
+    {
+      "en": "Branch of lateral plantar artery",
+      "id": "FMA43940",
+      "s": "arterias"
+    },
+    {
+      "en": "Branch of left anterior choroidal artery to posterior limb of left internal capsule",
+      "id": "FMA50147",
+      "s": "arterias"
+    },
+    {
+      "en": "Branch of left middle cerebral artery to left angular gyrus",
+      "id": "FMA50477",
+      "s": "arterias"
+    },
+    {
+      "en": "Branch of right anterior choroidal artery to posterior limb of right internal capsule",
+      "id": "FMA50146",
+      "s": "arterias"
+    },
+    {
+      "en": "Branch of right middle cerebral artery to right angular gyrus",
+      "id": "FMA50476",
+      "s": "arterias"
+    },
+    {
+      "en": "Caudal pancreatic artery",
+      "id": "FMA14793",
+      "s": "arterias"
+    },
+    {
+      "en": "Caudate lobe branch of left hepatic artery",
+      "id": "FMA70455",
+      "s": "arterias"
+    },
+    {
+      "en": "Caudate lobe branch of right hepatic artery",
+      "id": "FMA70447",
+      "s": "arterias"
+    },
+    {
+      "en": "Celiac trunk",
+      "id": "FMA14812",
+      "s": "arterias"
+    },
+    {
+      "en": "Conus branch of anterior interventricular branch of left coronary artery",
+      "id": "FMA3868",
+      "s": "arterias"
+    },
+    {
+      "en": "Deltoid branch of left thoraco-acromial artery",
+      "id": "FMA23073",
+      "s": "arterias"
+    },
+    {
+      "en": "Deltoid branch of right thoraco-acromial artery",
+      "id": "FMA23072",
+      "s": "arterias"
+    },
+    {
+      "en": "Descending branch of left colic artery",
+      "id": "FMA14829",
+      "s": "arterias"
+    },
+    {
+      "en": "Descending branch of left lateral circumflex femoral artery",
+      "id": "FMA21423",
+      "s": "arterias"
+    },
+    {
+      "en": "Descending branch of right lateral circumflex femoral artery",
+      "id": "FMA21422",
+      "s": "arterias"
+    },
+    {
+      "en": "Descending thoracic aorta",
+      "id": "FMA87217",
+      "s": "arterias"
+    },
+    {
+      "en": "Diagonal branch of anterior descending branch of left coronary artery",
+      "id": "FMA3860",
+      "s": "arterias"
+    },
+    {
+      "en": "Dorsal digital artery of foot",
+      "id": "FMA44660",
+      "s": "arterias"
+    },
+    {
+      "en": "First anterior ventricular branch of right coronary artery",
+      "id": "FMA3815",
+      "s": "arterias"
+    },
+    {
+      "en": "First right anterior branch of anterior interventricular branch of left coronary artery",
+      "id": "FMA3872",
+      "s": "arterias"
+    },
+    {
+      "en": "First septal branch of right posterior interventricular artery",
+      "id": "FMA3847",
+      "s": "arterias"
+    },
+    {
+      "en": "Hypothalamic branch of left posterior communicating artery",
+      "id": "FMA50429",
+      "s": "arterias"
+    },
+    {
+      "en": "Hypothalamic branch of right posterior communicating artery",
+      "id": "FMA50428",
+      "s": "arterias"
+    },
+    {
+      "en": "Ileal artery",
+      "id": "FMA14809",
+      "s": "arterias"
+    },
+    {
+      "en": "Inferior branch of medial segmental artery",
+      "id": "FMA68694",
+      "s": "arterias"
+    },
+    {
+      "en": "Inferior lingular artery",
+      "id": "FMA8640",
+      "s": "arterias"
+    },
+    {
+      "en": "Inferior pancreatic artery",
+      "id": "FMA14790",
+      "s": "arterias"
+    },
+    {
+      "en": "Inferior segmental branch of left renal artery",
+      "id": "FMA86347",
+      "s": "arterias"
+    },
+    {
+      "en": "Inferior segmental branch of right renal artery",
+      "id": "FMA86346",
+      "s": "arterias"
+    },
+    {
+      "en": "Insular part of left middle cerebral artery",
+      "id": "FMA50370",
+      "s": "arterias"
+    },
+    {
+      "en": "Insular part of right middle cerebral artery",
+      "id": "FMA50369",
+      "s": "arterias"
+    },
+    {
+      "en": "Intermediomedial branch of left callosomarginal artery",
+      "id": "FMA50352",
+      "s": "arterias"
+    },
+    {
+      "en": "Intermediomedial branch of right callosomarginal artery",
+      "id": "FMA50351",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral branch of anterior basal segmental artery",
+      "id": "FMA68721",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral branch of left pontine artery",
+      "id": "FMA50569",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral branch of left superior cerebellar artery",
+      "id": "FMA50579",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral branch of right pontine artery",
+      "id": "FMA50568",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral branch of right superior cerebellar artery",
+      "id": "FMA50578",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral branch of superior segmental artery",
+      "id": "FMA68711",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral inferior segmental hepatic artery",
+      "id": "FMA70453",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral proper palmar digital artery of left little finger",
+      "id": "FMA23055",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral proper palmar digital artery of left middle finger",
+      "id": "FMA22860",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral proper palmar digital artery of left ring finger",
+      "id": "FMA85116",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral proper palmar digital artery of right little finger",
+      "id": "FMA23054",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral proper palmar digital artery of right middle finger",
+      "id": "FMA22858",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral proper palmar digital artery of right ring finger",
+      "id": "FMA85115",
+      "s": "arterias"
+    },
+    {
+      "en": "Lateral superior segmental hepatic artery",
+      "id": "FMA70452",
+      "s": "arterias"
+    },
+    {
+      "en": "Laterobasal branch of posterior basal segmental artery",
+      "id": "FMA68737",
+      "s": "arterias"
+    },
+    {
+      "en": "Left anterior basal segmental artery",
+      "id": "FMA8645",
+      "s": "arterias"
+    },
+    {
+      "en": "Left anterior parietal artery",
+      "id": "FMA50487",
+      "s": "arterias"
+    },
+    {
+      "en": "Left anterior segmental artery",
+      "id": "FMA13279",
+      "s": "arterias"
+    },
+    {
+      "en": "Left anterior temporal artery",
+      "id": "FMA50384",
+      "s": "arterias"
+    },
+    {
+      "en": "Left apical segmental artery",
+      "id": "FMA8634",
+      "s": "arterias"
+    },
+    {
+      "en": "Left callosomarginal artery",
+      "id": "FMA50348",
+      "s": "arterias"
+    },
+    {
+      "en": "Left first common palmar digital artery",
+      "id": "FMA85118",
+      "s": "arterias"
+    },
+    {
+      "en": "Left first posterior intercostal artery",
+      "id": "FMA66243",
+      "s": "arterias"
+    },
+    {
+      "en": "Left fourth common palmar digital artery",
+      "id": "FMA85124",
+      "s": "arterias"
+    },
+    {
+      "en": "Left lateral basal segmental artery",
+      "id": "FMA8646",
+      "s": "arterias"
+    },
+    {
+      "en": "Left lateral frontobasal artery",
+      "id": "FMA50444",
+      "s": "arterias"
+    },
+    {
+      "en": "Left lateral occipital artery",
+      "id": "FMA50644",
+      "s": "arterias"
+    },
+    {
+      "en": "Left lobe branch of left hepatic artery",
+      "id": "FMA71710",
+      "s": "arterias"
+    },
+    {
+      "en": "Left medial basal segmental artery",
+      "id": "FMA8644",
+      "s": "arterias"
+    },
+    {
+      "en": "Left medial frontobasal artery",
+      "id": "FMA50344",
+      "s": "arterias"
+    },
+    {
+      "en": "Left medial occipital artery",
+      "id": "FMA50646",
+      "s": "arterias"
+    },
+    {
+      "en": "Left musculophrenic artery",
+      "id": "FMA4077",
+      "s": "arterias"
+    },
+    {
+      "en": "Left palmar metacarpal artery",
+      "id": "FMA22865",
+      "s": "arterias"
+    },
+    {
+      "en": "Left pericallosal artery",
+      "id": "FMA50360",
+      "s": "arterias"
+    },
+    {
+      "en": "Left polar temporal artery",
+      "id": "FMA50381",
+      "s": "arterias"
+    },
+    {
+      "en": "Left posterior basal segmental artery",
+      "id": "FMA8647",
+      "s": "arterias"
+    },
+    {
+      "en": "Left posterior cusp of aortic valve",
+      "id": "FMA7254",
+      "s": "arterias"
+    },
+    {
+      "en": "Left posterior medial choroidal artery",
+      "id": "FMA50673",
+      "s": "arterias"
+    },
+    {
+      "en": "Left posterior parietal artery",
+      "id": "FMA50490",
+      "s": "arterias"
+    },
+    {
+      "en": "Left posterior segmental artery",
+      "id": "FMA8635",
+      "s": "arterias"
+    },
+    {
+      "en": "Left prefrontal artery",
+      "id": "FMA50478",
+      "s": "arterias"
+    },
+    {
+      "en": "Left second common palmar digital artery",
+      "id": "FMA85120",
+      "s": "arterias"
+    },
+    {
+      "en": "Left second posterior intercostal artery",
+      "id": "FMA4112",
+      "s": "arterias"
+    },
+    {
+      "en": "Left splenial artery",
+      "id": "FMA50685",
+      "s": "arterias"
+    },
+    {
+      "en": "Left superficial cervical artery",
+      "id": "FMA10683",
+      "s": "arterias"
+    },
+    {
+      "en": "Left superficial medial plantar artery",
+      "id": "FMA43938",
+      "s": "arterias"
+    },
+    {
+      "en": "Left superior segmental artery",
+      "id": "FMA8642",
+      "s": "arterias"
+    },
+    {
+      "en": "Left thalamoperforating artery",
+      "id": "FMA50665",
+      "s": "arterias"
+    },
+    {
+      "en": "Left third common palmar digital artery",
+      "id": "FMA85122",
+      "s": "arterias"
+    },
+    {
+      "en": "Lumbar artery",
+      "id": "FMA14735",
+      "s": "arterias"
+    },
+    {
+      "en": "Marginal artery of colon",
+      "id": "FMA14831",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial branch of left pontine artery",
+      "id": "FMA50567",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial branch of left superior cerebellar artery",
+      "id": "FMA50582",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial branch of right pontine artery",
+      "id": "FMA50566",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial branch of right superior cerebellar artery",
+      "id": "FMA50581",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial branch of superior segmental artery",
+      "id": "FMA68704",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial inferior segmental hepatic artery",
+      "id": "FMA70450",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial proper palmar digital artery of left index finger",
+      "id": "FMA23051",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial proper palmar digital artery of middle finger",
+      "id": "FMA85111",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial proper palmar digital artery of right index finger",
+      "id": "FMA23050",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial proper palmar digital artery of ring finger",
+      "id": "FMA23046",
+      "s": "arterias"
+    },
+    {
+      "en": "Medial superior segmental hepatic artery",
+      "id": "FMA70449",
+      "s": "arterias"
+    },
+    {
+      "en": "Mediobasal branch of posterior basal segmental artery",
+      "id": "FMA68740",
+      "s": "arterias"
+    },
+    {
+      "en": "Middle temporal branch of left lateral occipital artery",
+      "id": "FMA50681",
+      "s": "arterias"
+    },
+    {
+      "en": "Middle temporal branch of left middle cerebral artery",
+      "id": "FMA50468",
+      "s": "arterias"
+    },
+    {
+      "en": "Middle temporal branch of right lateral occipital artery",
+      "id": "FMA50680",
+      "s": "arterias"
+    },
+    {
+      "en": "Middle temporal branch of right middle cerebral artery",
+      "id": "FMA50467",
+      "s": "arterias"
+    },
+    {
+      "en": "Paracentral branch of left callosomarginal artery",
+      "id": "FMA50358",
+      "s": "arterias"
+    },
+    {
+      "en": "Paracentral branch of right callosomarginal artery",
+      "id": "FMA50357",
+      "s": "arterias"
+    },
+    {
+      "en": "Pectoral branch of left thoraco-acromial artery",
+      "id": "FMA23064",
+      "s": "arterias"
+    },
+    {
+      "en": "Pectoral branch of right thoraco-acromial artery",
+      "id": "FMA23063",
+      "s": "arterias"
+    },
+    {
+      "en": "Plantar metatarsal artery",
+      "id": "FMA43956",
+      "s": "arterias"
+    },
+    {
+      "en": "Postcommunicating part of left posterior cerebral artery",
+      "id": "FMA50642",
+      "s": "arterias"
+    },
+    {
+      "en": "Postcommunicating part of right posterior cerebral artery",
+      "id": "FMA50641",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior branch of lateral segmental artery",
+      "id": "FMA68690",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior division of left renal artery",
+      "id": "FMA70490",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior division of right renal artery",
+      "id": "FMA70489",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior inferior pancreaticoduodenal artery",
+      "id": "FMA70480",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior inferior segmental hepatic artery",
+      "id": "FMA70446",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior part of anterior segmental artery",
+      "id": "FMA68676",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior part of posterior segmental artery",
+      "id": "FMA68672",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior segmental branch of left renal artery",
+      "id": "FMA86349",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior segmental branch of right renal artery",
+      "id": "FMA86348",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior superior segmental hepatic artery",
+      "id": "FMA70445",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior temporal branch of left middle cerebral artery",
+      "id": "FMA50471",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior temporal branch of right middle cerebral artery",
+      "id": "FMA50470",
+      "s": "arterias"
+    },
+    {
+      "en": "Posterior ventricular branch of right coronary artery",
+      "id": "FMA3835",
+      "s": "arterias"
+    },
+    {
+      "en": "Posteromedial branch of left callosomarginal artery",
+      "id": "FMA50354",
+      "s": "arterias"
+    },
+    {
+      "en": "Posteromedial branch of right callosomarginal artery",
+      "id": "FMA50353",
+      "s": "arterias"
+    },
+    {
+      "en": "Posteromedial central branch of left posterior cerebral artery",
+      "id": "FMA50661",
+      "s": "arterias"
+    },
+    {
+      "en": "Posteromedial central branch of right posterior cerebral artery",
+      "id": "FMA50660",
+      "s": "arterias"
+    },
+    {
+      "en": "Precommunicating part of left posterior cerebral artery",
+      "id": "FMA50640",
+      "s": "arterias"
+    },
+    {
+      "en": "Precommunicating part of right posterior cerebral artery",
+      "id": "FMA50639",
+      "s": "arterias"
+    },
+    {
+      "en": "Precuneal branch of left pericallosal artery",
+      "id": "FMA50362",
+      "s": "arterias"
+    },
+    {
+      "en": "Precuneal branch of right pericallosal artery",
+      "id": "FMA50361",
+      "s": "arterias"
+    },
+    {
+      "en": "Pulmonary trunk",
+      "id": "FMA8612",
+      "s": "arterias"
+    },
+    {
+      "en": "Right anterior parietal artery",
+      "id": "FMA50486",
+      "s": "arterias"
+    },
+    {
+      "en": "Right anterior segmental artery",
+      "id": "FMA8620",
+      "s": "arterias"
+    },
+    {
+      "en": "Right anterior temporal artery",
+      "id": "FMA50383",
+      "s": "arterias"
+    },
+    {
+      "en": "Right callosomarginal artery",
+      "id": "FMA50347",
+      "s": "arterias"
+    },
+    {
+      "en": "Right conus artery",
+      "id": "FMA3807",
+      "s": "arterias"
+    },
+    {
+      "en": "Right first common palmar digital artery",
+      "id": "FMA22856",
+      "s": "arterias"
+    },
+    {
+      "en": "Right first posterior intercostal artery",
+      "id": "FMA66242",
+      "s": "arterias"
+    },
+    {
+      "en": "Right fourth common palmar digital artery",
+      "id": "FMA85123",
+      "s": "arterias"
+    },
+    {
+      "en": "Right lateral frontobasal artery",
+      "id": "FMA50443",
+      "s": "arterias"
+    },
+    {
+      "en": "Right lateral occipital artery",
+      "id": "FMA50643",
+      "s": "arterias"
+    },
+    {
+      "en": "Right lobe branch of right hepatic artery",
+      "id": "FMA71708",
+      "s": "arterias"
+    },
+    {
+      "en": "Right medial frontobasal artery",
+      "id": "FMA50343",
+      "s": "arterias"
+    },
+    {
+      "en": "Right medial occipital artery",
+      "id": "FMA50645",
+      "s": "arterias"
+    },
+    {
+      "en": "Right musculophrenic artery",
+      "id": "FMA10692",
+      "s": "arterias"
+    },
+    {
+      "en": "Right palmar metacarpal artery",
+      "id": "FMA22864",
+      "s": "arterias"
+    },
+    {
+      "en": "Right pericallosal artery",
+      "id": "FMA50359",
+      "s": "arterias"
+    },
+    {
+      "en": "Right polar temporal artery",
+      "id": "FMA50380",
+      "s": "arterias"
+    },
+    {
+      "en": "Right posterior cusp of aortic valve",
+      "id": "FMA7252",
+      "s": "arterias"
+    },
+    {
+      "en": "Right posterior medial choroidal artery",
+      "id": "FMA50672",
+      "s": "arterias"
+    },
+    {
+      "en": "Right posterior parietal artery",
+      "id": "FMA50489",
+      "s": "arterias"
+    },
+    {
+      "en": "Right prefrontal artery",
+      "id": "FMA50445",
+      "s": "arterias"
+    },
+    {
+      "en": "Right second common palmar digital artery",
+      "id": "FMA85119",
+      "s": "arterias"
+    },
+    {
+      "en": "Right second posterior intercostal artery",
+      "id": "FMA5041",
+      "s": "arterias"
+    },
+    {
+      "en": "Right splenial artery",
+      "id": "FMA50684",
+      "s": "arterias"
+    },
+    {
+      "en": "Right superficial cervical artery",
+      "id": "FMA10700",
+      "s": "arterias"
+    },
+    {
+      "en": "Right superficial medial plantar artery",
+      "id": "FMA43937",
+      "s": "arterias"
+    },
+    {
+      "en": "Right thalamoperforating artery",
+      "id": "FMA50664",
+      "s": "arterias"
+    },
+    {
+      "en": "Right third common palmar digital artery",
+      "id": "FMA85121",
+      "s": "arterias"
+    },
+    {
+      "en": "Second right anterior branch of anterior interventricular branch of left coronary artery",
+      "id": "FMA3874",
+      "s": "arterias"
+    },
+    {
+      "en": "Second septal branch of right posterior interventricular artery",
+      "id": "FMA3848",
+      "s": "arterias"
+    },
+    {
+      "en": "Septal branch of anterior interventricular artery",
+      "id": "FMA3892",
+      "s": "arterias"
+    },
+    {
+      "en": "Set of calcaneal branches of posterior tibial artery",
+      "id": "FMA71562",
+      "s": "arterias"
+    },
+    {
+      "en": "Set of perforating arteries",
+      "id": "FMA70815",
+      "s": "arterias"
+    },
+    {
+      "en": "Set of posterior temporal branches of lateral occipital artery",
+      "id": "FMA71502",
+      "s": "arterias"
+    },
+    {
+      "en": "Sphenoid part of left middle cerebral artery",
+      "id": "FMA50367",
+      "s": "arterias"
+    },
+    {
+      "en": "Sphenoid part of right middle cerebral artery",
+      "id": "FMA50366",
+      "s": "arterias"
+    },
+    {
+      "en": "Subsegmental part of lateral basal segmental artery",
+      "id": "FMA68727",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior branch of medial segmental artery",
+      "id": "FMA68693",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior branch of superior segmental artery",
+      "id": "FMA68708",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior lingular artery",
+      "id": "FMA8639",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior segmental branch of left renal artery",
+      "id": "FMA86341",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior segmental branch of right renal artery",
+      "id": "FMA86340",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior vermian branch of medial branch of left superior cerebellar artery",
+      "id": "FMA50697",
+      "s": "arterias"
+    },
+    {
+      "en": "Superior vermian branch of medial branch of right superior cerebellar artery",
+      "id": "FMA50696",
+      "s": "arterias"
+    },
+    {
+      "en": "Temporo-occipital branch of left middle cerebral artery",
+      "id": "FMA50474",
+      "s": "arterias"
+    },
+    {
+      "en": "Temporo-occipital branch of right middle cerebral artery",
+      "id": "FMA50473",
+      "s": "arterias"
+    },
+    {
+      "en": "Third right anterior branch of anterior interventricular branch of left coronary artery",
+      "id": "FMA3876",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of branch of coronary artery",
+      "id": "FMA4677",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of gastroduodenal artery",
+      "id": "FMA76574",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of inferior terminal branch of left middle cerebral artery",
+      "id": "FMA76129",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of inferior terminal branch of right middle cerebral artery",
+      "id": "FMA76128",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of left coronary artery",
+      "id": "FMA3855",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of left hepatic artery",
+      "id": "FMA70457",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of left renal artery",
+      "id": "FMA66364",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of left thoraco-acromial artery",
+      "id": "FMA66564",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of right coronary artery",
+      "id": "FMA3802",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of right hepatic artery",
+      "id": "FMA70456",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of right renal artery",
+      "id": "FMA66363",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of right thoraco-acromial artery",
+      "id": "FMA66563",
+      "s": "arterias"
+    },
+    {
+      "en": "Trunk of superior mesenteric artery",
+      "id": "FMA66358",
+      "s": "arterias"
+    },
+    {
+      "en": "Upper lobar artery",
+      "id": "FMA8702",
+      "s": "arterias"
+    },
+    {
+      "en": "Ureteric segment of left renal artery",
+      "id": "FMA70493",
+      "s": "arterias"
+    },
+    {
+      "en": "Ureteric segment of right renal artery",
+      "id": "FMA70492",
+      "s": "arterias"
+    },
+    {
+      "en": "Variant artery",
+      "id": "FMA3714",
+      "s": "arterias"
+    },
+    {
+      "en": "Anterior cardiac vein",
+      "id": "FMA76767",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior inferior segmental branch of right portal vein",
+      "id": "FMA15421",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior inferior segmental tributary of middle hepatic vein",
+      "id": "FMA15800",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior interventricular vein",
+      "id": "FMA66403",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior part of apical segmental vein",
+      "id": "FMA68920",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior part of lateral segmental vein",
+      "id": "FMA68945",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior superior segmental branch of right portal vein",
+      "id": "FMA15420",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior superior segmental tributary of right hepatic vein",
+      "id": "FMA15798",
+      "s": "veias"
+    },
+    {
+      "en": "Apical part of right apical segmental vein",
+      "id": "FMA8681",
+      "s": "veias"
+    },
+    {
+      "en": "Caudate lobe branch of left portal vein",
+      "id": "FMA15425",
+      "s": "veias"
+    },
+    {
+      "en": "Caudate lobe branch of right portal vein",
+      "id": "FMA82706",
+      "s": "veias"
+    },
+    {
+      "en": "Common palmar digital vein",
+      "id": "FMA22923",
+      "s": "veias"
+    },
+    {
+      "en": "Dorsal metacarpal vein",
+      "id": "FMA22954",
+      "s": "veias"
+    },
+    {
+      "en": "Great cardiac vein",
+      "id": "FMA4707",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatic portal vein",
+      "id": "FMA50735",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment ii",
+      "id": "FMA15739",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment iii",
+      "id": "FMA15741",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment iv",
+      "id": "FMA15742",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment ix",
+      "id": "FMA15747",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment v",
+      "id": "FMA15743",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment vi",
+      "id": "FMA15744",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment vii",
+      "id": "FMA15745",
+      "s": "veias"
+    },
+    {
+      "en": "Hepatovenous segment viii",
+      "id": "FMA15746",
+      "s": "veias"
+    },
+    {
+      "en": "Ileal vein",
+      "id": "FMA15405",
+      "s": "veias"
+    },
+    {
+      "en": "Inferior lingular vein",
+      "id": "FMA8669",
+      "s": "veias"
+    },
+    {
+      "en": "Inferior part of anterior segmental vein",
+      "id": "FMA8693",
+      "s": "veias"
+    },
+    {
+      "en": "Inferior part of medial segmental vein",
+      "id": "FMA68983",
+      "s": "veias"
+    },
+    {
+      "en": "Lateral inferior segmental branch of left portal vein",
+      "id": "FMA15432",
+      "s": "veias"
+    },
+    {
+      "en": "Lateral inferior segmental tributary of left hepatic vein",
+      "id": "FMA15804",
+      "s": "veias"
+    },
+    {
+      "en": "Lateral superior segmental branch of left portal vein",
+      "id": "FMA15431",
+      "s": "veias"
+    },
+    {
+      "en": "Lateral superior segmental tributary of left hepatic vein",
+      "id": "FMA15803",
+      "s": "veias"
+    },
+    {
+      "en": "Left anterior basal segmental vein",
+      "id": "FMA8678",
+      "s": "veias"
+    },
+    {
+      "en": "Left anterior circumflex humeral vein",
+      "id": "FMA77955",
+      "s": "veias"
+    },
+    {
+      "en": "Left anterior segmental vein",
+      "id": "FMA8667",
+      "s": "veias"
+    },
+    {
+      "en": "Left apical segmental vein",
+      "id": "FMA9437",
+      "s": "veias"
+    },
+    {
+      "en": "Left circumflex scapular vein",
+      "id": "FMA77950",
+      "s": "veias"
+    },
+    {
+      "en": "Left fibular vein",
+      "id": "FMA44886",
+      "s": "veias"
+    },
+    {
+      "en": "Left genicular vein",
+      "id": "FMA44888",
+      "s": "veias"
+    },
+    {
+      "en": "Left inferior gluteal vein",
+      "id": "FMA18913",
+      "s": "veias"
+    },
+    {
+      "en": "Left inferior pulmonary vein",
+      "id": "FMA49913",
+      "s": "veias"
+    },
+    {
+      "en": "Left lateral basal segmental vein",
+      "id": "FMA9450",
+      "s": "veias"
+    },
+    {
+      "en": "Left lateral circumflex femoral vein",
+      "id": "FMA44922",
+      "s": "veias"
+    },
+    {
+      "en": "Left lateral sacral vein",
+      "id": "FMA18907",
+      "s": "veias"
+    },
+    {
+      "en": "Left medial circumflex femoral vein",
+      "id": "FMA44919",
+      "s": "veias"
+    },
+    {
+      "en": "Left musculophrenic vein",
+      "id": "FMA4786",
+      "s": "veias"
+    },
+    {
+      "en": "Left obturator vein",
+      "id": "FMA18916",
+      "s": "veias"
+    },
+    {
+      "en": "Left palmar metacarpal vein",
+      "id": "FMA22921",
+      "s": "veias"
+    },
+    {
+      "en": "Left portal vein",
+      "id": "FMA15415",
+      "s": "veias"
+    },
+    {
+      "en": "Left posterior basal segmental vein",
+      "id": "FMA9451",
+      "s": "veias"
+    },
+    {
+      "en": "Left posterior segmental vein",
+      "id": "FMA9438",
+      "s": "veias"
+    },
+    {
+      "en": "Left radial vein",
+      "id": "FMA22949",
+      "s": "veias"
+    },
+    {
+      "en": "Left subscapular vein",
+      "id": "FMA23115",
+      "s": "veias"
+    },
+    {
+      "en": "Left superficial dorsal vein of penis",
+      "id": "FMA21386",
+      "s": "veias"
+    },
+    {
+      "en": "Left superior epigastric vein",
+      "id": "FMA4785",
+      "s": "veias"
+    },
+    {
+      "en": "Left superior gluteal vein",
+      "id": "FMA18910",
+      "s": "veias"
+    },
+    {
+      "en": "Left superior intercostal vein",
+      "id": "FMA4797",
+      "s": "veias"
+    },
+    {
+      "en": "Left superior pulmonary vein",
+      "id": "FMA49916",
+      "s": "veias"
+    },
+    {
+      "en": "Left thoracodorsal vein",
+      "id": "FMA71215",
+      "s": "veias"
+    },
+    {
+      "en": "Left ulnar vein",
+      "id": "FMA22952",
+      "s": "veias"
+    },
+    {
+      "en": "Lumbar vein",
+      "id": "FMA15370",
+      "s": "veias"
+    },
+    {
+      "en": "Medial inferior segmental branch of left portal vein",
+      "id": "FMA15429",
+      "s": "veias"
+    },
+    {
+      "en": "Medial inferior segmental tributary of middle hepatic vein",
+      "id": "FMA15801",
+      "s": "veias"
+    },
+    {
+      "en": "Medial superior segmental branch of left portal vein",
+      "id": "FMA15428",
+      "s": "veias"
+    },
+    {
+      "en": "Medial superior segmental tributary of left hepatic vein",
+      "id": "FMA15802",
+      "s": "veias"
+    },
+    {
+      "en": "Pancreaticoduodenal vein",
+      "id": "FMA15398",
+      "s": "veias"
+    },
+    {
+      "en": "Plantar metatarsal vein",
+      "id": "FMA44504",
+      "s": "veias"
+    },
+    {
+      "en": "Posterior inferior segmental branch of right portal vein",
+      "id": "FMA15424",
+      "s": "veias"
+    },
+    {
+      "en": "Posterior inferior segmental tributary of right hepatic vein",
+      "id": "FMA15797",
+      "s": "veias"
+    },
+    {
+      "en": "Posterior part of lateral segmental vein",
+      "id": "FMA68944",
+      "s": "veias"
+    },
+    {
+      "en": "Posterior superior segmental branch of right portal vein",
+      "id": "FMA15423",
+      "s": "veias"
+    },
+    {
+      "en": "Posterior superior segmental tributary of right hepatic vein",
+      "id": "FMA15796",
+      "s": "veias"
+    },
+    {
+      "en": "Pre-hepatic portal vein",
+      "id": "FMA71904",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of left index finger",
+      "id": "FMA85097",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of left little finger",
+      "id": "FMA85103",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of left middle finger",
+      "id": "FMA85099",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of left ring finger",
+      "id": "FMA85101",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of right index finger",
+      "id": "FMA85096",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of right little finger",
+      "id": "FMA85102",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of right middle finger",
+      "id": "FMA85098",
+      "s": "veias"
+    },
+    {
+      "en": "Proper palmar digital vein of right ring finger",
+      "id": "FMA85100",
+      "s": "veias"
+    },
+    {
+      "en": "Right anterior basal segmental vein",
+      "id": "FMA8673",
+      "s": "veias"
+    },
+    {
+      "en": "Right anterior circumflex humeral vein",
+      "id": "FMA77954",
+      "s": "veias"
+    },
+    {
+      "en": "Right anterior segmental vein",
+      "id": "FMA8662",
+      "s": "veias"
+    },
+    {
+      "en": "Right circumflex scapular vein",
+      "id": "FMA77949",
+      "s": "veias"
+    },
+    {
+      "en": "Right fibular vein",
+      "id": "FMA44885",
+      "s": "veias"
+    },
+    {
+      "en": "Right genicular vein",
+      "id": "FMA44887",
+      "s": "veias"
+    },
+    {
+      "en": "Right inferior gluteal vein",
+      "id": "FMA18912",
+      "s": "veias"
+    },
+    {
+      "en": "Right inferior pulmonary vein",
+      "id": "FMA49911",
+      "s": "veias"
+    },
+    {
+      "en": "Right lateral basal segmental vein",
+      "id": "FMA9425",
+      "s": "veias"
+    },
+    {
+      "en": "Right lateral circumflex femoral vein",
+      "id": "FMA44920",
+      "s": "veias"
+    },
+    {
+      "en": "Right lateral sacral vein",
+      "id": "FMA18906",
+      "s": "veias"
+    },
+    {
+      "en": "Right medial basal segmental vein",
+      "id": "FMA9422",
+      "s": "veias"
+    },
+    {
+      "en": "Right medial circumflex femoral vein",
+      "id": "FMA44918",
+      "s": "veias"
+    },
+    {
+      "en": "Right musculophrenic vein",
+      "id": "FMA4772",
+      "s": "veias"
+    },
+    {
+      "en": "Right obturator vein",
+      "id": "FMA18915",
+      "s": "veias"
+    },
+    {
+      "en": "Right palmar metacarpal vein",
+      "id": "FMA22920",
+      "s": "veias"
+    },
+    {
+      "en": "Right portal vein",
+      "id": "FMA15414",
+      "s": "veias"
+    },
+    {
+      "en": "Right posterior basal segmental vein",
+      "id": "FMA9428",
+      "s": "veias"
+    },
+    {
+      "en": "Right posterior segmental vein",
+      "id": "FMA8663",
+      "s": "veias"
+    },
+    {
+      "en": "Right radial vein",
+      "id": "FMA22948",
+      "s": "veias"
+    },
+    {
+      "en": "Right subscapular vein",
+      "id": "FMA23114",
+      "s": "veias"
+    },
+    {
+      "en": "Right superficial dorsal vein of penis",
+      "id": "FMA21385",
+      "s": "veias"
+    },
+    {
+      "en": "Right superior epigastric vein",
+      "id": "FMA4771",
+      "s": "veias"
+    },
+    {
+      "en": "Right superior gluteal vein",
+      "id": "FMA18909",
+      "s": "veias"
+    },
+    {
+      "en": "Right superior intercostal vein",
+      "id": "FMA4877",
+      "s": "veias"
+    },
+    {
+      "en": "Right superior pulmonary vein",
+      "id": "FMA49914",
+      "s": "veias"
+    },
+    {
+      "en": "Right superior segmental vein",
+      "id": "FMA8670",
+      "s": "veias"
+    },
+    {
+      "en": "Right thoracodorsal vein",
+      "id": "FMA71214",
+      "s": "veias"
+    },
+    {
+      "en": "Right ulnar vein",
+      "id": "FMA22951",
+      "s": "veias"
+    },
+    {
+      "en": "Set of perforating veins",
+      "id": "FMA70922",
+      "s": "veias"
+    },
+    {
+      "en": "Sigmoid vein",
+      "id": "FMA15395",
+      "s": "veias"
+    },
+    {
+      "en": "Superior lingular vein",
+      "id": "FMA8668",
+      "s": "veias"
+    },
+    {
+      "en": "Superior part of anterior segmental vein",
+      "id": "FMA8683",
+      "s": "veias"
+    },
+    {
+      "en": "Superior part of medial segmental vein",
+      "id": "FMA68982",
+      "s": "veias"
+    },
+    {
+      "en": "Superior phrenic vein",
+      "id": "FMA78121",
+      "s": "veias"
+    },
+    {
+      "en": "Tributary of internal pudendal vein",
+      "id": "FMA21240",
+      "s": "veias"
+    },
+    {
+      "en": "Tributary of middle hepatic vein",
+      "id": "FMA15793",
+      "s": "veias"
+    },
+    {
+      "en": "Tributary of plantar venous arch",
+      "id": "FMA44499",
+      "s": "veias"
+    },
+    {
+      "en": "Tributary of superficial external pudendal vein",
+      "id": "FMA21383",
+      "s": "veias"
+    },
+    {
+      "en": "Trunk of left portal vein",
+      "id": "FMA82697",
+      "s": "veias"
+    },
+    {
+      "en": "Trunk of pulmonary vein",
+      "id": "FMA8648",
+      "s": "veias"
+    },
+    {
+      "en": "Trunk of right portal vein",
+      "id": "FMA82695",
+      "s": "veias"
+    },
+    {
+      "en": "Anterior leaflet of mitral valve",
+      "id": "FMA7242",
+      "s": "coracao"
+    },
+    {
+      "en": "Anterior leaflet of tricuspid valve",
+      "id": "FMA7238",
+      "s": "coracao"
+    },
+    {
+      "en": "Anterior papillary muscle of right ventricle",
+      "id": "FMA7260",
+      "s": "coracao"
+    },
+    {
+      "en": "Anterolateral head of lateral papillary muscle of left ventricle",
+      "id": "FMA7265",
+      "s": "coracao"
+    },
+    {
+      "en": "Cavity of left atrium",
+      "id": "FMA9465",
+      "s": "coracao"
+    },
+    {
+      "en": "Cavity of left ventricle",
+      "id": "FMA9466",
+      "s": "coracao"
+    },
+    {
+      "en": "Cavity of right atrium",
+      "id": "FMA11359",
+      "s": "coracao"
+    },
+    {
+      "en": "Cavity of right ventricle",
+      "id": "FMA9291",
+      "s": "coracao"
+    },
+    {
+      "en": "Lateral papillary muscle of left ventricle",
+      "id": "FMA7264",
+      "s": "coracao"
+    },
+    {
+      "en": "Left anterior cusp of pulmonary valve",
+      "id": "FMA7247",
+      "s": "coracao"
+    },
+    {
+      "en": "Posterior cusp of pulmonary valve",
+      "id": "FMA7250",
+      "s": "coracao"
+    },
+    {
+      "en": "Posterior leaflet of mitral valve",
+      "id": "FMA7243",
+      "s": "coracao"
+    },
+    {
+      "en": "Posterior leaflet of tricuspid valve",
+      "id": "FMA7239",
+      "s": "coracao"
+    },
+    {
+      "en": "Posterior papillary muscle of right ventricle",
+      "id": "FMA7261",
+      "s": "coracao"
+    },
+    {
+      "en": "Right anterior cusp of pulmonary valve",
+      "id": "FMA7249",
+      "s": "coracao"
+    },
+    {
+      "en": "Septal leaflet of tricuspid valve",
+      "id": "FMA7240",
+      "s": "coracao"
+    },
+    {
+      "en": "Septal papillary muscle of right ventricle",
+      "id": "FMA7262",
+      "s": "coracao"
+    },
+    {
+      "en": "Wall of left atrium",
+      "id": "FMA9531",
+      "s": "coracao"
+    },
+    {
+      "en": "Wall of right atrium",
+      "id": "FMA9457",
+      "s": "coracao"
+    },
+    {
+      "en": "Wall of ventricle",
+      "id": "FMA13884",
+      "s": "coracao"
+    },
+    {
+      "en": "Body of sternum",
+      "id": "FMA7487",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Check ligament of left lateral rectus",
+      "id": "FMA49145",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Check ligament of left medial rectus",
+      "id": "FMA49148",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Check ligament of right lateral rectus",
+      "id": "FMA49144",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Check ligament of right medial rectus",
+      "id": "FMA49147",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left big toe",
+      "id": "FMA32651",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left fourth toe",
+      "id": "FMA32657",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left index finger",
+      "id": "FMA23953",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left little finger",
+      "id": "FMA23959",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left little toe",
+      "id": "FMA32659",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left middle finger",
+      "id": "FMA23955",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left ring finger",
+      "id": "FMA23957",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left second toe",
+      "id": "FMA32653",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left third toe",
+      "id": "FMA32655",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of left thumb",
+      "id": "FMA23951",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right big toe",
+      "id": "FMA32650",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right fourth toe",
+      "id": "FMA32656",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right index finger",
+      "id": "FMA24460",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right little finger",
+      "id": "FMA24463",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right little toe",
+      "id": "FMA32658",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right middle finger",
+      "id": "FMA24461",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right ring finger",
+      "id": "FMA24462",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right second toe",
+      "id": "FMA32652",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right third toe",
+      "id": "FMA32654",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Distal phalanx of right thumb",
+      "id": "FMA24459",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Extrinsic ligament of larynx",
+      "id": "FMA54921",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of axis",
+      "id": "FMA25058",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of eighth thoracic vertebra",
+      "id": "FMA13505",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of eleventh thoracic vertebra",
+      "id": "FMA13508",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of fifth cervical vertebra",
+      "id": "FMA13898",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of fifth lumbar vertebra",
+      "id": "FMA16037",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of fifth thoracic vertebra",
+      "id": "FMA13502",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of first lumbar vertebra",
+      "id": "FMA16033",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of first thoracic vertebra",
+      "id": "FMA10458",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of fourth cervical vertebra",
+      "id": "FMA13897",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of fourth lumbar vertebra",
+      "id": "FMA16036",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of fourth thoracic vertebra",
+      "id": "FMA13501",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of ninth thoracic vertebra",
+      "id": "FMA13506",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of second lumbar vertebra",
+      "id": "FMA16034",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of second thoracic vertebra",
+      "id": "FMA13495",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of seventh cervical vertebra",
+      "id": "FMA13900",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of seventh thoracic vertebra",
+      "id": "FMA13504",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of sixth cervical vertebra",
+      "id": "FMA13899",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of sixth thoracic vertebra",
+      "id": "FMA13503",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of tenth thoracic vertebra",
+      "id": "FMA13507",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of third cervical vertebra",
+      "id": "FMA13896",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of third lumbar vertebra",
+      "id": "FMA16035",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Intervertebral disk of third thoracic vertebra",
+      "id": "FMA13500",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left fifth rib",
+      "id": "FMA8093",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left first rib",
+      "id": "FMA7987",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left fourth rib",
+      "id": "FMA8148",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left second rib",
+      "id": "FMA8012",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left seventh rib",
+      "id": "FMA8256",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left sixth rib",
+      "id": "FMA8202",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left third rib",
+      "id": "FMA8039",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Left vocal ligament",
+      "id": "FMA55246",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left fourth toe",
+      "id": "FMA32647",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left index finger",
+      "id": "FMA23938",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left little finger",
+      "id": "FMA23944",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left little toe",
+      "id": "FMA230988",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left middle finger",
+      "id": "FMA23940",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left ring finger",
+      "id": "FMA23942",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left second toe",
+      "id": "FMA32643",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of left third toe",
+      "id": "FMA32645",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right fourth toe",
+      "id": "FMA32646",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right index finger",
+      "id": "FMA24455",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right little finger",
+      "id": "FMA24458",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right little toe",
+      "id": "FMA230986",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right middle finger",
+      "id": "FMA24456",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right ring finger",
+      "id": "FMA24457",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right second toe",
+      "id": "FMA32642",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Middle phalanx of right third toe",
+      "id": "FMA32644",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left big toe",
+      "id": "FMA43254",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left fourth toe",
+      "id": "FMA32639",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left index finger",
+      "id": "FMA71915",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left little finger",
+      "id": "FMA66791",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left little toe",
+      "id": "FMA32641",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left middle finger",
+      "id": "FMA71908",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left ring finger",
+      "id": "FMA71916",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left second toe",
+      "id": "FMA32635",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left third toe",
+      "id": "FMA32637",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of left thumb",
+      "id": "FMA65470",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right big toe",
+      "id": "FMA43253",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right fourth toe",
+      "id": "FMA32638",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right index finger",
+      "id": "FMA24451",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right little finger",
+      "id": "FMA24454",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right little toe",
+      "id": "FMA32640",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right middle finger",
+      "id": "FMA24452",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right ring finger",
+      "id": "FMA24453",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right second toe",
+      "id": "FMA32634",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right third toe",
+      "id": "FMA32636",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Proximal phalanx of right thumb",
+      "id": "FMA24450",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right fifth rib",
+      "id": "FMA8066",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right first rib",
+      "id": "FMA7857",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right fourth rib",
+      "id": "FMA7957",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right second rib",
+      "id": "FMA7882",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right seventh rib",
+      "id": "FMA8229",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right sixth rib",
+      "id": "FMA8175",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right third rib",
+      "id": "FMA7909",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Right vocal ligament",
+      "id": "FMA55245",
+      "s": "esqueleto"
+    },
+    {
+      "en": "Abdominal part of left pectoralis major",
+      "id": "FMA45875",
+      "s": "musculos"
+    },
+    {
+      "en": "Abdominal part of right pectoralis major",
+      "id": "FMA45874",
+      "s": "musculos"
+    },
+    {
+      "en": "Acromial part of left deltoid",
+      "id": "FMA34683",
+      "s": "musculos"
+    },
+    {
+      "en": "Acromial part of right deltoid",
+      "id": "FMA34682",
+      "s": "musculos"
+    },
+    {
+      "en": "Ascending part of left trapezius",
+      "id": "FMA33583",
+      "s": "musculos"
+    },
+    {
+      "en": "Ascending part of right trapezius",
+      "id": "FMA33581",
+      "s": "musculos"
+    },
+    {
+      "en": "Clavicular part of left deltoid",
+      "id": "FMA34681",
+      "s": "musculos"
+    },
+    {
+      "en": "Clavicular part of left pectoralis major",
+      "id": "FMA34691",
+      "s": "musculos"
+    },
+    {
+      "en": "Clavicular part of right deltoid",
+      "id": "FMA34680",
+      "s": "musculos"
+    },
+    {
+      "en": "Clavicular part of right pectoralis major",
+      "id": "FMA34690",
+      "s": "musculos"
+    },
+    {
+      "en": "Descending part of left trapezius",
+      "id": "FMA33587",
+      "s": "musculos"
+    },
+    {
+      "en": "Descending part of right trapezius",
+      "id": "FMA33586",
+      "s": "musculos"
+    },
+    {
+      "en": "Humeral head of left flexor carpi ulnaris",
+      "id": "FMA38618",
+      "s": "musculos"
+    },
+    {
+      "en": "Humeral head of left pronator teres",
+      "id": "FMA38561",
+      "s": "musculos"
+    },
+    {
+      "en": "Humeral head of right flexor carpi ulnaris",
+      "id": "FMA38617",
+      "s": "musculos"
+    },
+    {
+      "en": "Humeral head of right pronator teres",
+      "id": "FMA38560",
+      "s": "musculos"
+    },
+    {
+      "en": "Inferior oblique part of longus colli",
+      "id": "FMA46281",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral head of left flexor hallucis brevis",
+      "id": "FMA45974",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral head of left gastrocnemius",
+      "id": "FMA45961",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral head of left triceps brachii",
+      "id": "FMA37698",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral head of right flexor hallucis brevis",
+      "id": "FMA45973",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral head of right gastrocnemius",
+      "id": "FMA45960",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral head of right triceps brachii",
+      "id": "FMA37697",
+      "s": "musculos"
+    },
+    {
+      "en": "Lateral lumbar intertransversarius",
+      "id": "FMA22850",
+      "s": "musculos"
+    },
+    {
+      "en": "Left vocalis",
+      "id": "FMA46593",
+      "s": "musculos"
+    },
+    {
+      "en": "Long head of left biceps brachii",
+      "id": "FMA37687",
+      "s": "musculos"
+    },
+    {
+      "en": "Long head of left biceps femoris",
+      "id": "FMA45889",
+      "s": "musculos"
+    },
+    {
+      "en": "Long head of left triceps brachii",
+      "id": "FMA37700",
+      "s": "musculos"
+    },
+    {
+      "en": "Long head of right biceps brachii",
+      "id": "FMA37686",
+      "s": "musculos"
+    },
+    {
+      "en": "Long head of right biceps femoris",
+      "id": "FMA45888",
+      "s": "musculos"
+    },
+    {
+      "en": "Long head of right triceps brachii",
+      "id": "FMA37699",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial head of left flexor hallucis brevis",
+      "id": "FMA45972",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial head of left gastrocnemius",
+      "id": "FMA45958",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial head of left triceps brachii",
+      "id": "FMA37696",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial head of right flexor hallucis brevis",
+      "id": "FMA45971",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial head of right gastrocnemius",
+      "id": "FMA45957",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial head of right triceps brachii",
+      "id": "FMA37695",
+      "s": "musculos"
+    },
+    {
+      "en": "Medial lumbar intertransversarius",
+      "id": "FMA22851",
+      "s": "musculos"
+    },
+    {
+      "en": "Oblique head of left adductor hallucis",
+      "id": "FMA46019",
+      "s": "musculos"
+    },
+    {
+      "en": "Oblique head of left adductor pollicis",
+      "id": "FMA46122",
+      "s": "musculos"
+    },
+    {
+      "en": "Oblique head of right adductor hallucis",
+      "id": "FMA46018",
+      "s": "musculos"
+    },
+    {
+      "en": "Oblique head of right adductor pollicis",
+      "id": "FMA46121",
+      "s": "musculos"
+    },
+    {
+      "en": "Opponens digiti minimi of left foot",
+      "id": "FMA86035",
+      "s": "musculos"
+    },
+    {
+      "en": "Opponens digiti minimi of right foot",
+      "id": "FMA86034",
+      "s": "musculos"
+    },
+    {
+      "en": "Perineal muscle",
+      "id": "FMA9623",
+      "s": "musculos"
+    },
+    {
+      "en": "Right vocalis",
+      "id": "FMA46592",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of anterior cervical intertransversarii",
+      "id": "FMA71442",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of dorsal interossei of left hand",
+      "id": "FMA42405",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of dorsal interossei of right hand",
+      "id": "FMA42404",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of interspinales cervicis",
+      "id": "FMA71309",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of interspinales lumborum",
+      "id": "FMA71307",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of left levatores costarum breves",
+      "id": "FMA74078",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of left levatores costarum longi",
+      "id": "FMA74076",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of lumbricals of left hand",
+      "id": "FMA42399",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of lumbricals of right hand",
+      "id": "FMA42398",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of palmar interossei of left hand",
+      "id": "FMA42403",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of palmar interossei of right hand",
+      "id": "FMA42402",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of posterior cervical intertransversarii",
+      "id": "FMA71443",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of right levatores costarum breves",
+      "id": "FMA74077",
+      "s": "musculos"
+    },
+    {
+      "en": "Set of right levatores costarum longi",
+      "id": "FMA74075",
+      "s": "musculos"
+    },
+    {
+      "en": "Short head of left biceps brachii",
+      "id": "FMA37685",
+      "s": "musculos"
+    },
+    {
+      "en": "Short head of left biceps femoris",
+      "id": "FMA45892",
+      "s": "musculos"
+    },
+    {
+      "en": "Short head of right biceps brachii",
+      "id": "FMA37684",
+      "s": "musculos"
+    },
+    {
+      "en": "Short head of right biceps femoris",
+      "id": "FMA45891",
+      "s": "musculos"
+    },
+    {
+      "en": "Spinal part of left deltoid",
+      "id": "FMA34685",
+      "s": "musculos"
+    },
+    {
+      "en": "Spinal part of right deltoid",
+      "id": "FMA34684",
+      "s": "musculos"
+    },
+    {
+      "en": "Sternocostal part of left pectoralis major",
+      "id": "FMA79980",
+      "s": "musculos"
+    },
+    {
+      "en": "Sternocostal part of right pectoralis major",
+      "id": "FMA79979",
+      "s": "musculos"
+    },
+    {
+      "en": "Superficial head of left flexor pollicis brevis",
+      "id": "FMA65199",
+      "s": "musculos"
+    },
+    {
+      "en": "Superficial head of right flexor pollicis brevis",
+      "id": "FMA65198",
+      "s": "musculos"
+    },
+    {
+      "en": "Superior oblique part of longus colli",
+      "id": "FMA46280",
+      "s": "musculos"
+    },
+    {
+      "en": "Transverse head of left adductor hallucis",
+      "id": "FMA46021",
+      "s": "musculos"
+    },
+    {
+      "en": "Transverse head of left adductor pollicis",
+      "id": "FMA46124",
+      "s": "musculos"
+    },
+    {
+      "en": "Transverse head of right adductor hallucis",
+      "id": "FMA46020",
+      "s": "musculos"
+    },
+    {
+      "en": "Transverse head of right adductor pollicis",
+      "id": "FMA46123",
+      "s": "musculos"
+    },
+    {
+      "en": "Transverse part of left trapezius",
+      "id": "FMA33585",
+      "s": "musculos"
+    },
+    {
+      "en": "Transverse part of right trapezius",
+      "id": "FMA33584",
+      "s": "musculos"
+    },
+    {
+      "en": "Ulnar head of left flexor carpi ulnaris",
+      "id": "FMA38620",
+      "s": "musculos"
+    },
+    {
+      "en": "Ulnar head of left pronator teres",
+      "id": "FMA38563",
+      "s": "musculos"
+    },
+    {
+      "en": "Ulnar head of right flexor carpi ulnaris",
+      "id": "FMA38619",
+      "s": "musculos"
+    },
+    {
+      "en": "Ulnar head of right pronator teres",
+      "id": "FMA38562",
+      "s": "musculos"
+    },
+    {
+      "en": "Vertical intermediate part of longus colli",
+      "id": "FMA46282",
+      "s": "musculos"
+    },
+    {
+      "en": "Anterior part of left superior temporal gyrus",
+      "id": "FMA72801",
+      "s": "nervoso"
+    },
+    {
+      "en": "Anterior part of right superior temporal gyrus",
+      "id": "FMA72800",
+      "s": "nervoso"
+    },
+    {
+      "en": "Brachium of left inferior colliculus",
+      "id": "FMA73464",
+      "s": "nervoso"
+    },
+    {
+      "en": "Brachium of left superior colliculus",
+      "id": "FMA73462",
+      "s": "nervoso"
+    },
+    {
+      "en": "Brachium of right inferior colliculus",
+      "id": "FMA73463",
+      "s": "nervoso"
+    },
+    {
+      "en": "Brachium of right superior colliculus",
+      "id": "FMA73461",
+      "s": "nervoso"
+    },
+    {
+      "en": "Branch of ciliary ganglion",
+      "id": "FMA7037",
+      "s": "nervoso"
+    },
+    {
+      "en": "Cardinal segment of brain",
+      "id": "FMA61815",
+      "s": "nervoso"
+    },
+    {
+      "en": "Caudate lobe of liver",
+      "id": "FMA13365",
+      "s": "nervoso"
+    },
+    {
+      "en": "Caudate lobe tributary of left hepatic biliary tree",
+      "id": "FMA71889",
+      "s": "nervoso"
+    },
+    {
+      "en": "Commissure of fornix of forebrain",
+      "id": "FMA61970",
+      "s": "nervoso"
+    },
+    {
+      "en": "Communicating branch of left nasociliary nerve with left ciliary ganglion",
+      "id": "FMA52674",
+      "s": "nervoso"
+    },
+    {
+      "en": "Communicating branch of right nasociliary nerve with right ciliary ganglion",
+      "id": "FMA52673",
+      "s": "nervoso"
+    },
+    {
+      "en": "Decussation",
+      "id": "FMA9649",
+      "s": "nervoso"
+    },
+    {
+      "en": "Inferior branch of left oculomotor nerve",
+      "id": "FMA52577",
+      "s": "nervoso"
+    },
+    {
+      "en": "Inferior branch of right oculomotor nerve",
+      "id": "FMA52576",
+      "s": "nervoso"
+    },
+    {
+      "en": "Left duct of caudate lobe of liver",
+      "id": "FMA76903",
+      "s": "nervoso"
+    },
+    {
+      "en": "Posterior part of left superior temporal gyrus",
+      "id": "FMA72805",
+      "s": "nervoso"
+    },
+    {
+      "en": "Posterior part of right superior temporal gyrus",
+      "id": "FMA72804",
+      "s": "nervoso"
+    },
+    {
+      "en": "Region of dura mater",
+      "id": "FMA71235",
+      "s": "nervoso"
+    },
+    {
+      "en": "Segment of hindbrain",
+      "id": "FMA61998",
+      "s": "nervoso"
+    },
+    {
+      "en": "Segment of metencephalon",
+      "id": "FMA67942",
+      "s": "nervoso"
+    },
+    {
+      "en": "Septum of telencephalon",
+      "id": "FMA61842",
+      "s": "nervoso"
+    },
+    {
+      "en": "Subarachnoid incisure",
+      "id": "FMA83738",
+      "s": "nervoso"
+    },
+    {
+      "en": "Superior branch of left oculomotor nerve",
+      "id": "FMA52575",
+      "s": "nervoso"
+    },
+    {
+      "en": "Superior branch of right oculomotor nerve",
+      "id": "FMA52574",
+      "s": "nervoso"
+    },
+    {
+      "en": "White matter of left cerebral hemisphere",
+      "id": "FMA260794",
+      "s": "nervoso"
+    },
+    {
+      "en": "White matter of right cerebral hemisphere",
+      "id": "FMA260791",
+      "s": "nervoso"
+    },
+    {
+      "en": "Inferior lingular bronchial tree",
+      "id": "FMA68227",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Lateral segmental bronchial tree",
+      "id": "FMA68215",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left anterior basal segmental bronchial tree",
+      "id": "FMA68231",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left anterior segmental bronchial tree",
+      "id": "FMA68222",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left apical segmental bronchial tree",
+      "id": "FMA68223",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left conus elasticus",
+      "id": "FMA55252",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left lateral basal segmental bronchial tree",
+      "id": "FMA68232",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left medial basal segmental bronchial tree",
+      "id": "FMA68230",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left posterior basal segmental bronchial tree",
+      "id": "FMA68233",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left posterior segmental bronchial tree",
+      "id": "FMA68225",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Left superior segmental bronchial tree",
+      "id": "FMA68228",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Medial segmental bronchial tree",
+      "id": "FMA68214",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Oblique part of left cricothyroid",
+      "id": "FMA46614",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Oblique part of right cricothyroid",
+      "id": "FMA46613",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right anterior basal segmental bronchial tree",
+      "id": "FMA68321",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right anterior segmental bronchial tree",
+      "id": "FMA68212",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right apical segmental bronchial tree",
+      "id": "FMA68211",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right conus elasticus",
+      "id": "FMA55251",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right lateral basal segmental bronchial tree",
+      "id": "FMA68220",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right medial basal segmental bronchial tree",
+      "id": "FMA68218",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right posterior basal segmental bronchial tree",
+      "id": "FMA68221",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right posterior segmental bronchial tree",
+      "id": "FMA68213",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Right superior segmental bronchial tree",
+      "id": "FMA68216",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Straight part of left cricothyroid",
+      "id": "FMA46612",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Straight part of right cricothyroid",
+      "id": "FMA46611",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Superior lingular bronchial tree",
+      "id": "FMA68226",
+      "s": "respiratorio"
+    },
+    {
+      "en": "Anterior inferior tributary of right hepatic biliary tree",
+      "id": "FMA71868",
+      "s": "digestorio"
+    },
+    {
+      "en": "Anterior superior tributary of right hepatic biliary tree",
+      "id": "FMA71867",
+      "s": "digestorio"
+    },
+    {
+      "en": "Distal part of ileum",
+      "id": "FMA14966",
+      "s": "digestorio"
+    },
+    {
+      "en": "Distal part of jejunum",
+      "id": "FMA16983",
+      "s": "digestorio"
+    },
+    {
+      "en": "Ileocecal junction",
+      "id": "FMA11338",
+      "s": "digestorio"
+    },
+    {
+      "en": "Lateral inferior tributary of left hepatic biliary tree",
+      "id": "FMA71888",
+      "s": "digestorio"
+    },
+    {
+      "en": "Lateral superior tributary of left hepatic biliary tree",
+      "id": "FMA71887",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left hepatic duct",
+      "id": "FMA14670",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left lower central secondary incisor tooth",
+      "id": "FMA57143",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left lower first secondary molar tooth",
+      "id": "FMA55704",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left lower lateral secondary incisor tooth",
+      "id": "FMA57141",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left lower second secondary molar tooth",
+      "id": "FMA55703",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left lower secondary canine tooth",
+      "id": "FMA55687",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left upper central secondary incisor tooth",
+      "id": "FMA55682",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left upper first secondary molar tooth",
+      "id": "FMA55699",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left upper lateral secondary incisor tooth",
+      "id": "FMA55683",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left upper second secondary molar tooth",
+      "id": "FMA55700",
+      "s": "digestorio"
+    },
+    {
+      "en": "Left upper secondary canine tooth",
+      "id": "FMA55799",
+      "s": "digestorio"
+    },
+    {
+      "en": "Medial inferior tributary of left hepatic biliary tree",
+      "id": "FMA71886",
+      "s": "digestorio"
+    },
+    {
+      "en": "Medial superior tributary of left hepatic biliary tree",
+      "id": "FMA71885",
+      "s": "digestorio"
+    },
+    {
+      "en": "Mesentery of small intestine",
+      "id": "FMA14643",
+      "s": "digestorio"
+    },
+    {
+      "en": "Mesoappendix",
+      "id": "FMA16549",
+      "s": "digestorio"
+    },
+    {
+      "en": "Middle part of ileum",
+      "id": "FMA14965",
+      "s": "digestorio"
+    },
+    {
+      "en": "Middle part of jejunum",
+      "id": "FMA16982",
+      "s": "digestorio"
+    },
+    {
+      "en": "Pancreatic duct tree",
+      "id": "FMA63103",
+      "s": "digestorio"
+    },
+    {
+      "en": "Posterior inferior tributary of right hepatic biliary tree",
+      "id": "FMA71870",
+      "s": "digestorio"
+    },
+    {
+      "en": "Posterior superior tributary of right hepatic biliary tree",
+      "id": "FMA71869",
+      "s": "digestorio"
+    },
+    {
+      "en": "Proximal part of ileum",
+      "id": "FMA14964",
+      "s": "digestorio"
+    },
+    {
+      "en": "Proximal part of jejunum",
+      "id": "FMA16981",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right hepatic duct",
+      "id": "FMA14669",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right lower central secondary incisor tooth",
+      "id": "FMA57142",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right lower first secondary molar tooth",
+      "id": "FMA55705",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right lower lateral secondary incisor tooth",
+      "id": "FMA57140",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right lower second secondary molar tooth",
+      "id": "FMA55706",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right lower secondary canine tooth",
+      "id": "FMA55686",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right upper central secondary incisor tooth",
+      "id": "FMA55681",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right upper first secondary molar tooth",
+      "id": "FMA55698",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right upper lateral secondary incisor tooth",
+      "id": "FMA55680",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right upper second secondary molar tooth",
+      "id": "FMA55697",
+      "s": "digestorio"
+    },
+    {
+      "en": "Right upper secondary canine tooth",
+      "id": "FMA55798",
+      "s": "digestorio"
+    },
+    {
+      "en": "Subdivision of mouth",
+      "id": "FMA46490",
+      "s": "digestorio"
+    },
+    {
+      "en": "Subdivision of pharynx",
+      "id": "FMA54877",
+      "s": "digestorio"
+    },
+    {
+      "en": "Taenia libera",
+      "id": "FMA15044",
+      "s": "digestorio"
+    },
+    {
+      "en": "Taenia mesocolica",
+      "id": "FMA15042",
+      "s": "digestorio"
+    },
+    {
+      "en": "Taenia omentalis",
+      "id": "FMA15043",
+      "s": "digestorio"
+    },
+    {
+      "en": "Transverse mesocolon",
+      "id": "FMA14647",
+      "s": "digestorio"
+    },
+    {
+      "en": "Optic part of left retina",
+      "id": "FMA58608",
+      "s": "sentidos"
+    },
+    {
+      "en": "Optic part of right retina",
+      "id": "FMA58607",
+      "s": "sentidos"
+    },
+    {
+      "en": "Anatomical conduit space",
+      "id": "FMA9338",
+      "s": "outros"
+    }
+  ],
+  "sha256": {
+    "descricoes-pt.json": "a072a9011840680a1fa3eb4674bff8cd11a52e31513adf2db3a83986345a8e6b"
+  },
+  "textos_da_apm": 0,
+  "traducoes_pendentes": 0
+}

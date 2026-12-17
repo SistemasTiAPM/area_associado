@@ -1,0 +1,1215 @@
+fma,idioma,titulo
+3727,en,Circulatory anastomosis
+3734,en,Aorta
+3734,pt,Aorta
+3736,en,Ascending aorta
+3736,pt,Aorta ascendente
+3768,en,Aortic arch
+3768,pt,Arco aórtico
+3784,en,Descending aorta
+3784,pt,Aorta descendente
+3789,en,Abdominal aorta
+3789,pt,Aorta abdominal
+3818,en,Right marginal branch of right coronary artery
+3840,en,Posterior descending artery
+3862,en,Left anterior descending artery
+3862,pt,Artéria descendente anterior esquerda
+3895,en,Circumflex branch of left coronary artery
+3932,en,Brachiocephalic artery
+3932,pt,Tronco braquiocefálico
+3939,en,Common carotid artery
+3939,pt,Carótida primitiva
+3947,en,Internal carotid artery
+3947,pt,Artéria carótida interna
+3951,en,Subclavian artery
+3951,pt,Artéria subclávia
+3956,en,Vertebral artery
+3956,pt,Artéria vertebral
+3960,en,Internal thoracic artery
+3960,pt,Artéria torácica interna
+3990,en,Thyrocervical trunk
+3990,pt,Tronco tireocervical
+4149,en,Esophageal arteries
+4613,en,Subcostal arteries
+4613,pt,Artérias subcostais
+4706,en,Coronary sinus
+4706,pt,Seio coronário
+4707,en,Great cardiac vein
+4707,pt,Veia cardíaca maior
+4708,en,Left marginal vein
+4708,pt,Veia marginal esquerda
+4712,en,Posterior vein of the left ventricle
+4712,pt,Veia posterior do ventrículo esquerdo
+4713,en,Middle cardiac vein
+4714,en,Small cardiac vein
+4716,en,Right marginal vein
+4716,pt,Veia marginal direita
+4720,en,Superior vena cava
+4720,pt,Veia cava superior
+4723,en,Brachiocephalic vein
+4724,en,Internal jugular vein
+4724,pt,Veia jugular interna
+4725,en,Subclavian vein
+4725,pt,Veia subclávia
+4729,en,Internal thoracic vein
+4838,en,Azygos vein
+4838,pt,Veia ázigo
+4944,en,Hemiazygos vein
+5011,en,Accessory hemiazygos vein
+5018,en,Bone
+5018,pt,Osso
+5022,en,Muscle
+5022,pt,Músculo
+5865,en,Cranial nerves
+5865,pt,Nervo craniano
+5884,en,Ganglion
+5884,pt,Gânglio nervoso
+5889,en,Autonomic ganglion
+5889,pt,Gânglio autonômico
+5894,en,Parasympathetic ganglia
+6964,en,Ciliary ganglion
+6964,pt,Gânglio ciliar
+7088,en,Human heart
+7088,pt,Coração humano
+7096,pt,Átrio direito
+7097,pt,Átrio esquerdo
+7098,pt,Ventrículo direito
+7101,pt,Ventrículo esquerdo
+7131,en,Esophagus
+7131,pt,Esófago
+7148,en,Stomach
+7148,pt,Estômago
+7152,en,Human digestive system
+7152,pt,Aparelho digestivo
+7154,en,Head
+7154,pt,Cabeça
+7155,en,Neck
+7155,pt,Pescoço
+7157,en,Nervous system
+7157,pt,Sistema nervoso
+7158,en,Respiratory system
+7158,pt,Sistema respiratório
+7159,en,Urinary system
+7159,pt,Aparelho urinário
+7160,en,Human reproductive system
+7161,en,Circulatory system
+7161,pt,Sistema circulatório
+7163,en,Human skin
+7163,pt,Pele humana
+7165,en,Right heart
+7166,en,Left heart
+7181,en,Torso
+7181,pt,Tronco (anatomia)
+7184,en,Lower limb
+7196,en,Spleen
+7196,pt,Baço
+7197,en,Liver
+7197,pt,Fígado
+7198,en,Pancreas
+7198,pt,Pâncreas
+7200,en,Small intestine
+7200,pt,Intestino delgado
+7201,en,Large intestine
+7201,pt,Intestino grosso
+7202,en,Gallbladder
+7202,pt,Vesícula biliar
+7203,en,Kidney (vertebrates)
+7203,pt,Rim
+7206,en,Duodenum
+7206,pt,Duodeno
+7207,en,Jejunum
+7207,pt,Jejuno
+7208,en,Ileum
+7208,pt,Íleo
+7210,en,Testicle
+7210,pt,Testículo
+7216,en,Infundibulum (heart)
+7216,pt,Infundíbulo cardíaco
+7234,en,Tricuspid valve
+7234,pt,Válvula tricúspide
+7235,en,Mitral valve
+7235,pt,Válvula mitral
+7236,en,Aortic valve
+7236,pt,Válvula aórtica
+7246,en,Pulmonary valve
+7246,pt,Válvula pulmonar
+7309,en,Right lung
+7310,en,Left lung
+7394,en,Trachea
+7394,pt,Traqueia
+7395,en,Right main bronchus
+7405,en,Main bronchus
+7409,en,Bronchus
+7409,pt,Brônquio
+7474,en,Long bone
+7474,pt,Osso longo
+7475,en,Short bone
+7476,en,Flat bone
+7477,en,Irregular bone
+7477,pt,Osso irregular
+7480,en,Rib cage
+7480,pt,Caixa torácica
+7482,en,Human musculoskeletal system
+7482,pt,Sistema locomotor
+7485,en,Sternum
+7485,pt,Esterno
+7486,en,Manubrium
+7486,pt,Manúbrio
+7488,en,Xiphoid process
+7488,pt,Processo xifoide
+7574,en,Rib
+7574,pt,Costela
+7591,en,Costal cartilage
+7591,pt,Cartilagem costal
+7594,pt,Costelas falsas
+7595,pt,Costelas flutuantes
+7646,en,Retinaculum
+7647,en,Spinal cord
+7647,pt,Medula espinhal
+8499,en,Eleventh rib
+9139,en,Thoracic vertebrae
+9139,pt,Vértebra torácica
+9496,en,Cardiac skeleton
+9496,pt,Esqueleto cardíaco
+9576,en,Thorax
+9576,pt,Tórax
+9577,en,Abdomen
+9577,pt,Abdómen
+9578,en,Human pelvis
+9579,en,Perineum
+9579,pt,Períneo
+9584,en,Peritoneum
+9584,pt,Peritónio
+9597,en,Salivary gland
+9597,pt,Glândula salivar
+9600,en,Prostate
+9600,pt,Próstata
+9604,en,Adrenal gland
+9604,pt,Glândula suprarrenal
+9607,en,Thymus
+9607,pt,Timo
+9611,en,Femur
+9611,pt,Fêmur
+9612,en,Metacarpal bones
+9612,pt,Metacarpo
+9613,en,Parietal bone
+9613,pt,Osso parietal
+9615,en,Cricoid cartilage
+9615,pt,Cartilagem cricoide
+9625,en,Stylohyoid muscle
+9625,pt,Músculo estilo-hióideo
+9629,en,Supraspinatus muscle
+9629,pt,Músculo supraespinhal
+9637,en,Tissue (biology)
+9637,pt,Tecido
+9668,en,Endocrine system
+9668,pt,Sistema endócrino
+9703,en,Nasolacrimal duct
+9703,pt,Canal lacrimal
+9704,en,Ureter
+9704,pt,Ureter
+9706,en,Bile duct
+9706,pt,Ducto biliar
+9708,en,Talus bone
+9708,pt,Tálus (anatomia)
+9710,en,Vomer
+9710,pt,Osso vômer
+9711,en,Maxilla
+9711,pt,Osso maxilar
+9721,en,Tendon
+9721,pt,Tendão
+9757,en,Internal intercostal muscles
+9757,pt,Músculos intercostais internos
+9760,en,Transversus thoracis muscle
+9760,pt,Músculo transverso do tórax
+9826,en,Mediastinum
+9826,pt,Mediastino
+9914,en,Vertebra
+9914,pt,Vértebra
+9915,en,Cervical vertebrae
+9915,pt,Vértebra cervical
+9921,en,Lumbar vertebrae
+9921,pt,Vértebra lombar
+10419,en,Pancreatic duct
+10419,pt,Ducto pancreático
+10428,en,Thoracic wall
+10429,en,Abdominal wall
+10429,pt,Parede abdominal
+10446,en,Intervertebral disc
+10446,pt,Disco intervertebral
+10636,en,Costocervical trunk
+10636,pt,Tronco costocervical
+10645,en,Musculophrenic artery
+10646,en,Superior epigastric artery
+10659,en,Deep cervical artery
+10659,pt,Artéria cervical profunda
+10662,en,Inferior thyroid artery
+10662,pt,Artéria tireoídea inferior
+10663,en,Suprascapular artery
+10663,pt,Artéria supraescapular
+10664,en,Transverse cervical artery
+10951,en,Inferior vena cava
+10951,pt,Veia cava inferior
+11336,en,Linea alba (abdomen)
+12516,en,Tooth
+12516,pt,Dente
+12519,en,Atlas (anatomy)
+12519,pt,Atlas (anatomia)
+12520,en,Axis (anatomy)
+12520,pt,Áxis
+12823,en,Incisor
+12823,pt,Incisivo
+12845,en,Subcostal vein
+12858,en,Ascending lumbar vein
+13109,en,Pectoralis minor
+13109,pt,Músculo peitoral menor
+13295,en,Thoracic diaphragm
+13295,pt,Músculo diafragma
+13303,en,Humerus
+13303,pt,Úmero
+13321,en,Clavicle
+13321,pt,Clavícula
+13324,en,Cephalic vein
+13324,pt,Veia cefálica
+13329,en,Axillary vein
+13329,pt,Veia axilar
+13335,en,Abdominal external oblique muscle
+13335,pt,Músculo oblíquo externo do abdome
+13341,en,Sternohyoid muscle
+13341,pt,Músculo esterno-hióideo
+13342,en,Omohyoid muscle
+13342,pt,Músculo omo-hióideo
+13343,en,Sternothyroid muscle
+13343,pt,Músculo esternotireoideo
+13344,en,Thyrohyoid muscle
+13344,pt,Músculo tíreo-hióideo
+13354,en,Intercostal muscles
+13354,pt,Músculos intercostais
+13362,en,Right lobe of liver
+13363,en,Left lobe of liver
+13365,en,Caudate lobe of liver
+13379,en,Rhomboid major muscle
+13379,pt,Músculo romboide maior
+13380,en,Rhomboid minor muscle
+13380,pt,Músculo romboide menor
+13385,en,Anterior scalene muscle
+13385,pt,Músculo escaleno anterior
+13386,en,Middle scalene
+13386,pt,Músculo escaleno médio
+13387,en,Posterior scalene
+13387,pt,Músculo escaleno posterior
+13394,en,Scapula
+13394,pt,Escápula
+13397,en,Serratus anterior muscle
+13397,pt,Músculo serrátil anterior
+13401,en,Serratus posterior superior muscle
+13401,pt,Músculo serrátil póstero-superior
+13402,en,Serratus posterior inferior muscle
+13402,pt,Músculo serrátil póstero-inferior
+13407,en,Sternocleidomastoid muscle
+13407,pt,Músculo esternocleidomastóideo
+13410,en,Subclavius muscle
+13410,pt,Músculo subclávio
+13413,en,Subscapularis muscle
+13413,pt,Músculo subescapular
+13889,en,Pituitary gland
+13889,pt,Hipófise
+14319,en,Suprascapular vein
+14331,en,Splenic vein
+14331,pt,Veia esplênica
+14332,en,Superior mesenteric vein
+14333,en,Common iliac vein
+14334,en,Renal vein
+14334,pt,Veia renal
+14337,en,Hepatic veins
+14344,en,Testicular vein
+14344,pt,Veia testicular
+14348,en,Suprarenal veins
+14539,en,Cystic duct
+14541,en,Cecum
+14541,pt,Ceco
+14542,en,Appendix (anatomy)
+14542,pt,Apêndice vermiforme
+14544,en,Rectum
+14544,pt,Reto
+14545,en,Ascending colon
+14545,pt,Cólon ascendente
+14546,en,Transverse colon
+14547,en,Descending colon
+14547,pt,Cólon descendente
+14647,en,Transverse mesocolon
+14668,en,Common hepatic duct
+14668,pt,Ducto hepático comum
+14734,en,Inferior phrenic arteries
+14734,pt,Artéria frênica inferior
+14749,en,Superior mesenteric artery
+14749,pt,Artéria mesentérica superior
+14750,en,Inferior mesenteric artery
+14750,pt,Artéria mesentérica inferior
+14751,en,Renal artery
+14751,pt,Artéria renal
+14754,en,Middle suprarenal arteries
+14754,pt,Artéria suprarrenal média
+14758,en,Testicular artery
+14758,pt,Artéria testicular
+14764,en,Common iliac artery
+14764,pt,Artéria ilíaca comum
+14768,en,Left gastric artery
+14768,pt,Artéria gástrica esquerda
+14771,en,Common hepatic artery
+14771,pt,Artéria hepática comum
+14772,en,Hepatic artery proper
+14772,pt,Artéria hepática própria
+14773,en,Splenic artery
+14773,pt,Artéria esplênica
+14775,en,Gastroduodenal artery
+14775,pt,Artéria gastroduodenal
+14776,en,Right gastric artery
+14776,pt,Artéria gástrica direita
+14781,en,Right gastroepiploic artery
+14781,pt,Artéria gastro-omental direita
+14787,en,Dorsal pancreatic artery
+14787,pt,Artéria pancreática dorsal
+14792,en,Greater pancreatic artery
+14792,pt,Artéria pancreática magna
+14796,en,Left gastroepiploic artery
+14796,pt,Artéria gastro-omental esquerda
+14805,en,Inferior pancreaticoduodenal artery
+14805,pt,Artéria pancreaticoduodenal inferior
+14810,en,Middle colic artery
+14810,pt,Artéria cólica média
+14811,en,Right colic artery
+14811,pt,Artéria cólica direita
+14815,en,Ileocolic artery
+14815,pt,Artéria ileocólica
+14816,en,Anterior cecal artery
+14817,en,Posterior cecal artery
+14818,en,Appendicular artery
+14819,en,Ileal branch of ileocolic artery
+14820,en,Colic branch of ileocolic artery
+14824,en,Marginal artery of the colon
+14826,en,Left colic artery
+14826,pt,Artéria cólica esquerda
+14830,en,Sigmoid arteries
+14830,pt,Artéria sigmóidea
+14832,en,Superior rectal artery
+14832,pt,Artéria retal superior
+14966,en,Terminal ileum
+15390,en,Left gastroepiploic vein
+15390,pt,Veia gastromental esquerda
+15391,en,Inferior mesenteric vein
+15393,en,Superior rectal vein
+15394,en,Left colic vein
+15394,pt,Veia cólica esquerda
+15397,en,Right gastroepiploic vein
+15397,pt,Veia gastromental direita
+15399,en,Left gastric vein
+15399,pt,Veia gástrica esquerda
+15400,en,Right gastric vein
+15400,pt,Veia gástrica direita
+15406,en,Middle colic vein
+15406,pt,Veia cólica média
+15407,en,Right colic vein
+15407,pt,Veia cólica direita
+15408,en,Ileocolic vein
+15408,pt,Veia ileocólica
+15900,en,Bladder
+15900,pt,Bexiga
+16202,en,Sacrum
+16202,pt,Sacro
+16580,en,Hip bone
+16580,pt,Osso do quadril
+16585,en,Hip bone
+16585,pt,Osso do quadril
+18060,en,Psoas major muscle
+18060,pt,Músculo psoas maior
+18247,en,Glans penis
+18247,pt,Glande
+18255,en,Epididymis
+18255,pt,Epidídimo
+18805,en,External iliac artery
+18805,pt,Artéria ilíaca externa
+18808,en,Internal iliac artery
+18808,pt,Artéria ilíaca interna
+18883,en,External iliac vein
+18883,pt,Veia ilíaca externa
+18884,en,Internal iliac vein
+18884,pt,Veia ilíaca interna
+18902,en,Iliolumbar vein
+18917,en,Internal pudendal veins
+18917,pt,Veias pudendas internas
+19082,en,Piriformis muscle
+19082,pt,Piriforme
+19088,en,Coccygeus muscle
+19088,pt,Músculo coccígeo
+19090,pt,Músculo pubococcígeo
+19091,pt,Músculo puborretal
+19092,pt,Músculo iliococcígeo
+19234,en,Vas deferens
+19234,pt,Ducto deferente
+19386,en,Seminal vesicles
+19386,pt,Vesícula seminal
+19617,en,Corpus spongiosum
+19617,pt,Corpo esponjoso
+19618,en,Corpus cavernosum penis
+19618,pt,Corpo cavernoso
+19667,en,Urethra
+19667,pt,Uretra
+19783,en,Loose connective tissue
+19783,pt,Tecido conjuntivo frouxo
+19795,en,Dorsal artery of the penis
+19795,pt,Artéria dorsal do pénis
+20218,en,Mons pubis
+20218,pt,Monte púbico
+20289,en,Lacrimal sac
+20289,pt,Saco lacrimal
+20347,en,Anal triangle
+20347,pt,Trígono anal
+20394,en,Human body
+20394,pt,Corpo humano
+20686,en,Inferior epigastric artery
+20686,pt,Artéria epigástrica inferior
+20734,en,Superficial epigastric artery
+20798,en,Lateral circumflex femoral artery
+21162,en,Inferior epigastric vein
+21185,en,Femoral vein
+21185,pt,Veia femoral
+21354,pt,Veia dorsal profunda do pênis
+21376,en,Great saphenous vein
+21376,pt,Veia safena magna
+21930,en,External anal sphincter
+21930,pt,Músculo esfíncter externo do ânus
+22298,en,Internal obturator muscle
+22298,pt,Músculo obturador interno
+22299,en,External obturator muscle
+22310,en,Iliacus muscle
+22310,pt,Músculo ilíaco
+22314,en,Gluteus maximus
+22314,pt,Músculo glúteo máximo
+22315,en,Gluteus medius
+22315,pt,Músculo glúteo médio
+22317,en,Gluteus minimus
+22317,pt,Músculo glúteo mínimo
+22318,en,Superior gemellus muscle
+22318,pt,Músculo gêmeo superior
+22320,en,Inferior gemellus muscle
+22320,pt,Músculo gêmeo inferior
+22321,en,Quadratus femoris muscle
+22321,pt,Músculo quadrado femoral
+22353,en,Sartorius muscle
+22353,pt,Músculo sartório
+22357,en,Semitendinosus muscle
+22357,pt,Músculo semitendíneo
+22423,en,Tensor fasciae latae muscle
+22423,pt,Músculo tensor da fáscia lata
+22430,en,Rectus femoris muscle
+22430,pt,Músculo reto da coxa
+22431,en,Vastus lateralis muscle
+22431,pt,Músculo vasto lateral
+22432,en,Vastus medialis
+22432,pt,Músculo vasto medial
+22433,en,Vastus intermedius muscle
+22433,pt,Músculo vasto intermédio
+22438,en,Semimembranosus muscle
+22438,pt,Músculo semimembranáceo
+22440,en,Pectineus muscle
+22440,pt,Músculo pectíneo
+22441,en,Adductor longus muscle
+22441,pt,Músculo adutor longo
+22442,en,Adductor brevis muscle
+22442,pt,Músculo adutor curto
+22443,en,Adductor magnus muscle
+22443,pt,Músculo adutor magno
+22474,en,Calf (leg)
+22474,pt,Panturrilha
+22506,en,Descending genicular artery
+22532,en,Tibialis anterior muscle
+22532,pt,Músculo tibial anterior
+22533,en,Extensor hallucis longus muscle
+22533,pt,Músculo extensor longo do hálux
+22534,en,Extensor digitorum longus muscle
+22534,pt,Músculo extensor longo dos dedos
+22535,en,Superior genicular arteries
+22536,en,Middle genicular artery
+22537,en,Inferior genicular arteries
+22538,en,Fibularis tertius
+22539,en,Fibularis longus
+22540,en,Fibularis brevis
+22542,en,Soleus muscle
+22542,pt,Músculo sóleo
+22543,en,Plantaris muscle
+22543,pt,Músculo plantar
+22584,en,Medial superior genicular artery
+22585,en,Lateral superior genicular artery
+22590,en,Popliteus muscle
+22590,pt,Músculo poplíteo
+22593,en,Flexor hallucis longus muscle
+22593,pt,Músculo flexor longo do hálux
+22653,en,Splenius capitis muscle
+22653,pt,Músculo esplênio da cabeça
+22654,en,Axillary artery
+22654,pt,Artéria axilar
+22674,en,Lateral thoracic artery
+22674,pt,Artéria torácica lateral
+22677,en,Subscapular artery
+22677,pt,Artéria subescapular
+22680,en,Anterior humeral circumflex artery
+22680,pt,Artéria umeral circunflexa anterior
+22681,en,Splenius cervicis muscle
+22681,pt,Músculo esplênio cervical
+22684,en,Posterior humeral circumflex artery
+22684,pt,Artéria umeral circunflexa posterior
+22689,en,Brachial artery
+22689,pt,Artéria braquial
+22695,en,Deep artery of arm
+22695,pt,Artéria braquial profunda
+22706,en,Superior ulnar collateral artery
+22706,pt,Artéria colateral ulnar superior
+22710,en,Inferior ulnar collateral artery
+22710,pt,Artéria colateral ulnar inferior
+22730,en,Radial artery
+22730,pt,Artéria radial
+22748,en,Radial recurrent artery
+22748,pt,Artéria recorrente radial
+22755,en,Dorsal carpal branch of the radial artery
+22755,pt,Ramo carpal dorsal
+22762,en,Princeps pollicis artery
+22763,en,Radial artery of index finger
+22796,en,Ulnar artery
+22796,pt,Artéria ulnar
+22800,en,Anterior ulnar recurrent artery
+22803,en,Posterior ulnar recurrent artery
+22806,en,Common interosseous artery
+22806,pt,Artéria interóssea comum
+22810,en,Anterior interosseous artery
+22820,en,Dorsal carpal branch of the ulnar artery
+22823,en,Semispinalis muscles
+22830,en,Semispinalis capitis
+22830,pt,Músculo semiespinal da cabeça
+22834,en,Superficial palmar arch
+22834,pt,Arco palmar superficial
+22838,en,Deep palmar arch
+22838,pt,Arco palmar profundo
+22841,en,Interspinales muscles
+22848,en,Intertransversarii
+22908,en,Basilic vein
+22908,pt,Veia basílica
+22911,en,Deep venous palmar arch
+22911,pt,Arco venoso palmar profundo
+22914,en,Superficial venous palmar arch
+22914,pt,Arco venoso palmar superficial
+22934,en,Brachial veins
+22934,pt,Veias braquiais
+22963,en,Median cubital vein
+22963,pt,Veia cubital mediana
+22967,en,Median antebrachial vein
+22967,pt,Veia antebraquial mediana
+23067,en,Deltoid branch of thoracoacromial artery
+23081,en,Rotatores muscles
+23119,en,Medial collateral artery
+23119,pt,Artéria colateral média
+23120,en,Radial collateral artery
+23120,pt,Artéria colateral radial
+23179,en,Circumflex scapular artery
+23179,pt,Artéria escapular circunflexa
+23463,en,Radius (bone)
+23463,pt,Rádio (osso)
+23466,en,Ulna
+23466,pt,Ulna
+23706,en,Interosseous membrane of forearm
+23709,en,Scaphoid bone
+23709,pt,Osso escafoide
+23712,en,Lunate bone
+23712,pt,Osso semilunar
+23715,en,Triquetral bone
+23715,pt,Osso piramidal
+23718,en,Pisiform bone
+23718,pt,Osso pisiforme
+23721,en,Trapezium (bone)
+23721,pt,Osso trapézio
+23724,en,Trapezoid bone
+23724,pt,Osso trapezoide
+23727,en,Capitate bone
+23727,pt,Osso capitato
+23730,en,Hamate bone
+23730,pt,Hamato
+23881,en,Human skeleton
+23881,pt,Esqueleto humano
+23889,en,Carpal bones
+23889,pt,Carpo
+23899,en,First metacarpal bone
+23900,en,Second metacarpal bone
+23901,en,Third metacarpal bone
+23902,en,Fourth metacarpal bone
+23903,en,Fifth metacarpal bone
+24476,en,Tibia
+24476,pt,Tíbia
+24479,en,Fibula
+24479,pt,Fíbula
+24485,en,Patella
+24485,pt,Patela
+24491,en,Tarsus (skeleton)
+24491,pt,Tarso (pé)
+24493,pt,Falanges do pé
+24496,en,Calcaneus
+24496,pt,Calcâneo
+24499,en,Navicular bone
+24499,pt,Osso navicular
+24502,en,First metatarsal bone
+24503,en,Second metatarsal bone
+24504,en,Third metatarsal bone
+24505,en,Fourth metatarsal bone
+24506,en,Fifth metatarsal bone
+24517,en,Cuneiform bones
+24517,pt,Cuneiforme (anatomia)
+24527,en,Cuboid bone
+24527,pt,Cuboide
+24728,en,Face
+24728,pt,Face
+30320,en,Duct (anatomy)
+32514,en,Prevertebral muscles
+32519,en,Levator scapulae muscle
+32519,pt,Músculo levantador da escápula
+32525,en,Rectus capitis posterior major muscle
+32526,en,Rectus capitis posterior minor muscle
+32527,en,Obliquus capitis superior muscle
+32528,en,Obliquus capitis inferior muscle
+32546,en,Infraspinatus muscle
+32546,pt,Músculo infraespinhal
+32549,en,Teres major muscle
+32549,pt,Músculo redondo maior
+32550,en,Teres minor muscle
+32550,pt,Músculo redondo menor
+32672,en,Sesamoid bone
+32672,pt,Osso sesamoide
+35187,en,Interosseous membrane of leg
+37373,en,Abductor pollicis brevis muscle
+37373,pt,Músculo abdutor curto do polegar
+37378,en,Flexor pollicis brevis muscle
+37378,pt,Músculo flexor curto do polegar
+37379,en,Opponens pollicis muscle
+37379,pt,Músculo oponente do polegar
+37382,en,Abductor digiti minimi muscle of the hand
+37382,pt,Músculo abdutor do mínimo
+37383,en,Flexor digiti minimi brevis muscle of hand
+37383,pt,Músculo flexor curto do mínimo
+37384,en,Opponens digiti minimi muscle of hand
+37384,pt,Músculo oponente do mínimo
+37448,en,Abductor hallucis muscle
+37448,pt,Músculo abdutor do hálux
+37450,en,Flexor digitorum brevis muscle
+37451,en,Abductor digiti minimi muscle of foot
+37451,pt,Músculo abdutor do V dedo
+37452,en,Quadratus plantae muscle
+37453,en,Lumbricals of the foot
+37453,pt,Músculo lumbrical do pé
+37455,en,Flexor digiti minimi brevis muscle of foot
+37458,en,Plantar interossei muscles
+37664,en,Coracobrachialis muscle
+37664,pt,Músculo coracobraquial
+37667,en,Brachialis muscle
+37667,pt,Músculo braquial anterior
+37704,en,Anconeus muscle
+38453,en,Pronator quadratus muscle
+38459,en,Flexor carpi radialis muscle
+38459,pt,Músculo flexor radial do carpo
+38462,en,Palmaris longus muscle
+38462,pt,Músculo palmar longo
+38469,en,Flexor digitorum superficialis muscle
+38469,pt,Músculo flexor superficial dos dedos
+38478,en,Flexor digitorum profundus muscle
+38478,pt,Músculo flexor profundo dos dedos
+38481,en,Flexor pollicis longus muscle
+38481,pt,Músculo flexor longo do polegar
+38485,en,Brachioradialis
+38485,pt,Músculo braquiorradial
+38494,en,Extensor carpi radialis longus muscle
+38494,pt,Músculo extensor radial longo do carpo
+38497,en,Extensor carpi radialis brevis muscle
+38497,pt,Músculo extensor radial curto do carpo
+38500,en,Extensor digitorum muscle
+38500,pt,Músculo extensor dos dedos
+38503,en,Extensor digiti minimi muscle
+38503,pt,Músculo extensor do dedo mínimo
+38506,en,Extensor carpi ulnaris muscle
+38506,pt,Músculo extensor ulnar do carpo
+38512,en,Supinator muscle
+38512,pt,Músculo supinador
+38515,en,Abductor pollicis longus muscle
+38515,pt,Músculo abdutor longo do polegar
+38518,en,Extensor pollicis brevis muscle
+38518,pt,Músculo extensor curto do polegar
+38521,en,Extensor pollicis longus muscle
+38521,pt,Músculo extensor longo do polegar
+38524,en,Extensor indicis muscle
+38524,pt,Músculo extensor do indicador
+39988,en,Flexor retinaculum of the hand
+43882,en,Gracilis muscle
+43882,pt,Músculo grácil
+43885,en,Adductor minimus muscle
+43888,en,Lateral inferior genicular artery
+43889,en,Medial inferior genicular artery
+43894,en,Anterior tibial artery
+43894,pt,Artéria tibial anterior
+43895,en,Posterior tibial artery
+43902,en,Anterior tibial recurrent artery
+43915,en,Dorsalis pedis artery
+43925,en,Medial plantar artery
+43926,en,Lateral plantar artery
+43942,en,Plantar arch
+44248,en,Long plantar ligament
+44318,en,Superficial epigastric vein
+44327,en,Popliteal vein
+44327,pt,Veia poplítea
+44331,en,Anterior tibial vein
+44331,pt,Veia tibial anterior
+44332,en,Posterior tibial vein
+44332,pt,Veia tibial posterior
+44333,en,Small saphenous vein
+44333,pt,Veia safena parva
+44356,en,Dorsal venous arch of the foot
+44356,pt,Arco venoso dorsal do pé
+44489,en,Plantar venous arch
+44489,pt,Arco venoso plantar
+44594,en,Arcuate artery of the foot
+44595,en,Lateral tarsal artery
+45662,en,Lower respiratory tract
+45662,pt,Trato respiratório inferior
+45728,en,Lobe (anatomy)
+45728,pt,Lobo (anatomia)
+45732,en,Parenchyma
+45732,pt,Parênquima
+45738,en,Platysma muscle
+45738,pt,Músculo platisma
+46291,en,Digastric muscle
+46291,pt,Músculo digástrico
+46308,en,Longus capitis muscle
+46308,pt,Músculo longo da cabeça
+46312,en,Rectus capitis anterior muscle
+46312,pt,Músculo reto anterior da cabeça
+46316,en,Rectus capitis lateralis muscle
+46316,pt,Músculo reto lateral da cabeça
+46320,en,Mylohyoid muscle
+46320,pt,Músculo milo-hióideo
+46325,en,Geniohyoid muscle
+46325,pt,Músculo gênio-hióideo
+46448,en,Sinciput
+46472,en,Human nose
+46565,en,Human skull
+46565,pt,Crânio humano
+46576,en,Posterior cricoarytenoid muscle
+46576,pt,Músculo cricoaritenóideo posterior
+46579,en,Lateral cricoarytenoid muscle
+46579,pt,Músculo cricoaritenóideo lateral
+46582,en,Transverse arytenoid
+46582,pt,Músculo aritenóideo
+46583,en,Oblique arytenoid
+46588,en,Thyroarytenoid muscle
+46588,pt,Músculo tireoaritenóideo
+46591,en,Vocal muscle
+46602,en,Aryepiglottic muscle
+46620,en,Pharyngeal constrictor
+46621,en,Superior pharyngeal constrictor muscle
+46621,pt,Músculo constritor superior da faringe
+46622,en,Middle pharyngeal constrictor muscle
+46622,pt,Músculo constritor médio da faringe
+46623,en,Inferior pharyngeal constrictor muscle
+46623,pt,Músculo constritor inferior da faringe
+46664,en,Stylopharyngeus muscle
+46664,pt,Músculo estilofaríngeo
+46665,en,Salpingopharyngeus muscle
+46665,pt,Músculo salpingofaríngeo
+46666,en,Palatopharyngeus muscle
+46666,pt,Músculo palatofaríngeo
+46690,en,Genioglossus
+46690,pt,Músculo genioglosso
+46691,en,Hyoglossus
+46691,pt,Músculo hioglosso
+46727,en,Levator veli palatini
+46727,pt,Músculo levantador do véu palatino
+46730,en,Tensor veli palatini muscle
+46730,pt,Músculo tensor do véu palatino
+46733,en,Musculus uvulae
+46733,pt,Músculo da úvula
+49033,en,Extraocular muscles
+49033,pt,Músculos extraoculares
+49035,en,Superior rectus muscle
+49035,pt,Músculo reto superior
+49036,en,Inferior rectus muscle
+49036,pt,Músculo reto inferior
+49037,en,Medial rectus muscle
+49037,pt,Músculo reto medial
+49038,en,Lateral rectus muscle
+49038,pt,Músculo reto lateral
+49039,en,Superior oblique muscle
+49039,pt,Músculo oblíquo superior
+49040,en,Inferior oblique muscle
+49040,pt,Músculo oblíquo inferior
+49041,en,Levator palpebrae superioris muscle
+49041,pt,Músculo levantador da pálpebra superior
+49065,en,Trochlea of superior oblique
+49071,en,Common tendinous ring
+49179,en,Lower gastrointestinal tract
+49184,en,Mouth
+49184,pt,Boca
+49187,en,Occiput
+49868,en,Ophthalmic artery
+49868,pt,Artéria oftálmica
+49893,en,Coronary arteries
+49893,pt,Artérias coronárias
+50028,en,Anterior cerebral artery
+50028,pt,Artéria cerebral anterior
+50039,en,Right coronary artery
+50039,pt,Artéria coronária direita
+50040,en,Left coronary artery
+50040,pt,Artéria coronária esquerda
+50084,en,Posterior communicating artery
+50084,pt,Artéria comunicante posterior
+50087,en,Anterior choroidal artery
+50087,pt,Artéria corióidea anterior
+50169,en,Anterior communicating artery
+50169,pt,Artéria comunicante anterior
+50454,en,Circle of Willis
+50454,pt,Círculo arterial cerebral
+50518,en,Posterior inferior cerebellar artery
+50518,pt,Artéria cerebelar inferior posterior
+50531,en,Anterior spinal artery
+50531,pt,Artéria espinal anterior
+50542,en,Basilar artery
+50542,pt,Artéria basilar
+50544,en,Anterior inferior cerebellar artery
+50544,pt,Artéria cerebelar inferior anterior
+50573,en,Superior cerebellar artery
+50573,pt,Artéria cerebelar superior
+50629,en,Thalamogeniculate artery
+50720,en,Artery
+50720,pt,Artéria
+50723,en,Vein
+50723,pt,Veia
+50735,en,Portal vein
+50735,pt,Veia porta hepática
+50737,en,Celiac artery
+50737,pt,Artéria celíaca
+50801,en,Human brain
+50801,pt,Cérebro humano
+50863,en,Optic nerve
+50863,pt,Nervo óptico
+50865,en,Trochlear nerve
+50865,pt,Nervo troclear
+51041,en,Deep femoral vein
+51041,pt,Veia femoral profunda
+51048,en,Iliotibial tract
+51061,en,Achilles tendon
+51061,pt,Tendão calcâneo
+51071,en,Flexor digitorum longus muscle
+51099,en,Tibialis posterior muscle
+51099,pt,Músculo tibial posterior
+51141,en,Extensor hallucis brevis muscle
+52621,en,Ophthalmic nerve
+52621,pt,Nervo oftálmico
+52628,en,Lacrimal nerve
+52628,pt,Nervo lacrimal
+52638,en,Frontal nerve
+52642,en,Supratrochlear nerve
+52655,en,Supraorbital nerve
+52668,en,Nasociliary nerve
+52672,en,Sensory root of ciliary ganglion
+52675,en,Anterior ethmoidal nerve
+52691,en,Long ciliary nerves
+52693,en,Infratrochlear nerve
+52714,en,Posterior ethmoidal nerve
+52734,en,Frontal bone
+52734,pt,Osso frontal
+52735,en,Occipital bone
+52735,pt,Osso occipital
+52736,en,Sphenoid bone
+52736,pt,Osso esfenoide
+52737,en,Temporal bone
+52737,pt,Osso temporal
+52740,en,Ethmoid bone
+52740,pt,Osso etmoide
+52741,en,Lacrimal bone
+52741,pt,Osso lacrimal
+52745,en,Nasal bone
+52745,pt,Osso nasal
+52746,en,Palatine bone
+52746,pt,Osso palatino
+52747,en,Zygomatic bone
+52747,pt,Osso zigomático
+52749,en,Hyoid bone
+52749,pt,Osso hioide
+52781,en,Outer ear
+52781,pt,Ouvido externo
+52801,en,Base of skull
+53667,en,Hair
+53667,pt,Cabelo
+53672,en,Neurocranium
+53672,pt,Caixa craniana
+53673,en,Splanchnocranium
+54237,en,Eyebrow
+54237,pt,Sobrancelha
+54319,en,Pubic hair
+54319,pt,Pelos púbicos
+54375,en,Nasal septum
+54375,pt,Septo nasal
+54640,en,Tongue
+54640,pt,Língua
+54736,en,Inferior nasal concha
+54736,pt,Concha nasal inferior
+54839,en,Interosseous membrane
+55021,en,Soft palate
+55021,pt,Palato mole
+55022,en,Uvula
+55022,pt,Úvula
+55077,en,Pharyngeal raphe
+55093,en,Submandibular gland
+55093,pt,Glândula submandibular
+55099,en,Thyroid cartilage
+55099,pt,Cartilagem tireoide
+55108,en,Laryngeal cartilages
+55109,en,Arytenoid cartilage
+55109,pt,Cartilagem aritenoide
+55110,en,Corniculate cartilages
+55111,en,Cuneiform cartilages
+55111,pt,Cartilagem cuneiforme
+55130,en,Epiglottis
+55130,pt,Epiglote
+55132,en,Thyrohyoid membrane
+55138,en,Median thyrohyoid ligament
+55139,en,Lateral thyrohyoid ligament
+55227,en,Hyoepiglottic ligament
+55230,en,Thyroepiglottic ligament
+55233,en,Cricothyroid ligament
+55233,pt,Ligamento cricotireóideo
+55618,en,Pterygomandibular raphe
+55636,en,Canine tooth
+55636,pt,Canino (dente)
+55637,en,Premolar
+55637,pt,Pré-molar
+55638,en,Molar (tooth)
+55638,pt,Molar
+55675,en,Central nervous system
+55675,pt,Sistema nervoso central
+55801,en,Maxillary first premolar
+55801,pt,Primeiro pré-molar superior
+55802,en,Maxillary second premolar
+55802,pt,Segundo pré-molar superior
+55803,en,Mandibular first premolar
+55803,pt,Primeiro pré-molar inferior
+55804,en,Mandibular second premolar
+55804,pt,Segundo pré-molar inferior
+58078,en,Anterior chamber of eyeball
+58102,en,Fibrous tunic of eyeball
+58235,en,Iris (anatomy)
+58235,pt,Íris
+58238,en,Cornea
+58238,pt,Córnea
+58241,en,Lens (vertebrate anatomy)
+58241,pt,Cristalino
+58245,en,Lacrimal canaliculi
+58269,en,Sclera
+58269,pt,Esclera
+58298,en,Choroid
+58298,pt,Coroide
+58431,en,Pars plicata
+58827,en,Vitreous body
+58827,pt,Humor vítreo
+58838,en,Zonule of Zinn
+59086,en,Tarsus (eyelids)
+59086,pt,Tarso da pálpebra
+59101,en,Lacrimal gland
+59101,pt,Glândula lacrimal
+59402,en,Lacrimal lake
+59502,en,Nasal cartilages
+59503,en,Septal nasal cartilage
+59504,en,Major alar cartilage
+59511,en,Lateral nasal cartilage
+59762,en,Gums
+59762,pt,Gengiva
+59791,en,Sublingual gland
+59791,pt,Glândula sublingual
+59816,en,Lip
+59816,pt,Lábio
+61681,en,Lumbar
+61681,pt,Região lombar
+61833,en,Caudate nucleus
+61833,pt,Núcleo caudado
+61834,en,Putamen
+61834,pt,Putâmen
+61835,en,Globus pallidus
+61835,pt,Globo pálido
+61841,en,Amygdala
+61841,pt,Amígdala cerebelosa
+61857,en,Superior frontal gyrus
+61859,en,Middle frontal gyrus
+61860,en,Inferior frontal gyrus
+61860,pt,Giro frontal inferior
+61894,en,Precentral gyrus
+61896,en,Postcentral gyrus
+61896,pt,Giro pós-central
+61897,en,Supramarginal gyrus
+61898,en,Angular gyrus
+61898,pt,Giro angular
+61899,en,Superior parietal lobule
+61906,en,Middle temporal gyrus
+61907,en,Inferior temporal gyrus
+61908,en,Fusiform gyrus
+61908,pt,Giro fusiforme
+61918,en,Parahippocampal gyrus
+61918,pt,Giro para-hipocampal
+61934,en,Choroid plexus
+61934,pt,Plexo coroide
+61950,en,Internal capsule
+61950,pt,Cápsula interna
+61961,en,Anterior commissure
+61961,pt,Comissura anterior
+61965,en,Fornix (neuroanatomy)
+61965,pt,Fórnix (cérebro)
+61970,en,Hippocampal commissure
+61974,en,Stria terminalis
+61974,pt,Estria terminal
+61975,en,Lamina terminalis
+61992,en,Forebrain
+61992,pt,Prosencéfalo
+61993,en,Midbrain
+61993,pt,Mesencéfalo
+62000,en,Cerebrum
+62000,pt,Telencéfalo
+62001,en,Diencephalon
+62001,pt,Diencéfalo
+62003,en,Metencephalon
+62003,pt,Metencéfalo
+62004,en,Medulla oblongata
+62004,pt,Bulbo raquidiano
+62007,en,Thalamus
+62007,pt,Tálamo (anatomia)
+62008,en,Hypothalamus
+62008,pt,Hipotálamo
+62009,en,Epithalamus
+62009,pt,Epitálamo
+62032,en,Habenula
+62033,en,Pineal gland
+62033,pt,Glândula pineal
+62045,en,Optic chiasm
+62045,pt,Quiasma óptico
+62046,en,Optic tract
+62072,en,Posterior commissure
+62080,en,Stria medullaris
+62209,en,Lateral geniculate nucleus
+62211,en,Medial geniculate nucleus
+62327,en,Tuber cinereum
+62394,en,Cerebral peduncle
+62394,pt,Pedúnculo cerebral
+62403,en,Superior colliculus
+62403,pt,Colículo superior
+62404,en,Inferior colliculus
+62404,pt,Colículo inferior
+62434,en,Cingulate cortex
+62434,pt,Giro do cíngulo
+62493,en,Hippocampal subfields
+63822,en,Posterior intercostal arteries
+63822,pt,Artérias intercostais posteriores
+64829,en,Scalene muscles
+64829,pt,Músculos escalenos
+65132,en,Nerve
+65132,pt,Nervo
+66320,en,Thoracodorsal artery
+66320,pt,Artéria toracodorsal
+66326,en,Pulmonary artery
+66326,pt,Artéria pulmonar
+66643,en,Pulmonary vein
+66643,pt,Veia pulmonar
+67242,en,Grey matter
+67242,pt,Substância cinzenta
+67325,en,Occipital lobe
+67325,pt,Lóbulo occipital
+67329,en,Insular cortex
+67329,pt,Lobo da ínsula
+67498,en,Organ (biology)
+67498,pt,Órgão (anatomia)
+67687,en,Hindbrain
+67687,pt,Rombencéfalo
+67943,en,Pons
+67943,pt,Ponte (sistema nervoso)
+67944,en,Cerebellum
+67944,pt,Cerebelo
+67977,en,Dorsal venous network of hand
+67977,pt,Rede venosa dorsal da mão
+68068,en,Inferior phrenic vein
+68068,pt,Veia frênica inferior
+68109,en,Bronchial artery
+68109,pt,Artéria brônquica
+69264,en,Inferior suprarenal artery
+69264,pt,Artéria suprarrenal inferior
+69513,en,Deep plantar artery
+70248,en,Femoral artery
+70248,pt,Artéria femoral
+70437,en,Superior pancreaticoduodenal artery
+70437,pt,Artéria pancreaticoduodenal superior
+70494,en,Segmental arteries of kidney
+70494,pt,Artéria segmentar
+70800,en,Dorsal metacarpal arteries
+70801,en,Dorsal digital arteries of foot
+70821,en,Common plantar digital arteries
+70839,en,Anterior intercostal veins
+70917,en,Dorsal digital veins of the foot
+70917,pt,Veias digitais dorsais do pé
+70919,en,Plantar digital veins
+70919,pt,Veia digital plantar
+71012,en,Skin appendage
+71012,pt,Fâneros
+71210,en,Lateral thoracic vein
+71210,pt,Veia torácica lateral
+71537,en,Esophageal branches of thoracic part of aorta
+71564,en,Proper plantar digital arteries
+72064,en,Thoracic spine
+72308,en,Stylohyoid ligament
+72308,pt,Ligamento estilo-hióideo
+72979,en,Integumentary system
+72979,pt,Sistema tegumentar
+74657,en,Integument
+74657,pt,Tegumento
+74877,en,Mammillary body
+74877,pt,Corpo mamilar
+75351,en,Interventricular foramina (neuroanatomy)
+75351,pt,Forame interventricular
+76998,pt,Artéria intercostal suprema
+77144,en,Interosseous recurrent artery
+77155,en,Popliteal artery
+77155,pt,Artéria poplítea
+77168,en,Median sacral vein
+77168,pt,Veia sacral mediana
+77177,en,Iliocostalis
+77177,pt,Músculo iliocostal
+77178,en,Longissimus
+77178,pt,Músculo longuíssimo dorsal
+77179,en,Spinalis
+77180,en,Splenius muscles
+78448,en,Lateral ventricles
+78448,pt,Ventrículos laterais
+78454,en,Third ventricle
+78454,pt,Terceiro ventrículo
+78467,en,Cerebral aqueduct
+78467,pt,Aqueduto cerebral
+78469,en,Fourth ventricle
+78469,pt,Quarto ventrículo
+78497,en,Central canal
+79658,pt,Artéria escapular dorsal
+79876,en,Brainstem
+79876,pt,Tronco cerebral
+83686,en,Nucleus (neuroanatomy)
+83686,pt,Núcleo (neuroanatomia)
+83874,en,Gyrus
+83874,pt,Giro
+83902,en,Tectum
+83929,en,White matter
+83929,pt,Substância branca
+83966,en,Cerebellar tentorium
+83966,pt,Tentório cerebelar
+84081,en,Circumventricular organs
+86464,en,Corpus callosum
+86464,pt,Corpo caloso
+242787,en,Ventricular system
+242787,pt,Sistema ventricular
+265130,en,Respiratory tract
+265130,pt,Via respiratória

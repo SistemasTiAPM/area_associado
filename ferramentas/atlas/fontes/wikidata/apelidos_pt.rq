@@ -1,0 +1,4 @@
+SELECT ?fma ?apelido WHERE {
+  ?item wdt:P1402 ?fma ; skos:altLabel ?apelido .
+  FILTER(LANG(?apelido) IN ("pt", "pt-br"))
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pipeline do atlas de anatomia, etapa 1 de 2 (ADR-0028): dados e nomes.
+"""Pipeline do atlas de anatomia, etapa 1 de 2 (ADR-0028, ADR-0029): dados, nomes e textos.
 
 O que faz, em ordem:
   1. Confere o sha256 de toda fonte capturada em `fontes/` (`fontes/SHA256SUMS`).
@@ -9,12 +9,19 @@ O que faz, em ordem:
      específico que o contém na árvore IS-A.
   4. Classifica cada estrutura num sistema (`sistemas.json`).
   5. Junta os nomes: latim e português pela terminologia (TA2), usando o Wikidata como ponte
-     FMA -> TA2 e, na falta, o nome em inglês. Lateralidade vira campo próprio.
-  6. Grava `indice.json` e `termos-pt.json` na saída, o plano de conversão em `.cache/` e o
-     relatório de cobertura em `relatorio-nomes.json`.
+     FMA -> TA2 e, na falta, o nome em inglês. Lateralidade vira campo próprio. Apelidos em
+     português (Wikidata) entram só para a busca.
+  6. Monta a navegação: "parte de" (árvore PART-OF) e "tipo" (árvore IS-A) de cada estrutura,
+     com a tabela dos conceitos que não têm malha própria.
+  7. Junta o texto descritivo: introdução do artigo da Wikipédia em português ou, na falta,
+     do artigo em inglês com a tradução versionada em `conteudo/traducoes-en-pt.json`; a
+     camada da APM (`conteudo/apm.json`) prevalece sobre nome e texto de fonte aberta.
+  8. Grava `indice.json`, `termos-pt.json` e `descricoes-pt.json` na saída, o plano de
+     conversão em `.cache/` e os relatórios `relatorio-nomes.json` e `relatorio-textos.json`.
 
-Sem dependência fora da biblioteca padrão. Roda fora da imagem e do build da SPA.
-Uso: python3 -I preparar.py [--sem-malhas] [--saida DIR]
+Nada aqui fala com a Wikipédia: o texto vem da captura datada em `fontes/wikipedia/`
+(`capturar_wikipedia.py`). Sem dependência fora da biblioteca padrão. Roda fora da imagem.
+Uso: python3 -I preparar.py [--sem-malhas] [--saida DIR] [--traducao-pendente]
 """
 
 from __future__ import annotations
@@ -44,9 +51,23 @@ TETO_OBJ = 256 * 1024 * 1024
 TETO_EXTRAIDO = 6 * 1024 * 1024 * 1024
 BLOCO = 1024 * 1024
 
-RAIZ_ISA = "FMA62955"
 NIVEIS_GRUPO = 2
+NIVEIS_TIPO = 3
+# Classe da IS-A com mais estruturas do que isto ("órgão", "estrutura anatômica") não ajuda a
+# navegar: fica fora da trilha de "tipo". O maior sistema do atlas tem 426 estruturas.
+TETO_ESTRUTURAS_DO_TIPO = 450
 TAMANHO_NOME = 120
+TETO_TEXTO = 900
+TETO_TEXTO_APM = 2000
+# Os dois tetos abaixo são os do validador da página (frontend/src/atlas/descricoes.ts): texto que
+# passe deles faria a página recusar o arquivo inteiro. Mudar aqui e lá, juntos.
+TETO_TEXTO_PAGINA = 2500
+TETO_PARAGRAFOS = 24
+MINIMO_TEXTO = 40
+TETO_APELIDOS = 5
+TAMANHO_APELIDO = 80
+CONTEUDO = RAIZ / "conteudo"
+URL_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/"
 
 # Elementos espelhados do BodyParts3D levam o sufixo "M" (ex.: FJ1682M).
 NOME_ELEMENTO = re.compile(r"^FJ\d{1,6}M?\.obj$")
@@ -55,6 +76,15 @@ ID_ELEMENTO = re.compile(r"^FJ\d{1,6}M?$")
 LADO = re.compile(r"\b(left|right)\b", re.IGNORECASE)
 NAO_ALFANUMERICO = re.compile(r"[^a-z0-9]+")
 ESPACOS = re.compile(r"\s+")
+TITULO_VAZADO = re.compile(r"\n?\s*==")
+# Resto de tabela da fonte no fim da linha ("... maxilar.|").
+BARRA_DE_TABELA = re.compile(r"\s*\|+$")
+PARENTESES_VAZIOS = re.compile(r"\(\s*[;,]?\s*\)")
+ABRE_COM_PONTUACAO = re.compile(r"\(\s*[;,]\s*")
+ESPACO_ANTES_DE_PONTUACAO = re.compile(r"\s+([,;.:!?])")
+# Fim de frase: pontuação depois de uma palavra de 3+ caracteres (não corta em "p. ex." nem em "a.C.").
+FIM_DE_FRASE = re.compile(r"(?<=[^\s.]{3}[.!?])\s+")
+REVID = re.compile(r"^[1-9]\d{0,11}$")
 
 
 class ErroPipeline(Exception):
@@ -197,6 +227,64 @@ def titulo(texto: str) -> str:
     return limpo[:1].upper() + limpo[1:] if limpo else limpo
 
 
+def limpar_paragrafos(bruto: str) -> list[str]:
+    """Parágrafos de um texto de terceiro, prontos para exibir como texto puro.
+
+    Corta em título de seção que tenha vazado, tira caractere de controle, parênteses que
+    ficaram vazios (a fonte remove a pronúncia e deixa o resto) e espaço antes de pontuação.
+    """
+    corpo = TITULO_VAZADO.split(unicodedata.normalize("NFC", bruto), maxsplit=1)[0]
+    paragrafos: list[str] = []
+    for linha in corpo.split("\n"):
+        limpo = "".join(" " if unicodedata.category(c)[0] == "C" else c for c in linha)
+        limpo = PARENTESES_VAZIOS.sub("", limpo)
+        limpo = ABRE_COM_PONTUACAO.sub("(", limpo)
+        limpo = ESPACO_ANTES_DE_PONTUACAO.sub(r"\1", limpo)
+        limpo = BARRA_DE_TABELA.sub("", ESPACOS.sub(" ", limpo).strip()).strip()
+        if limpo:
+            paragrafos.append(limpo)
+    return paragrafos
+
+
+def conferir_texto(texto: str, origem: str) -> str:
+    """O texto cabe no que a página aceita? Senão a geração para aqui, e não na tela do associado."""
+    if not texto or len(texto) > TETO_TEXTO_PAGINA or texto.count("\n") + 1 > TETO_PARAGRAFOS:
+        raise ErroPipeline(f"{origem}: texto vazio ou acima do que a página aceita "
+                           f"({TETO_TEXTO_PAGINA} caracteres, {TETO_PARAGRAFOS} parágrafos).")
+    return texto
+
+
+def texto_descritivo(bruto: str, teto: int = TETO_TEXTO) -> tuple[str, bool]:
+    """(texto, cortado): frases inteiras da introdução até o teto; parágrafos separados por \\n."""
+    saida: list[str] = []
+    total = 0
+    cortado = False
+    paragrafos = limpar_paragrafos(bruto)
+    for posicao, paragrafo in enumerate(paragrafos):
+        linha: list[str] = []
+        for frase in FIM_DE_FRASE.split(paragrafo):
+            if total + len(frase) + 1 > teto:
+                cortado = True
+                if not saida and not linha:
+                    # A primeira frase já passa do teto: corta na palavra e marca.
+                    linha.append(frase[:teto].rsplit(" ", 1)[0].rstrip(",;:(") + "…")
+                break
+            linha.append(frase)
+            total += len(frase) + 1
+        if linha:
+            saida.append(" ".join(linha))
+        if cortado:
+            break
+        if len(saida) >= TETO_PARAGRAFOS:
+            cortado = posicao + 1 < len(paragrafos)
+            break
+    return "\n".join(saida), cortado
+
+
+def resumo_curto(texto: str) -> str:
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16]
+
+
 def ler_tsv(caminho: Path, colunas: tuple[str, ...]) -> list[dict[str, str]]:
     with caminho.open(encoding="utf-8", newline="") as arquivo:
         leitor = csv.DictReader(arquivo, delimiter="\t")
@@ -267,6 +355,55 @@ def ancestrais_partof() -> dict[str, set[str]]:
         if ID_CONCEITO.fullmatch(linha["concept id"]) and ID_ELEMENTO.fullmatch(linha["element file id"]):
             por_elemento[linha["element file id"]].add(linha["concept id"])
     return por_elemento
+
+
+def arvore_partof() -> tuple[dict[str, str], dict[str, str], dict[str, set[str]]]:
+    """(filho -> pai, conceito -> nome em inglês, conceito -> elementos FJ) da árvore PART-OF."""
+    base = FONTES / "bodyparts3d"
+    relacoes = ler_tsv(base / "partof_inclusion_relation_list.txt", ("parent id", "parent name", "child id", "child name"))
+    conceitos = ler_tsv(base / "partof_parts_list_e.txt", ("concept id", "en"))
+    elementos = ler_tsv(base / "partof_element_parts.txt", ("concept id", "name", "element file id"))
+    pai: dict[str, str] = {}
+    nomes: dict[str, str] = {}
+    for linha in conceitos:
+        if ID_CONCEITO.fullmatch(linha["concept id"]):
+            nomes[linha["concept id"]] = linha["en"]
+    for linha in relacoes:
+        if ID_CONCEITO.fullmatch(linha["child id"]) and ID_CONCEITO.fullmatch(linha["parent id"]):
+            pai[linha["child id"]] = linha["parent id"]
+            nomes.setdefault(linha["parent id"], linha["parent name"])
+            nomes.setdefault(linha["child id"], linha["child name"])
+    do_conceito: dict[str, set[str]] = defaultdict(set)
+    for linha in elementos:
+        if ID_CONCEITO.fullmatch(linha["concept id"]) and ID_ELEMENTO.fullmatch(linha["element file id"]):
+            do_conceito[linha["concept id"]].add(linha["element file id"])
+            nomes.setdefault(linha["concept id"], linha["name"])
+    return pai, nomes, do_conceito
+
+
+def parte_de(
+    conceito: str,
+    elementos: list[str],
+    pai_parte: dict[str, str],
+    elementos_parte: dict[str, set[str]],
+    por_elemento: dict[str, set[str]],
+) -> str | None:
+    """Conceito da PART-OF que contém a estrutura.
+
+    Estrutura que é nó da árvore: o pai dela. Senão, o conceito mais específico que contém
+    todos os elementos da estrutura (o que agrupa menos elementos; empate: menor id).
+    """
+    if conceito in pai_parte:
+        return pai_parte[conceito]
+    grupo = set(elementos)
+    candidatos = [
+        c
+        for c in por_elemento.get(elementos[0], ())
+        if c != conceito and grupo <= elementos_parte[c] and len(elementos_parte[c]) > len(grupo)
+    ]
+    if not candidatos:
+        return None
+    return min(candidatos, key=lambda c: (len(elementos_parte[c]), numero_fma(c)))
 
 
 def cadeia(conceito: str, pai: dict[str, str]) -> list[str]:
@@ -402,6 +539,138 @@ class Terminologia:
         return None
 
 
+def sem_lado(nome_en: str) -> str:
+    return normalizar(LADO.sub(" ", nome_en))
+
+
+def ler_apelidos() -> dict[str, list[str]]:
+    """FMA -> apelidos em português do Wikidata (CC0), saneados, em ordem estável."""
+    achados: dict[str, list[str]] = defaultdict(list)
+    with (FONTES / "wikidata" / "apelidos_pt.csv").open(encoding="utf-8", newline="") as arquivo:
+        for linha in csv.DictReader(arquivo):
+            fma, apelido = (linha.get("fma") or "").strip(), sanear(linha.get("apelido") or "")
+            if fma.isdigit() and apelido and len(apelido) <= TAMANHO_APELIDO and not any(c.isdigit() for c in apelido):
+                achados["FMA" + fma].append(titulo(apelido))
+    return {c: sorted(dict.fromkeys(lista), key=lambda a: (normalizar(a), a)) for c, lista in achados.items()}
+
+
+class Descricoes:
+    """Texto descritivo por conceito: captura da Wikipédia + tradução versionada + camada da APM."""
+
+    def __init__(self) -> None:
+        self.artigo_do_conceito: dict[tuple[str, str], str] = {}  # (FMA, idioma) -> título pedido
+        self.artigos: dict[str, dict[str, dict]] = {"pt": {}, "en": {}}  # idioma -> título pedido -> artigo
+        self.capturado_em: dict[str, str] = {}
+        self.redirects_recusados: list[str] = []
+        self.traducoes: dict[str, dict[str, str]] = {}
+        self.pendentes: dict[str, dict[str, str]] = {}
+        self.usados: dict[str, dict[str, object]] = {}  # chave do artigo -> entrada de saída
+        self._ler_ligacoes()
+        for idioma in ("pt", "en"):
+            self._ler_captura(idioma)
+        self._ler_traducoes()
+
+    def _ler_ligacoes(self) -> None:
+        with (FONTES / "wikidata" / "artigos.csv").open(encoding="utf-8", newline="") as arquivo:
+            for linha in csv.DictReader(arquivo):
+                fma, idioma, nome = (linha.get("fma") or "").strip(), (linha.get("idioma") or "").strip(), linha.get("titulo") or ""
+                if fma.isdigit() and idioma in ("pt", "en") and nome:
+                    self.artigo_do_conceito[("FMA" + fma, idioma)] = nome
+
+    @staticmethod
+    def _redirect_aceito(pedido: str, pagina: str, idioma: str) -> bool:
+        """Só aceita o redirect do artigo "humano" para o artigo geral do mesmo órgão.
+
+        "Coração humano" -> "Coração" fala da mesma coisa; "Veia cardíaca maior" -> "Veia"
+        ou "Eleventh rib" -> "Rib cage" trocariam o assunto, e ficam fora.
+        """
+        a, b = normalizar(pedido), normalizar(pagina)
+        if idioma == "pt":
+            return a in (b + " humano", b + " humana")
+        return a == "human " + b
+
+    def _ler_captura(self, idioma: str) -> None:
+        dados = json.loads((FONTES / "wikipedia" / f"{idioma}.json").read_text(encoding="utf-8"))
+        self.capturado_em[idioma] = str(dados["capturado_em"])
+        for artigo in dados["artigos"]:
+            pedido, pagina = str(artigo["titulo"]), str(artigo["pagina"])
+            if not isinstance(artigo["pageid"], int) or not isinstance(artigo["revid"], int):
+                raise ErroPipeline(f"wikipedia/{idioma}.json: artigo sem pageid ou revid ({pedido}).")
+            if pedido != pagina and not self._redirect_aceito(pedido, pagina, idioma):
+                self.redirects_recusados.append(f"{idioma}: {pedido} -> {pagina}")
+                continue
+            self.artigos[idioma][pedido] = artigo
+
+    def _ler_traducoes(self) -> None:
+        caminho = CONTEUDO / "traducoes-en-pt.json"
+        if not caminho.is_file():
+            return
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+        for revid, entrada in dados.get("traducoes", {}).items():
+            if not REVID.fullmatch(str(revid)) or not isinstance(entrada, dict):
+                raise ErroPipeline(f"traducoes-en-pt.json: entrada inválida ({revid!r}).")
+            self.traducoes[str(revid)] = entrada
+
+    def _entrada(self, idioma: str, pedido: str) -> str | None:
+        """Chave do artigo pronto para sair, ou None (sem texto útil ou tradução pendente)."""
+        artigo = self.artigos[idioma].get(pedido)
+        if artigo is None:
+            return None
+        chave = f"{idioma}:{artigo['pageid']}"
+        if chave in self.usados:
+            return chave
+        texto, cortado = texto_descritivo(str(artigo["texto"]))
+        if len(texto) < MINIMO_TEXTO:
+            return None
+        if idioma == "en":
+            revid, resumo = str(artigo["revid"]), resumo_curto(texto)
+            traducao = self.traducoes.get(revid)
+            if traducao is None or traducao.get("sha") != resumo or not str(traducao.get("pt") or "").strip():
+                self.pendentes[revid] = {"titulo": str(artigo["pagina"]), "sha": resumo, "en": texto}
+                return None
+            texto = "\n".join(limpar_paragrafos(str(traducao["pt"]))[:TETO_PARAGRAFOS])[:TETO_TEXTO_APM].rstrip()
+            if len(texto) < MINIMO_TEXTO:
+                raise ErroPipeline(f"traducoes-en-pt.json: tradução vazia para a revisão {revid}.")
+        entrada: dict[str, object] = {"o": idioma, "ti": sanear(str(artigo["pagina"])), "r": artigo["revid"],
+                                      "t": conferir_texto(texto, f"artigo {chave}")}
+        if cortado:
+            entrada["c"] = 1
+        self.usados[chave] = entrada
+        return chave
+
+    def de(self, conceito: str) -> str | None:
+        """Artigo do próprio conceito: português primeiro; inglês (traduzido) na falta."""
+        for idioma in ("pt", "en"):
+            pedido = self.artigo_do_conceito.get((conceito, idioma))
+            if pedido:
+                chave = self._entrada(idioma, pedido)
+                if chave:
+                    return chave
+        return None
+
+
+def ler_camada_apm(conhecidos: set[str]) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
+    """(nomes, textos) corrigidos pela APM, por conceito. Arquivo ausente = camada vazia."""
+    caminho = CONTEUDO / "apm.json"
+    if not caminho.is_file():
+        return {}, {}
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    nomes: dict[str, dict[str, str]] = {}
+    textos: dict[str, str] = {}
+    for conceito, entrada in dados.get("nomes", {}).items():
+        if conceito not in conhecidos or not isinstance(entrada, dict) or not sanear(str(entrada.get("pt") or "")):
+            raise ErroPipeline(f"apm.json: nome inválido ou conceito desconhecido ({conceito!r}).")
+        nomes[conceito] = {"pt": titulo(str(entrada["pt"])), "f": "apm"}
+        if sanear(str(entrada.get("la") or "")):
+            nomes[conceito]["la"] = titulo(str(entrada["la"]))
+    for conceito, bruto in dados.get("textos", {}).items():
+        texto = "\n".join(limpar_paragrafos(str(bruto)))
+        if conceito not in conhecidos or not (MINIMO_TEXTO <= len(texto) <= TETO_TEXTO_APM):
+            raise ErroPipeline(f"apm.json: texto fora do tamanho ou conceito desconhecido ({conceito!r}).")
+        textos[conceito] = conferir_texto(texto, f"apm.json ({conceito})")
+    return nomes, textos
+
+
 def lado_de(nome_en: str) -> str | None:
     lados = {achado.lower() for achado in LADO.findall(nome_en)}
     if lados == {"left"}:
@@ -425,7 +694,19 @@ def gravar_json(caminho: Path, dados: object, compacto: bool) -> str:
     return hashlib.sha256((texto + "\n").encode("utf-8")).hexdigest()
 
 
-def executar(saida: Path, com_malhas: bool) -> int:
+def nome_de_conceito(conceito: str, nome_en: str, terminologia: Terminologia) -> dict[str, str] | None:
+    """Entrada de `termos` para um conceito sem malha (grupo, região, tipo), ou None."""
+    achado = terminologia.achar(conceito, nome_en)
+    if achado:
+        fonte, ta2 = achado
+        _, latim, portugues = terminologia.termos[ta2]
+        return {"pt": titulo(portugues), "la": titulo(latim), "f": fonte, "ta2": ta2}
+    if conceito in terminologia.wd_portugues:
+        return {"pt": titulo(terminologia.wd_portugues[conceito]), "f": "wikidata"}
+    return None
+
+
+def executar(saida: Path, com_malhas: bool, traducao_pendente: bool) -> int:
     fontes = conferir_fontes()
     malhas = json.loads((FONTES / "malhas.json").read_text(encoding="utf-8"))
 
@@ -436,8 +717,14 @@ def executar(saida: Path, com_malhas: bool) -> int:
 
     estruturas, nomes, pai = montar_estruturas()
     partof = ancestrais_partof()
+    pai_parte, nomes_parte, elementos_parte = arvore_partof()
     sistemas, outros = carregar_sistemas()
     terminologia = Terminologia()
+    apelidos = ler_apelidos()
+    descricoes = Descricoes()
+
+    def nome_en_de(conceito: str) -> str:
+        return nomes.get(conceito) or nomes_parte.get(conceito) or ""
 
     if pasta_obj is not None:
         faltando = sorted(e for grupo in estruturas.values() for e in grupo if not (pasta_obj / f"{e}.obj").is_file())
@@ -445,7 +732,7 @@ def executar(saida: Path, com_malhas: bool) -> int:
             raise ErroPipeline(f"{len(faltando)} elementos sem malha no zip (ex.: {faltando[:5]}).")
 
     indice: list[dict] = []
-    termos: dict[str, dict[str, str]] = {}
+    termos: dict[str, dict[str, object]] = {}
     plano: dict[str, list[dict]] = defaultdict(list)
     fontes_nome: Counter[str] = Counter()
     como_classificou: Counter[str] = Counter()
@@ -453,6 +740,12 @@ def executar(saida: Path, com_malhas: bool) -> int:
     elementos_por_fonte: Counter[str] = Counter()
     sem_nome: list[str] = []
     sobras: list[str] = []
+    sistema_de: dict[str, str] = {}
+    texto_de: dict[str, dict[str, str]] = {}
+    origem_texto: Counter[str] = Counter()
+    texto_por_sistema: dict[str, Counter[str]] = defaultdict(Counter)
+    sem_texto: list[dict[str, str]] = []
+    sem_parte: list[str] = []
 
     for conceito in sorted(estruturas, key=numero_fma):
         elementos = estruturas[conceito]
@@ -466,6 +759,7 @@ def executar(saida: Path, com_malhas: bool) -> int:
         sistema, como = classificar(nome_en, ancestrais, sistemas, outros)
         como_classificou[como] += 1
         por_sistema[sistema] += 1
+        sistema_de[conceito] = sistema
         if como == "sobra":
             sobras.append(nome_en)
 
@@ -473,6 +767,13 @@ def executar(saida: Path, com_malhas: bool) -> int:
         lado = lado_de(nome_en)
         if lado:
             entrada["l"] = lado
+        contem = parte_de(conceito, elementos, pai_parte, elementos_parte, partof)
+        if contem:
+            entrada["p"] = contem
+        else:
+            sem_parte.append(nome_en)
+        if acima:
+            entrada["t"] = acima[0]
         indice.append(entrada)
         plano[sistema].append({"id": conceito, "objs": [f"{e}.obj" for e in elementos]})
 
@@ -501,6 +802,97 @@ def executar(saida: Path, com_malhas: bool) -> int:
         fontes_nome[fonte] += 1
         elementos_por_fonte[fonte] += len(elementos)
 
+        # Quando a estrutura é só o lado de um conceito ("left femur" de "femur"), o conceito
+        # sem lado fala exatamente dela: apelidos e texto valem. Um nível acima disso já é o
+        # grupo, e o texto sai marcado como sendo "sobre" o grupo.
+        mesmo = acima[0] if acima and sem_lado(nome_en) == normalizar(nomes.get(acima[0], "")) else None
+        vistos = {normalizar(str(termos.get(conceito, {}).get("pt", ""))), normalizar(nome_en)}
+        proprios: list[str] = []
+        for origem_apelido in (conceito, mesmo):
+            for apelido in apelidos.get(origem_apelido or "", ()):
+                if normalizar(apelido) not in vistos:
+                    vistos.add(normalizar(apelido))
+                    proprios.append(apelido)
+        if proprios:
+            termos.setdefault(conceito, {})["ap"] = proprios[:TETO_APELIDOS]
+
+        grupo = acima[1] if mesmo and len(acima) > 1 else (acima[0] if acima and not mesmo else None)
+        for candidato, herdado in ((conceito, False), (mesmo, False), (grupo, True)):
+            chave = descricoes.de(candidato) if candidato else None
+            if chave:
+                texto_de[conceito] = {"a": chave, **({"de": candidato} if herdado else {})}
+                break
+        if conceito in texto_de:
+            rotulo = ("grupo-" if "de" in texto_de[conceito] else "") + texto_de[conceito]["a"].split(":")[0]
+        else:
+            rotulo = "sem"
+            sem_texto.append({"id": conceito, "en": titulo(nome_en), "s": sistema})
+        origem_texto[rotulo] += 1
+        texto_por_sistema[sistema][rotulo] += 1
+
+    # ---- conceitos sem malha própria, para a navegação ("parte de" inteira; "tipo" até 3 níveis)
+    ids_estruturas = set(estruturas)
+    estruturas_do_tipo: Counter[str] = Counter()
+    for conceito in ids_estruturas:
+        estruturas_do_tipo.update(cadeia(conceito, pai))
+    usados: set[str] = set()
+    for entrada in indice:
+        atual = entrada.get("p")
+        passos = 0
+        while atual and atual not in usados and passos < 64:
+            usados.add(str(atual))
+            atual = pai_parte.get(str(atual))
+            passos += 1
+        usados.update(
+            c for c in cadeia(str(entrada["id"]), pai)[:NIVEIS_TIPO] if estruturas_do_tipo[c] <= TETO_ESTRUTURAS_DO_TIPO
+        )
+    usados.update(str(v["de"]) for v in texto_de.values() if "de" in v)
+    conceitos: list[dict[str, str]] = []
+    for conceito in sorted(usados - ids_estruturas, key=numero_fma):
+        nome_en = nome_en_de(conceito)
+        if not nome_en:
+            raise ErroPipeline(f"Conceito de navegação sem nome em inglês: {conceito}")
+        registro = {"id": conceito, "en": titulo(nome_en)}
+        if conceito in pai_parte:
+            registro["p"] = pai_parte[conceito]
+        if pai.get(conceito) in usados:
+            registro["t"] = pai[conceito]
+        conceitos.append(registro)
+        nome_pt = nome_de_conceito(conceito, nome_en, terminologia)
+        if nome_pt:
+            termos[conceito] = dict(nome_pt)
+        if conceito not in texto_de:
+            chave = descricoes.de(conceito)
+            if chave:
+                texto_de[conceito] = {"a": chave}
+    conhecidos = ids_estruturas | {c["id"] for c in conceitos}
+    for entrada in indice:
+        # "tipo" só aponta para conceito que está na tabela (ou para outra estrutura).
+        if entrada.get("t") not in conhecidos:
+            entrada.pop("t", None)
+        if "p" in entrada and entrada["p"] not in conhecidos:
+            raise ErroPipeline(f"'parte de' aponta para conceito fora do índice: {entrada}")
+
+    # ---- camada da APM: prevalece sobre nome e texto de fonte aberta
+    nomes_apm, textos_apm = ler_camada_apm(conhecidos)
+    for conceito, nome_apm in nomes_apm.items():
+        anterior = termos.get(conceito, {})
+        termos[conceito] = {**nome_apm, **({"ap": anterior["ap"]} if "ap" in anterior else {})}
+    for conceito in textos_apm:
+        texto_de[conceito] = {"apm": "1"}
+
+    if descricoes.pendentes:
+        gravar_json(
+            CACHE / "traducoes-pendentes.json",
+            {"pendentes": dict(sorted(descricoes.pendentes.items(), key=lambda par: int(par[0])))},
+            compacto=False,
+        )
+        if not traducao_pendente:
+            raise ErroPipeline(
+                f"{len(descricoes.pendentes)} artigos em inglês sem tradução em conteudo/traducoes-en-pt.json "
+                "(lista em .cache/traducoes-pendentes.json). Traduza ou rode com --traducao-pendente."
+            )
+
     ordem = {s["id"]: posicao for posicao, s in enumerate(sistemas)}
     ordem[outros["id"]] = len(sistemas)
     indice.sort(key=lambda e: (ordem[str(e["s"])], str(e["en"]).lower(), numero_fma(str(e["id"]))))
@@ -518,28 +910,57 @@ def executar(saida: Path, com_malhas: bool) -> int:
     sha_indice = gravar_json(
         saida / "indice.json",
         {
-            "versao": 1,
+            "versao": 2,
             "licenca": "CC BY 4.0",
             "atribuicao": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
             "origem": origem,
             "sistemas": lista_sistemas,
             "estruturas": indice,
+            "conceitos": conceitos,
         },
         compacto=True,
     )
+    atribuicao_termos = [
+        "Z-Anatomy (tabela de termos TA2, tradução para o português de Ana Teresa Bigio) — CC BY-SA 4.0",
+        "Wikidata (ponte de identificadores FMA–TA2, rótulos e apelidos) — CC0",
+    ]
+    if nomes_apm:
+        atribuicao_termos.append("Associação Paulista de Medicina (nomes revistos) — CC BY-SA 4.0")
     sha_termos = gravar_json(
         saida / "termos-pt.json",
         {
-            "versao": 1,
+            "versao": 2,
             "licenca": "CC BY-SA 4.0",
-            "url_licenca": "https://creativecommons.org/licenses/by-sa/4.0/",
-            "atribuicao": [
-                "Z-Anatomy (tabela de termos TA2, tradução para o português de Ana Teresa Bigio) — CC BY-SA 4.0",
-                "Wikidata (ponte de identificadores FMA–TA2 e rótulos) — CC0",
-            ],
+            "url_licenca": URL_BY_SA,
+            "atribuicao": atribuicao_termos,
             "alteracoes": "Termos selecionados e associados às estruturas do BodyParts3D; lateralidade separada; texto normalizado.",
             "origem": origem,
             "termos": termos,
+        },
+        compacto=True,
+    )
+    artigos_usados = {str(v["a"]) for v in texto_de.values() if "a" in v}
+    atribuicao_textos = [
+        "Wikipédia em português (introdução dos artigos indicados em cada texto) — CC BY-SA 4.0",
+        "Wikipédia em inglês (introdução dos artigos indicados, traduzida automaticamente para o português) — CC BY-SA 4.0",
+    ]
+    if textos_apm:
+        atribuicao_textos.append("Associação Paulista de Medicina (textos revistos) — CC BY-SA 4.0")
+    sha_descricoes = gravar_json(
+        saida / "descricoes-pt.json",
+        {
+            "versao": 1,
+            "licenca": "CC BY-SA 4.0",
+            "url_licenca": URL_BY_SA,
+            "atribuicao": atribuicao_textos,
+            "alteracoes": (
+                "Só a introdução de cada artigo, cortada em fim de frase e limpa de marcação; os artigos em inglês "
+                "foram traduzidos automaticamente para o português, sem revisão; texto associado às estruturas do BodyParts3D."
+            ),
+            "capturado_em": descricoes.capturado_em,
+            "artigos": {chave: descricoes.usados[chave] for chave in sorted(artigos_usados)},
+            "conceitos": {c: texto_de[c] for c in sorted(texto_de, key=numero_fma) if "a" in texto_de[c]},
+            "apm": {c: {"t": textos_apm[c]} for c in sorted(textos_apm, key=numero_fma)},
         },
         compacto=True,
     )
@@ -555,6 +976,10 @@ def executar(saida: Path, com_malhas: bool) -> int:
     relatorio = {
         "estruturas": total,
         "elementos": total_elementos,
+        "conceitos_de_navegacao": len(conceitos),
+        "sem_parte_de": sorted(sem_parte),
+        "com_apelido": sum(1 for c in ids_estruturas if "ap" in termos.get(c, {})),
+        "nomes_da_apm": len(nomes_apm),
         "por_sistema": {s["id"]: s["estruturas"] for s in lista_sistemas},
         "classificacao": dict(sorted(como_classificou.items())),
         "nome_pt": {
@@ -571,13 +996,37 @@ def executar(saida: Path, com_malhas: bool) -> int:
     }
     gravar_json(RAIZ / "relatorio-nomes.json", relatorio, compacto=False)
 
-    print(f"estruturas: {total} ({total_elementos} elementos)")
+    com_texto = total - origem_texto["sem"]
+    usados_por_idioma = Counter(chave.split(":")[0] for chave in artigos_usados)
+    relatorio_textos = {
+        "estruturas": total,
+        "com_texto": com_texto,
+        "com_texto_pct": round(100 * com_texto / total, 1),
+        "por_origem": dict(sorted(origem_texto.items())),
+        "por_sistema": {s["id"]: dict(sorted(texto_por_sistema[s["id"]].items())) for s in lista_sistemas},
+        "conceitos_de_navegacao_com_texto": sum(1 for c in conceitos if c["id"] in texto_de),
+        "artigos_usados": dict(sorted(usados_por_idioma.items())),
+        "traducoes_pendentes": len(descricoes.pendentes),
+        "textos_da_apm": len(textos_apm),
+        "redirects_recusados": sorted(descricoes.redirects_recusados),
+        "capturado_em": descricoes.capturado_em,
+        "sem_texto": sorted(sem_texto, key=lambda e: (ordem[e["s"]], e["en"].lower(), numero_fma(e["id"]))),
+        "sha256": {"descricoes-pt.json": sha_descricoes},
+    }
+    gravar_json(RAIZ / "relatorio-textos.json", relatorio_textos, compacto=False)
+
+    print(f"estruturas: {total} ({total_elementos} elementos); conceitos de navegação: {len(conceitos)}")
     print("por sistema: " + ", ".join(f"{s['id']}={s['estruturas']}" for s in lista_sistemas))
     print(
         f"nome em português: {com_nome} ({relatorio['nome_pt']['com_nome_proprio_pct']}%) próprios, "
         f"{fontes_nome['grupo']} só do grupo, {fontes_nome['sem']} só em inglês"
     )
-    print(f"sem sistema: {len(sobras)}")
+    print(
+        f"texto descritivo: {com_texto} ({relatorio_textos['com_texto_pct']}%) — "
+        + ", ".join(f"{k}={v}" for k, v in sorted(origem_texto.items()))
+        + f"; artigos: {dict(sorted(usados_por_idioma.items()))}; traduções pendentes: {len(descricoes.pendentes)}"
+    )
+    print(f"sem sistema: {len(sobras)}; sem 'parte de': {len(sem_parte)}")
     return 0
 
 
@@ -585,9 +1034,14 @@ def main() -> int:
     analisador = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     analisador.add_argument("--sem-malhas", action="store_true", help="não baixa nem extrai as malhas (só dados e nomes)")
     analisador.add_argument("--saida", type=Path, default=SAIDA_PADRAO, help="diretório de saída (padrão: frontend/public/atlas)")
+    analisador.add_argument(
+        "--traducao-pendente",
+        action="store_true",
+        help="não falha por artigo em inglês sem tradução: omite o texto e lista em .cache/traducoes-pendentes.json",
+    )
     argumentos = analisador.parse_args()
     try:
-        return executar(argumentos.saida.resolve(), com_malhas=not argumentos.sem_malhas)
+        return executar(argumentos.saida.resolve(), com_malhas=not argumentos.sem_malhas, traducao_pendente=argumentos.traducao_pendente)
     except ErroPipeline as erro:
         print(f"ERRO: {erro}", file=sys.stderr)
         return 1

@@ -1,0 +1,5 @@
+SELECT ?fma ?site ?titulo WHERE {
+  VALUES ?site { <https://pt.wikipedia.org/> <https://en.wikipedia.org/> }
+  ?item wdt:P1402 ?fma .
+  ?artigo schema:about ?item ; schema:isPartOf ?site ; schema:name ?titulo .
+}

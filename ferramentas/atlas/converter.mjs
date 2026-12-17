@@ -12,7 +12,12 @@
  * exigiriam WebAssembly ou `blob:`, que a CSP da área não aceita — ADR-0013).
  *
  * Por fim grava `manifesto.json` (arquivo, sha256, bytes, triângulos) e `relatorio-malhas.json`.
- * Uso: node converter.mjs [--saida DIR]
+ *
+ * `--so-dados` não toca as malhas: confere os GLB do manifesto que já existe (tamanho e sha256)
+ * e só atualiza as entradas dos arquivos de dados (`indice.json`, `termos-pt.json`,
+ * `descricoes-pt.json`). É o caminho de quando muda nome ou texto, que é o caso comum.
+ *
+ * Uso: node converter.mjs [--saida DIR] [--so-dados]
  */
 
 import { createHash } from 'node:crypto';
@@ -30,6 +35,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(RAIZ, '.cache');
 const SAIDA_PADRAO = path.resolve(RAIZ, '..', '..', 'frontend', 'public', 'atlas');
+const MANIFESTO_ESPERADO = path.resolve(RAIZ, '..', '..', 'frontend', 'atlas-esperado.json');
 
 /**
  * Níveis de detalhe. `proporcao` é a fração de vértices que a simplificação tenta manter;
@@ -45,6 +51,7 @@ const ID_SISTEMA = /^[a-z]{3,16}$/;
 const ID_ESTRUTURA = /^FMA\d{1,7}$/;
 const NOME_OBJ = /^FJ\d{1,6}M?\.obj$/;
 const NOME_GLB = /^[a-z]{3,16}-[a-z]{3,12}\.glb$/;
+const VERSAO_MANIFESTO = 2;
 const MILIMETRO = 0.001;
 const TETO_VERTICES_ESTRUTURA = 4_000_000;
 
@@ -175,6 +182,51 @@ async function descreverArquivo(pasta, nome) {
   return { arquivo: nome, sha: sha256(dados).slice(0, 16), bytes: dados.length };
 }
 
+/** Arquivos de dados do manifesto: mesmos três, na conversão completa e no `--so-dados`. */
+async function descreverDados(saida) {
+  return {
+    indice: await descreverArquivo(saida, 'indice.json'),
+    termos: await descreverArquivo(saida, 'termos-pt.json'),
+    descricoes: await descreverArquivo(saida, 'descricoes-pt.json'),
+  };
+}
+
+async function gravarManifesto(saida, sistemas) {
+  const manifesto = { versao: VERSAO_MANIFESTO, niveis: NIVEIS.map((n) => n.id), ...(await descreverDados(saida)), sistemas };
+  const conteudo = `${JSON.stringify(manifesto)}\n`;
+  await writeFile(path.join(saida, 'manifesto.json'), conteudo);
+  // A geração publicada fica registrada no git: o build do front (`scripts/conferir-atlas.mjs`)
+  // só aceita ativos idênticos a este registro. Geração em outra pasta é ensaio e não registra.
+  if (saida === SAIDA_PADRAO) await writeFile(MANIFESTO_ESPERADO, conteudo);
+}
+
+/** Só os dados mudaram: as malhas do manifesto atual têm de estar inteiras e ser as do plano. */
+async function atualizarDados(saida) {
+  const anterior = await lerJson(path.join(saida, 'manifesto.json'));
+  const indice = await lerJson(path.join(saida, 'indice.json'));
+  const esperados = new Map(indice.sistemas.map((s) => [s.id, s]));
+  if (!Array.isArray(anterior.sistemas) || anterior.sistemas.length !== esperados.size) {
+    throw new ErroPipeline('--so-dados: os sistemas do manifesto não são os do índice; rode a conversão completa.');
+  }
+  for (const sistema of anterior.sistemas) {
+    const esperado = esperados.get(sistema.id);
+    if (!esperado || esperado.estruturas !== sistema.estruturas) {
+      throw new ErroPipeline(`--so-dados: ${sistema.id} mudou de estruturas; rode a conversão completa.`);
+    }
+    sistema.nome = esperado.nome;
+    for (const nivel of NIVEIS) {
+      const malha = sistema.arquivos?.[nivel.id];
+      if (!malha || !NOME_GLB.test(malha.arquivo)) throw new ErroPipeline(`--so-dados: ${sistema.id}/${nivel.id} ausente no manifesto.`);
+      const atual = await descreverArquivo(saida, malha.arquivo);
+      if (atual.sha !== malha.sha || atual.bytes !== malha.bytes) {
+        throw new ErroPipeline(`--so-dados: ${malha.arquivo} não confere com o manifesto; rode a conversão completa.`);
+      }
+    }
+  }
+  await gravarManifesto(saida, anterior.sistemas);
+  console.log(`manifesto atualizado: dados novos, ${anterior.sistemas.length} sistemas com as malhas conferidas`);
+}
+
 async function executar(saida) {
   const plano = await lerJson(path.join(CACHE, 'plano.json'));
   const pastaObj = path.join(CACHE, 'obj');
@@ -237,14 +289,7 @@ async function executar(saida) {
     if (NOME_GLB.test(nome) && !gravados.has(nome)) await rm(path.join(saida, nome));
   }
 
-  const manifesto = {
-    versao: 1,
-    niveis: NIVEIS.map((n) => n.id),
-    indice: await descreverArquivo(saida, 'indice.json'),
-    termos: await descreverArquivo(saida, 'termos-pt.json'),
-    sistemas,
-  };
-  await writeFile(path.join(saida, 'manifesto.json'), `${JSON.stringify(manifesto)}\n`);
+  await gravarManifesto(saida, sistemas);
 
   relatorio.total = { triangulos_origem: triangulosOrigem, ...totais };
   await writeFile(path.join(RAIZ, 'relatorio-malhas.json'), `${JSON.stringify(relatorio, null, 2)}\n`);
@@ -259,19 +304,23 @@ async function executar(saida) {
 
 function lerArgumentos(argumentos) {
   let saida = SAIDA_PADRAO;
+  let soDados = false;
   for (let i = 0; i < argumentos.length; i += 1) {
     if (argumentos[i] === '--saida' && argumentos[i + 1]) {
       saida = path.resolve(argumentos[i + 1]);
       i += 1;
+    } else if (argumentos[i] === '--so-dados') {
+      soDados = true;
     } else {
       throw new ErroPipeline(`Argumento desconhecido: ${argumentos[i]}`);
     }
   }
-  return saida;
+  return { saida, soDados };
 }
 
 try {
-  await executar(lerArgumentos(process.argv.slice(2)));
+  const { saida, soDados } = lerArgumentos(process.argv.slice(2));
+  await (soDados ? atualizarDados(saida) : executar(saida));
 } catch (erro) {
   console.error(`ERRO: ${erro instanceof Error ? erro.message : String(erro)}`);
   process.exitCode = 1;
