@@ -32,6 +32,7 @@
 | `fila_ligacao` | pedidos de ligação | **24 meses** | `scripts/retencao.sql` | id novo; anotação → NULL |
 | `email_verificacao` | pedidos de troca de e-mail (só HMAC) | **30 dias** (sql/007) | `scripts/retencao.sql` | hashes zerados |
 | `rd_contato_sync` | marca de sincronia dos campos com o RD (sem e-mail nem conteúdo) | enquanto associado | uma linha por contato, sobrescrita; anonimizar | id novo, sem pendência |
+| `atlas_apontamento` | erros apontados no atlas de anatomia: estrutura, tipo, versão do conteúdo e comentário livre opcional (sql/020, ADR-0029) | **24 meses** — **proposta, a confirmar com o encarregado (P-98)** | `scripts/retencao.sql` (bloco B9) | id novo, `sub_hash` zerado, comentário → NULL; estrutura, tipo e data ficam |
 | `evento_uso` | analytics pseudonimizado | **24 meses** | `DROP PARTITION` (sql/008) | id novo, sem `sub_hash` |
 | `evento_log` | trilha de segurança e de negócio | `request` **12 meses**; `seguranca`/`negocio`/`erro` **5 anos** — P-54 | `EXCHANGE PARTITION` + arquivo (sql/008) | só o `contact_id` em claro é trocado; HMAC fica |
 | `job_execucao` | rastro dos jobs (sem dado pessoal) | **90 dias**, mantendo a última `ok` de cada job | `scripts/retencao.sql` | — |
@@ -88,4 +89,6 @@ A operação **não tem volta** depois do `COMMIT`; a única reversão é restau
 - **P-54:** prazos da coluna "Prazo proposto", prazo de resposta ao titular, destino da prova de consentimento
   depois da anonimização, quem opera a fila.
 - **P-15:** fecha quando a P-54 confirmar os prazos e a primeira purga for executada e registrada.
+- **Atlas de anatomia (ADR-0029):** o prazo de 24 meses de `atlas_apontamento` é **proposta, a confirmar com o
+  encarregado** (P-98; o comentário é texto livre do titular). Até a confirmação, o bloco B9 fica comentado.
 - **Onda 6:** fila LGPD e botão de anonimização no backoffice (`apm_area_bo`), no lugar do script.

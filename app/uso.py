@@ -58,6 +58,13 @@ _RE_HEX16 = re.compile(r"^[0-9a-f]{16}$")
 _RE_COMPETENCIA = re.compile(r"^20[0-9]{2}-(0[1-9]|1[0-2])$")
 _RE_DATA = re.compile(r"^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
 _RE_VERSAO = re.compile(r"^[a-z0-9][a-z0-9._-]{0,15}$")
+# Sistema do atlas de anatomia (`ferramentas/atlas/sistemas.json`): só letras, mais
+# estreito que `_RE_SLUG` de propósito — um identificador de estrutura (FMA + dígitos)
+# nunca casa.
+_RE_SISTEMA_ATLAS = re.compile(r"^[a-z]{3,16}$")
+# Rota do atlas como a SPA a informa. A estrutura escolhida vai no FRAGMENTO do endereço
+# (ADR-0029), que nunca chega ao servidor: a rota é sempre esta, sem nada depois.
+_RE_ROTA_ATLAS = re.compile(r"^/area/atlas$")
 # Catálogo fechado de campanha (TI-11): utm_* só letras/dígitos/`-_` até 32
 # (minúsculas: a SPA normaliza antes); gatilho da régua A01..A20 (spec §12.2).
 RE_UTM = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
@@ -165,6 +172,7 @@ _STATUS = _enum(*STATUS_SOLICITACAO)
 _BLOCO = _enum(*BLOCOS_HOME)
 _DISPOSITIVO = _enum("mobile", "desktop", "pwa")
 _FORMA_PAGAMENTO = _enum("pdf", "linha_digitavel", "pix")
+_SISTEMA_ATLAS = _regex(_RE_SISTEMA_ATLAS)
 
 
 @dataclass(frozen=True)
@@ -264,14 +272,27 @@ CATALOGO: dict[str, Acao] = {
     "vitais_web": _a("rota", "ui", lcp=_numero(60_000, 1), inp=_numero(60_000, 1), cls=_numero(10, 3), rota=_ROTA),
     "erro_js": _a("rota", "ui", tipo=_SLUG, rota=_ROTA),
     # Atlas de anatomia (ADR-0028): medição de carga e fluidez no aparelho do associado.
-    # Só números e classes; nada sobre o que a pessoa consultou.
+    # Só números e classes; nada sobre o que a pessoa consultou. Desde a v1 (ADR-0029):
+    # `acabamento` (o material com brilho ficou ou caiu para o simples) e `perdas` (vezes em
+    # que o aparelho perdeu o contexto WebGL, isto é, ficou sem memória de vídeo).
     "atlas_medicao": _a("rota", "ui", classe=_enum("celular", "tablet", "desktop"),
                         nivel=_enum("leve", "detalhado"), webgl=_enum("2", "1", "ausente"),
                         sistemas=_int_ate(32), ms_primeiro_quadro=_int_ate(600_000),
-                        qps=_int_ate(240), mb_baixados=_int_ate(512), triangulos_mil=_int_ate(20_000)),
+                        qps=_int_ate(240), mb_baixados=_int_ate(512), triangulos_mil=_int_ate(20_000),
+                        acabamento=_enum("fisico", "simples"), perdas=_int_ate(9)),
+    # Atlas v1 (ADR-0029). O que foi consultado NÃO é registrado: nenhuma destas ações leva o
+    # identificador da estrutura nem o termo buscado — só o sistema (uma dúzia de valores),
+    # o caminho até a ficha e contagens. `_validar` ainda recusa `entidade_id` que não seja a rota.
+    "atlas_estrutura_ver": _a("rota", "ui", sistema=_SISTEMA_ATLAS,
+                              origem=_enum("modelo", "busca", "lista", "trilha", "link")),
+    "atlas_buscar": _a("rota", "ui", resultados=_int_ate(64)),
+    "atlas_sistema_alternar": _a("rota", "ui", sistema=_SISTEMA_ATLAS, estado=_enum("ligado", "desligado")),
+    # Apontamento de erro gravado (`atlas_apontamento`, sql/020): só o tipo, sem `entidade_id`.
+    "atlas_erro_apontar": _a("atlas_apontamento", "servidor", tipo=_enum("nome", "texto", "modelo", "outro")),
 }
 
 ACOES_UI: frozenset[str] = frozenset(nome for nome, a in CATALOGO.items() if "ui" in a.origens)
+_PREFIXO_ATLAS = "atlas_"
 
 
 @dataclass(frozen=True)
@@ -322,6 +343,10 @@ def _validar(evento: Evento, origem: str) -> tuple[str | None, str | None]:
         raise ValueError("entidade_invalida")
     entidade_id = evento.entidade_id
     if entidade_id is not None and not _RE_ENTIDADE_ID.match(entidade_id):
+        raise ValueError("entidade_id_invalido")
+    if entidade_id is not None and evento.acao.startswith(_PREFIXO_ATLAS) and not _RE_ROTA_ATLAS.match(entidade_id):
+        # Atlas (ADR-0028/0029): `entidade_id` só pode ser a rota (com o parâmetro omitido) —
+        # nunca a estrutura consultada.
         raise ValueError("entidade_id_invalido")
 
     brutos = evento.detalhes if isinstance(evento.detalhes, dict) else {}

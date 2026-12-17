@@ -47,8 +47,9 @@ FLAGS_CONHECIDAS: tuple[str, ...] = (
     "solicitacoes_crm",
     # ADR-0026 (sql/017): P13 preferências, perfil progressivo e tamanho de fonte.
     "perfil_preferencias",
-    # ADR-0028 (sql/019): atlas de anatomia 3D. Só esconde a rota da SPA: os ativos são
-    # arquivos estáticos públicos (dados abertos), não há endpoint atrás desta flag.
+    # ADR-0028 (sql/019): atlas de anatomia 3D. Esconde a rota da SPA (os ativos são
+    # arquivos estáticos públicos, dados abertos) e, desde a v1 (ADR-0029, sql/020),
+    # fecha `POST /api/v1/atlas/apontamentos` (404 `recurso_desligado`).
     "atlas_anatomia",
 )
 

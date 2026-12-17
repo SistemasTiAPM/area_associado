@@ -197,6 +197,13 @@ class ExclusaoResposta(_Resposta):
     registrado_em: str | None
 
 
+# ----------------------------------------------------------------- atlas
+class ApontamentoAtlasResposta(_Resposta):
+    """`POST /api/v1/atlas/apontamentos` — só o número do apontamento gravado."""
+
+    id: int = Field(description="Identificador do apontamento na lista do atlas.")
+
+
 # ----------------------------------------------------------- carteirinha
 class CarteirinhaResposta(_Resposta):
     nome: str | None

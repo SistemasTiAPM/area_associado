@@ -28,7 +28,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import bindparam, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from . import limites_negocio
@@ -39,6 +39,7 @@ logger = logging.getLogger("area_associado.titular")
 EXPORTACAO_INTERVALO = timedelta(days=7)
 FORMATO_EXPORTACAO = "minha-apm-dados/1"
 _ER_DUPLICADO = 1062
+_ER_TABELA_AUSENTE = 1146
 _ALFABETO_PROTOCOLO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 _TENTATIVAS_PROTOCOLO = 4
 
@@ -51,7 +52,7 @@ _MAX_USO = 2000
 # acesso a dado pessoal (`audit.registrar_acesso_dado_pessoal`).
 GRUPOS_EXPORTADOS: tuple[str, ...] = (
     "acessos", "cadastro", "preferencias", "consentimentos", "solicitacoes", "mensagens_em_envio",
-    "notificacoes", "comunicacoes", "trocas_de_email", "pedidos_titular", "uso",
+    "notificacoes", "comunicacoes", "trocas_de_email", "pedidos_titular", "apontamentos_atlas", "uso",
 )
 
 OBSERVACOES_EXPORTACAO: tuple[str, ...] = (
@@ -156,6 +157,25 @@ def _linhas(db: Session, sql: str, parametros: dict[str, Any]) -> list[Any]:
     return list(db.execute(text(sql), parametros).all())
 
 
+def _apontamentos_atlas(db: Session, contact_id: str) -> list[Any]:
+    """Erros que o titular apontou no atlas de anatomia (`sql/020`, ADR-0029).
+
+    A `sql/020` é aplicada pelo operador fora do deploy: sem a tabela não há
+    apontamento a entregar, e a exportação não pode falhar por isso. O
+    savepoint devolve a transação limpa; qualquer outro erro propaga."""
+    try:
+        with db.begin_nested():
+            return _linhas(db,
+                "SELECT estrutura_id, tipo, comentario, versao_conteudo, criado_em FROM atlas_apontamento "
+                "WHERE contact_id = :c ORDER BY criado_em DESC, id DESC LIMIT :n", {"c": contact_id, "n": _MAX_LINHAS})
+    except ProgrammingError as exc:
+        args = getattr(getattr(exc, "orig", None), "args", ())
+        if not (args and args[0] == _ER_TABELA_AUSENTE):
+            raise
+        logger.warning("titular: atlas_apontamento ausente (sql/020 não aplicada); exportação sem a seção")
+        return []
+
+
 def _coletar(db: Session, contact_id: str) -> dict[str, Any]:
     c = {"c": contact_id}
     acesso = db.execute(text(
@@ -201,6 +221,7 @@ def _coletar(db: Session, contact_id: str) -> dict[str, Any]:
     pedidos = _linhas(db,
         "SELECT protocolo, tipo, status, criado_em, concluido_em FROM titular_pedido "
         "WHERE contact_id = :c ORDER BY criado_em DESC LIMIT :n", {**c, "n": _MAX_LINHAS})
+    apontamentos = _apontamentos_atlas(db, contact_id)
     uso = _linhas(db,
         "SELECT acao, entidade, entidade_id, origem, ocorrido_em FROM evento_uso "
         "WHERE contact_id = :c ORDER BY ocorrido_em DESC, id DESC LIMIT :n", {**c, "n": _MAX_USO + 1})
@@ -244,6 +265,9 @@ def _coletar(db: Session, contact_id: str) -> dict[str, Any]:
         "pedidos_titular": [{
             "protocolo": p.protocolo, "tipo": p.tipo, "status": p.status, "criado_em": _iso(p.criado_em),
             "concluido_em": _iso(p.concluido_em)} for p in pedidos],
+        "apontamentos_atlas": [{
+            "estrutura": a.estrutura_id, "tipo": a.tipo, "comentario": a.comentario,
+            "versao_conteudo": a.versao_conteudo, "criado_em": _iso(a.criado_em)} for a in apontamentos],
         "uso": {
             "itens": [{"acao": u.acao, "entidade": u.entidade, "entidade_id": u.entidade_id, "origem": u.origem,
                        "ocorrido_em": _iso(u.ocorrido_em)} for u in uso[:_MAX_USO]],

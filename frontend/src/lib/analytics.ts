@@ -36,7 +36,10 @@ export type AcaoUi =
   | 'erro_exibido'
   | 'vitais_web'
   | 'erro_js'
-  | 'atlas_medicao';
+  | 'atlas_medicao'
+  | 'atlas_estrutura_ver'
+  | 'atlas_buscar'
+  | 'atlas_sistema_alternar';
 
 /** Escalar, lista curta (ex.: `blocos`) ou sub-objeto raso (ex.: `campanha`). Nunca texto livre. */
 export type ValorDetalhe = string | number | string[] | Campanha;

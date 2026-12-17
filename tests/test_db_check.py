@@ -35,7 +35,9 @@ def test_allowlist_so_com_tabelas_migradas():
     for tabela in ("solicitacao_evento", "comunicacao_envio", "comunicacao_supressao", "fila_ligacao",
                    "parametro", "faq", "texto_sistema",
                    # sql/017: consentimento é prova; pedido do titular só muda pelo operador (ADR-0025).
-                   "consentimento_texto", "consentimento", "titular_pedido"):
+                   "consentimento_texto", "consentimento", "titular_pedido",
+                   # sql/020: apontamento de erro do atlas é só INSERT (ADR-0029).
+                   "atlas_apontamento"):
         assert tabela not in TABELAS_COM_UPDATE, tabela
 
 

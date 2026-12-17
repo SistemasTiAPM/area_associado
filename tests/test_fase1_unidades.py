@@ -49,7 +49,7 @@ def test_chaves_proibidas_somem_dos_detalhes_do_servidor():
 def test_atlas_medicao_aceita_so_numeros_do_aparelho():
     """ADR-0028: a medição da prova de conceito não leva nada do que foi consultado."""
     completo = {"classe": "celular", "webgl": "2", "nivel": "leve", "sistemas": 3, "ms_primeiro_quadro": 2840,
-                "qps": 41, "mb_baixados": 6, "triangulos_mil": 517}
+                "qps": 41, "mb_baixados": 6, "triangulos_mil": 517, "acabamento": "fisico", "perdas": 1}
     rota, det = uso._validar(uso.Evento("atlas_medicao", "rota", "/area/atlas", completo), "ui")
     assert rota == "/area/atlas" and json.loads(det) == completo
     # Aparelho sem WebGL 2, ou quem saiu antes da primeira imagem: só classe e suporte.
@@ -59,7 +59,7 @@ def test_atlas_medicao_aceita_so_numeros_do_aparelho():
     _, det = uso._validar(
         uso.Evento("atlas_medicao", "rota", "/area/atlas",
                    {"classe": "geladeira", "webgl": "3", "nivel": "leve", "estrutura": "FMA24475", "busca": "femur",
-                    "qps": 100_000, "ms_primeiro_quadro": -1, "sistemas": "3"}),
+                    "qps": 100_000, "ms_primeiro_quadro": -1, "sistemas": "3", "acabamento": "espelhado", "perdas": 10}),
         "ui",
     )
     assert json.loads(det) == {"nivel": "leve"}
@@ -73,9 +73,11 @@ def test_catalogo_cobre_as_acoes_dos_requisitos_e_da_spec_v2():
     # 36 do REQUISITOS §8 − fatura_pdf_baixar (sem emissor) + 16 do levantamento §6.2 (TI-04)
     # + solicitacao_mensagem_enviar (conversa com a Central, ADR-0024)
     # + dados_exportar e exclusao_pedir (direitos do titular, ADR-0025)
-    # + atlas_medicao (medição do atlas de anatomia, ADR-0028).
-    assert len(uso.CATALOGO) == 56 and "solicitacao_mensagem_enviar" in uso.CATALOGO
-    assert "atlas_medicao" in uso.ACOES_UI
+    # + atlas_medicao (medição do atlas de anatomia, ADR-0028)
+    # + atlas_estrutura_ver, atlas_buscar, atlas_sistema_alternar e atlas_erro_apontar (atlas v1, ADR-0029).
+    assert len(uso.CATALOGO) == 60 and "solicitacao_mensagem_enviar" in uso.CATALOGO
+    assert {"atlas_medicao", "atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar"} <= uso.ACOES_UI
+    assert "atlas_erro_apontar" in set(uso.CATALOGO) - uso.ACOES_UI
     assert {"dados_exportar", "exclusao_pedir"} <= set(uso.CATALOGO) - uso.ACOES_UI
     assert "fatura_pdf_baixar" not in uso.CATALOGO and "fatura_segunda_via" in uso.CATALOGO
     assert uso.ACOES_UI >= {"pagina_ver", "erro_exibido", "central_whatsapp_abrir", "home_bloco_clicar",

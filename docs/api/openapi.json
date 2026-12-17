@@ -51,6 +51,67 @@
         "title": "ApiError",
         "type": "object"
       },
+      "ApontamentoAtlasResposta": {
+        "additionalProperties": false,
+        "description": "`POST /api/v1/atlas/apontamentos` — só o número do apontamento gravado.",
+        "properties": {
+          "id": {
+            "description": "Identificador do apontamento na lista do atlas.",
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ApontamentoAtlasResposta",
+        "type": "object"
+      },
+      "ApontamentoEntrada": {
+        "additionalProperties": false,
+        "description": "Esquema fechado. `comentario` ausente, `null` ou só espaços = sem comentário.",
+        "properties": {
+          "comentario": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comentario"
+          },
+          "estrutura": {
+            "pattern": "^FMA[0-9]{1,7}$",
+            "title": "Estrutura",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "nome",
+              "texto",
+              "modelo",
+              "outro"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "versao": {
+            "pattern": "^[0-9a-f]{16}$",
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estrutura",
+          "tipo",
+          "versao"
+        ],
+        "title": "ApontamentoEntrada",
+        "type": "object"
+      },
       "AssociadoSessao": {
         "additionalProperties": false,
         "properties": {
@@ -3533,6 +3594,147 @@
         "summary": "Enviar Formulario",
         "tags": [
           "ajuda"
+        ]
+      }
+    },
+    "/api/v1/atlas/apontamentos": {
+      "post": {
+        "operationId": "apontar_erro_atlas",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApontamentoEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApontamentoAtlasResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`entrada_invalida` — Confira os dados informados e tente novamente."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`nao_autenticado` — Sua sessão terminou. Entre novamente."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`nao_permitido` — Você não tem permissão para esta ação."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`nao_encontrado` — Não encontramos o que você procurou."
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`metodo_nao_permitido` — Operação não permitida."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`estado_invalido` — Esta ação não pode ser feita agora."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`arquivo_grande` — O arquivo enviado é grande demais."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`tipo_nao_suportado` — Formato de envio não suportado."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`limite_taxa` — Muitas tentativas em pouco tempo. Aguarde um instante."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "`fonte_indisponivel` — Não foi possível carregar agora. Tente novamente em instantes."
+          }
+        },
+        "summary": "Apontar Erro Atlas",
+        "tags": [
+          "atlas"
         ]
       }
     },

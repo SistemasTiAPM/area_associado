@@ -15,7 +15,8 @@
 --   Troca o `contact_id` do titular por um identificador novo, sem relação com
 --   o CRM, em TODAS as tabelas da área, e apaga (NULL ou texto fixo) o conteúdo
 --   pessoal: cache do cadastro, foto, tratamento, textos de solicitações,
---   mensagens, notificações, anotações. O que sobra são linhas sem dono, que
+--   mensagens, notificações, anotações, comentários dos apontamentos do atlas
+--   de anatomia. O que sobra são linhas sem dono, que
 --   continuam contando em totais (uso, solicitações por tipo) e saem pela
 --   retenção normal (docs/RETENCAO.md).
 --   `evento_log` FICA (trilha de segurança): só o `contact_id` em claro é
@@ -156,6 +157,19 @@ SET @sql_rd := IF(@tem_rd = 1,
 PREPARE cmd_rd FROM @sql_rd;
 EXECUTE cmd_rd;
 DEALLOCATE PREPARE cmd_rd;
+
+-- 3c. Apontamentos de erro do atlas de anatomia (sql/020, ADR-0029): o comentário é texto
+--     livre do titular e sai; estrutura, tipo, versão e data ficam (a área científica ainda
+--     precisa saber que o erro foi apontado). Sem dono e sem o HMAC do sub. A tabela pode
+--     ainda não existir neste banco, por isso o comando é montado na hora.
+SET @tem_atlas := (SELECT COUNT(*) FROM information_schema.TABLES
+                    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'atlas_apontamento');
+SET @sql_atlas := IF(@tem_atlas = 1,
+    'UPDATE `atlas_apontamento` SET `contact_id` = @anon, `sub_hash` = @zeros, `comentario` = NULL WHERE `contact_id` = @cid',
+    'DO 0');
+PREPARE cmd_atlas FROM @sql_atlas;
+EXECUTE cmd_atlas;
+DEALLOCATE PREPARE cmd_atlas;
 
 -- 4. Trilhas: perdem o vínculo com o CRM. `evento_uso` também perde o HMAC;
 --    `evento_log` mantém o HMAC (trilha de segurança). Sem índice por

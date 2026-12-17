@@ -347,8 +347,34 @@ $M -e "SELECT chave, ligada FROM feature_flag WHERE chave = 'atlas_anatomia';"  
 docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; migracoes … 019
 ```
 
-Ligar a flag é outro passo, só na janela de medição da prova de conceito (`docs/ATLAS.md` §4). Abrir a
-todos os associados depende do parecer jurídico (P-91).
+Ligar a flag é outro passo, só em janela de teste (`docs/ATLAS.md` §4). Abrir a todos os associados
+depende do parecer jurídico (P-91).
+
+### 2.11 Atlas de anatomia v1 — `sql/020_atlas_apontamento` (2026-12-17, ADR-0029)
+
+Cria `atlas_apontamento`: os erros que o associado aponta no atlas (estrutura, tipo, comentário opcional,
+versão do conteúdo). **Nenhum GRANT**: vale o `SELECT, INSERT` do schema; a tabela é só INSERT para a
+aplicação (fora de `TABELAS_COM_UPDATE`). Sem semente e sem `ALTER`. **Reaplicável** (`CREATE TABLE IF NOT
+EXISTS`). Ensaiada em MySQL 8.4 descartável com `sql/000`–`020` em 17/12/2026 (suíte completa, 28 tabelas,
+`db_check` conforme, reaplicação sem efeito).
+
+Pode ser aplicada antes ou depois do deploy da v1. Sem ela, com a flag ligada, o atlas funciona e "Apontar
+erro" responde 503 `recurso_indisponivel`; a exportação de dados do titular sai sem a seção do atlas.
+
+```bash
+cd /home/ubuntu/area_associado
+M="mysql --defaults-extra-file=$HOME/.rds-admin.cnf --ssl-mode=REQUIRED area_associado"
+sha256sum sql/020_atlas_apontamento.sql   # 370b70cee40cdf86a2c4b8dc5a57140dfa35c018137c858bdfa8278243b7cc16
+$M < sql/020_atlas_apontamento.sql && \
+$M -e "INSERT INTO schema_migrations (versao, arquivo, sha256) VALUES ('020','020_atlas_apontamento.sql','370b70cee40cdf86a2c4b8dc5a57140dfa35c018137c858bdfa8278243b7cc16');" && \
+echo "OK 020"
+$M -e "SHOW COLUMNS FROM atlas_apontamento;"                                   # 9 colunas, de id a request_id
+$M -e "SHOW GRANTS FOR 'apm_area'@'%';" | grep -c atlas_apontamento            # 0 (nenhuma concessão própria)
+docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; tabelas : 28; migracoes … 020
+```
+
+Se o `sha256sum` mostrar outro valor, **não aplique**: o arquivo foi alterado depois deste registro.
+A lista de erros apontados é lida pelo operador com `scripts/atlas_apontamentos.sql` (`docs/ATLAS.md` §6).
 
 ## 3. Conferir
 

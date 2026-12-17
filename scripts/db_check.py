@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 #                     `perfil_declarado` e `pergunta_perfil` (017, por coluna);
 #                     `consentimento_texto`, `consentimento` e `titular_pedido`
 #                     (017) ficam SEM UPDATE: prova e pedido do titular.
+#                     `atlas_apontamento` (020) fica SEM UPDATE: só INSERT (ADR-0029).
 # `apm_area_bo`     — backoffice (ADR-0022, Onda 6): UPDATE em catálogo e
 #                     configuração; a allowlist nasce com a migração dele.
 # `apm_area_painel` — painéis (ADR-0022): só SELECT em views `vw_*`, nada no

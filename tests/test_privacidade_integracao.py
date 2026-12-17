@@ -1,4 +1,4 @@
-"""P13 Perfil e privacidade com MySQL REAL (migrações 000–017) — ADR-0025 e ADR-0026.
+"""P13 Perfil e privacidade com MySQL REAL (migrações 000–020: o ensaio de anonimização cobre a `atlas_apontamento` da 020) — ADR-0025 e ADR-0026.
 
 Rodar com TESTE_DB_* (usuário da aplicação, `apm_area`): prova que os grants por
 coluna da `sql/017` bastam e que consentimento e pedido do titular são imutáveis
@@ -491,17 +491,21 @@ def _anonimizar(protocolo: str) -> tuple[str, str]:
 _TABELAS_COM_CONTATO = ("associado", "associado_perfil", "perfil_declarado", "pergunta_perfil", "consentimento",
                         "email_verificacao", "solicitacao", "solicitacao_mensagem", "solicitacao_leitura",
                         "notificacao", "comunicacao_evento", "comunicacao_envio", "comunicacao_supressao",
-                        "fila_ligacao", "evento_uso", "evento_log", "titular_pedido", "rd_contato_sync")
+                        "fila_ligacao", "evento_uso", "evento_log", "titular_pedido", "rd_contato_sync",
+                        "atlas_apontamento")
 
 
 def test_script_do_operador_anonimiza_sem_delete_e_so_com_pedido_aberto():
-    from app.dominio import preferencias, titular
+    from app.dominio import atlas, preferencias, titular
     from app.dominio.solicitacoes import servico
 
     _admin().close()  # pula cedo sem a credencial administrativa
     cid = _cid()
     sid = _semear_dados(cid)
     preferencias.pular(cid, "atuacao")
+    # Apontamento de erro no atlas de anatomia (sql/020): o comentário é texto livre do titular.
+    atlas.apontar(contact_id=cid, sub_hash="b" * 64, estrutura="FMA24474", tipo="nome",
+                  comentario="Comentário do titular no atlas.", versao="0123456789abcdef")
     with _db() as db:
         db.execute(text("INSERT INTO solicitacao_mensagem (id, contact_id, registro_id, entidade, texto, status, "
                         " proxima_em, criada_em) VALUES (:id, :c, :r, 'ocorrencia', 'Texto pendente.', 'pendente', "
@@ -513,7 +517,7 @@ def test_script_do_operador_anonimiza_sem_delete_e_so_com_pedido_aberto():
     antes = {t: _contar(t, cid) for t in _TABELAS_COM_CONTATO}
     assert all(antes[t] >= 1 for t in ("associado", "associado_perfil", "perfil_declarado", "pergunta_perfil",
                                        "consentimento", "solicitacao", "solicitacao_mensagem", "notificacao",
-                                       "comunicacao_evento", "evento_uso", "evento_log"))
+                                       "comunicacao_evento", "evento_uso", "evento_log", "atlas_apontamento"))
 
     # Protocolo inexistente e pedido cancelado pelo associado: nada acontece.
     assert _anonimizar("LGPD-20200101-AAAAAA")[1] == "nada alterado"
@@ -568,6 +572,10 @@ def test_script_do_operador_anonimiza_sem_delete_e_so_com_pedido_aberto():
     usos = _um("SELECT COUNT(*) AS n, SUM(sub_hash IS NOT NULL) AS com_hash FROM evento_uso WHERE contact_id = :c",
                c=anon)
     assert usos.n >= 1 and int(usos.com_hash) == 0
+    # Apontamento do atlas: fica o fato (estrutura, tipo, versão), sem dono e sem o comentário.
+    apontamento = _um("SELECT comentario, sub_hash, estrutura_id, tipo, versao_conteudo FROM atlas_apontamento "
+                      "WHERE contact_id = :c", c=anon)
+    assert tuple(apontamento) == (None, "0" * 64, "FMA24474", "nome", "0123456789abcdef")
     # `evento_log` fica: a identidade só como HMAC.
     log = _um("SELECT sub_hash FROM evento_log WHERE contact_id = :c AND tipo = 'teste_anonimizacao'", c=anon)
     assert log.sub_hash == "a" * 64

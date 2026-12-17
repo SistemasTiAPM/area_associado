@@ -29,6 +29,7 @@ SET @corte_comunicacao       := @agora - INTERVAL 24 MONTH;
 SET @corte_solicitacao       := @agora - INTERVAL 5 YEAR;      -- P-54
 SET @corte_consentimento     := @agora - INTERVAL 5 YEAR;      -- P-54
 SET @corte_titular           := @agora - INTERVAL 5 YEAR;      -- P-54
+SET @corte_atlas_apontamento := @agora - INTERVAL 24 MONTH;    -- proposta, a confirmar com o encarregado
 
 -- ---------------------------------------------------------------------
 -- A. CONFERÊNCIA — quantas linhas cada critério alcança hoje.
@@ -65,6 +66,18 @@ SELECT 'consentimento (fora do estado atual)', COUNT(*) FROM `consentimento` c
 UNION ALL
 SELECT 'titular_pedido (fechados)', COUNT(*) FROM `titular_pedido`
  WHERE `status` IN ('concluido', 'recusado', 'cancelado') AND `criado_em` < @corte_titular;
+
+-- Apontamentos de erro do atlas de anatomia (sql/020, ADR-0029). PROPOSTA, a confirmar com o
+-- encarregado: a linha sai aos 24 meses (o comentário é texto livre do titular). A tabela pode
+-- ainda não existir neste banco, por isso a consulta é montada na hora.
+SET @tem_atlas := (SELECT COUNT(*) FROM information_schema.TABLES
+                    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'atlas_apontamento');
+SET @sql_atlas := IF(@tem_atlas = 1,
+    'SELECT ''atlas_apontamento'' AS tabela, COUNT(*) AS purgaveis, SUM(`comentario` IS NOT NULL) AS com_comentario FROM `atlas_apontamento` WHERE `criado_em` < @corte_atlas_apontamento',
+    'SELECT ''atlas_apontamento'' AS tabela, ''sql/020 não aplicada'' AS purgaveis, NULL AS com_comentario');
+PREPARE cmd_atlas FROM @sql_atlas;
+EXECUTE cmd_atlas;
+DEALLOCATE PREPARE cmd_atlas;
 
 -- Pedidos de exclusão do titular ainda abertos (não é purga: é a fila — docs/RETENCAO.md §4).
 SELECT COUNT(*) AS exclusoes_abertas, MIN(`criado_em`) AS mais_antiga FROM `titular_pedido`
@@ -124,3 +137,8 @@ SELECT COUNT(*) AS exclusoes_abertas, MIN(`criado_em`) AS mais_antiga FROM `titu
 --  WHERE `status` IN ('concluido', 'recusado', 'cancelado') AND `criado_em` < @corte_titular
 --    AND (`solicitacao_id` IS NULL OR `solicitacao_id` NOT IN (SELECT `id` FROM `solicitacao`))
 --  LIMIT 5000;
+
+-- B9. Apontamentos de erro do atlas de anatomia além do prazo (PROPOSTA de 24 meses, a
+--     confirmar com o encarregado; exige a sql/020). Antes de purgar, a área científica
+--     já deve ter lido a lista (scripts/atlas_apontamentos.sql).
+-- DELETE FROM `atlas_apontamento` WHERE `criado_em` < @corte_atlas_apontamento LIMIT 5000;
