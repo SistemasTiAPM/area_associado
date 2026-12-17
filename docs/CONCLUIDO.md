@@ -30,6 +30,97 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-17 — Atlas de anatomia: v1 construída e testada (ADR-0029, `sql/020`; fora das ondas)
+
+Plano aprovado pelo William em 16/12, com três decisões: texto da Wikipédia em português e, na falta, do
+artigo em inglês traduzido; atlas no menu lateral para todos; lista própria de erros apontados. **Commitada em
+17/12, a pedido do William, em quatro commits (pipeline, apontamentos, tela, empacotamento e documentos); sem
+push nem deploy** (os dois só a pedido). Fecha a P-94 e a P-97 (entrada abaixo); abre a P-98 e a
+P-99; atualiza P-91, P-92, P-93, P-95 e P-96.
+
+- **🔌 Integrador — conteúdo e pipeline (`ferramentas/atlas/`):** `capturar_wikipedia.py` (biblioteca padrão,
+  três hosts fixos, sem seguir redirecionamento) gravou em `fontes/` os artigos ligados a cada conceito pelo
+  Wikidata e a introdução de 517 artigos em português e 191 em inglês, com `revid` e data; 164 trechos em
+  inglês traduzidos uma vez e versionados em `conteudo/traducoes-en-pt.json`; camada de correções da APM em
+  `conteudo/apm.json` (vazia). `preparar.py` passou a gerar a hierarquia de navegação (`indice.json` v2,
+  1.545 conceitos), os apelidos na busca e `descricoes-pt.json` (CC BY-SA 4.0, atribuição dentro), e para se
+  faltar tradução ou se um texto passar do que a página aceita. `relatorio-textos.json` é a fila da área
+  científica. A página e o pipeline de todo dia não falam com a Wikipédia nem com o Wikidata.
+- **🎨 Vitrine — tela:** ficha com português, latim, inglês, lado, apelidos, "Parte de" em trilha, "Tipo",
+  "Contém", texto com a fonte e a origem do nome; regiões e classes selecionáveis; voo da câmera até a
+  seleção (corte seco sem movimento permitido); raio X; cada sistema abre no leve e sobe sozinho para o
+  detalhado dentro de um orçamento por aparelho; material com brilho que cai sozinho para o simples se o
+  aparelho não aguentar; recriação da cena, uma vez, se o navegador perder o contexto gráfico; endereço da
+  estrutura no fragmento (`/area/atlas#e=FMA…&s=…`), com voltar e recarregar; "Apontar erro" em diálogo;
+  item no menu lateral depois de "Notícias e ciência". Saíram o painel de medição e o texto de prévia.
+- **🛡️ Sentinela — revisão:** CSP inalterada (`csp_check` conforme, e2e sem violação); texto de terceiros
+  sempre como texto; endereço do artigo montado pela página só com idioma e números; allowlist de links
+  com `pt.wikipedia.org`, `en.wikipedia.org` e `creativecommons.org`; o fragmento é entrada não confiável
+  (formato e existência conferidos) e não chega ao servidor; o e2e prova que nenhum pedido leva o
+  identificador de uma estrutura; nada em `localStorage`.
+- **🗄️ Atlas — `sql/020_atlas_apontamento.sql`** (sha256 `370b70ce…cc16`): tabela só INSERT para a aplicação,
+  nenhum GRANT, CHECKs de formato e de CPF no comentário, índices por contato e por estrutura. Limite por
+  contagem na transação, com a linha do associado travada (ADR-0020). Exportação do titular com
+  `apontamentos_atlas`; `scripts/anonimizar_titular.sql` apaga o comentário e troca o dono;
+  `scripts/retencao.sql` com o bloco B9 comentado (24 meses, proposta, P-98);
+  `scripts/atlas_apontamentos.sql` para a área científica, sem identificar quem apontou.
+- **⚙️ Maestro — API e uso:** `POST /api/v1/atlas/apontamentos` (sessão → CSRF → flag → limites; 201, 404
+  `recurso_desligado`, 429 `limite_taxa` e `limite_negocio`, 503 sem a `sql/020`); quatro ações novas no
+  catálogo (`atlas_estrutura_ver`, `atlas_buscar`, `atlas_sistema_alternar`, `atlas_erro_apontar`), que
+  recusam qualquer `entidade_id` diferente de `/area/atlas`; `atlas_medicao` com `acabamento` e `perdas`;
+  OpenAPI regenerado; REQUISITOS §8.
+- **📦 Estivador:** `frontend/atlas-esperado.json` (manifesto versionado) e `scripts/conferir-atlas.mjs` no
+  `npm run build`: a imagem não sai sem os ativos nem com ativos de outra geração; `scripts/deploy.sh`
+  confere antes do build, gera se faltarem e aborta se a geração não reproduzir o versionado; passo a passo
+  da regra de cache da Cloudflare em `docs/ATLAS.md` §7; `docs/PROVISIONAMENTO.md` §2.11.
+
+**Defeitos achados pelos testes e corrigidos antes de fechar:** (1) **a página recusava o arquivo de textos
+inteiro** com os dados reais: dois artigos têm introdução em lista de 13 linhas e o validador aceitava 12
+(o e2e achou; os testes de unidade usavam amostra). Teto igualado em 24 nos dois lados, o pipeline para se
+passar dele, e um teste novo roda os validadores da página contra os ativos gerados, no build; (2) melhora
+de nível abortada removia da cena um sistema ainda ligado; (3) depois de recriar a cena, o destaque da
+seleção não era reaplicado; (4) classes de ontologia em inglês apareciam em "Tipo": a ficha só mostra as que
+têm nome em português; (5) resto de tabela da fonte no fim de linha de um artigo ("maxilar.|"), limpo no
+pipeline.
+
+**Desvios do plano aprovado** (ADR-0029): a estrutura vai no fragmento do endereço e não no caminho (o
+shell remontaria a cena a cada seleção, e o fragmento não chega ao servidor); o manifesto esperado fica em
+`frontend/` e não em `ferramentas/atlas/` (que está fora do contexto do build); o nível `maximo` não foi
+gerado e a comparação lado a lado não foi feita; a cobertura de texto saiu maior que a estimada (1.013
+estruturas contra 951).
+
+| Verificação (17/12) | Resultado |
+|---|---|
+| Pipeline | duas execuções com os mesmos sha256; execução completa com malhas reproduz o manifesto byte a byte; `sha256sum -c fontes/SHA256SUMS` sem falha; traduções pendentes: 0 |
+| Texto descritivo | **1.013 de 1.658 estruturas (61,1 %)**: 641 do artigo em português, 107 do grupo, 239 traduzidos, 26 do grupo traduzidos; 645 sem texto; 648 artigos (484 pt, 164 en) |
+| `pytest` com MySQL 8.4 real (000–020) | 730 coletados, rc=0, nenhum pulado; sem banco, rc=0; OpenAPI em dia |
+| Front: `tsc -b`, ESLint, Vitest | limpos; 363 testes em 34 arquivos |
+| Build da imagem (`DOCKER_BUILDKIT=0`, tag de teste) | ok, com os testes e a conferência dos ativos (29 arquivos, 37,6 MB). `index-….js` 255,3 kB (81,6 kB comprimido; teto da RNF-12: 250 kB comprimido); `Atlas-….js` 692,6 kB (175,5 kB comprimido), só na rota |
+| Conferência dos ativos, ensaiada | sem a pasta, com arquivo alterado e com arquivo sobrando: sai com 1 e diz o que rodar; íntegra: 0 |
+| `scripts.csp_check` e `scripts.db_check` no container de teste | `resultado : conforme` nos dois (28 tabelas, nenhum UPDATE novo) |
+| e2e Playwright, flag **desligada** | 52 passaram, 17 pulados: a rota não existe, não aparece no menu, nenhum ativo é pedido |
+| e2e Playwright, flag **ligada** | 55 passaram, 14 pulados; 0 CSP, 0 axe; `e2e/atlas.spec.ts` nos 3 viewports: item no menu depois de "Notícias e ciência", leve → detalhado com `?v=` e `immutable`, ficha do fêmur com texto e link para a revisão do artigo, trilha → "Coxa" → voltar, isolar, "Apontar erro" (201 com linha no banco de teste e a versão do conteúdo; repetição 429 escrita no diálogo), endereço por fragmento reabre no mesmo ponto e fragmento adulterado é ignorado com aviso, nenhum pedido com o identificador da estrutura, medição recebida (202) |
+| Conferência visual | capturas do e2e: esqueleto com o material novo, fêmur em destaque com o resto translúcido (raio X), ficha com texto e fonte, artérias sobre o esqueleto, no computador e no celular |
+
+**Não verificado:** nada em aparelho real com a v1 (material com brilho, raio X e nível detalhado
+automático só rodaram em WebGL por software); **iPhone com todos os sistemas ligados** segue sem número
+(P-99); WebKit não roda neste host; a regra de cache da borda não foi criada (P-95). Limites conhecidos: 645
+estruturas sem texto; traduções automáticas sem revisão humana; nomes de região em inglês na trilha "Parte
+de"; só o corpo masculino (P-92, P-96).
+
+## 2026-12-17 — P-97 e P-94 fechadas (atlas de anatomia)
+
+- **P-97 — medir a prova de conceito em aparelho real.** Feito pelo William em 16/12, em produção, com a flag
+  ligada na janela de medição: computador, primeira imagem em 343 ms e 60 quadros/s; Android no Wi-Fi, 812 ms
+  e 89 quadros/s; Android na rede móvel, 7 sistemas no nível detalhado (1,36 milhão de triângulos) a 74
+  quadros/s; iPhone no Wi-Fi, 966 ms e 29 quadros/s com 3 sistemas leves (hipótese: Modo Pouca Energia). As
+  metas de carga e de tamanho da ADR-0028 saíram por decisão do William (ADR-0029): o critério passou a ser
+  fluidez e estabilidade no aparelho. **O que não foi medido** (iPhone com todos os sistemas ligados) passou
+  para a P-99, já com a v1.
+- **P-94 — onde moram os ativos do atlas.** Decidido e feito na v1: continuam na imagem, agora conferidos
+  no build contra `frontend/atlas-esperado.json`; `scripts/deploy.sh` gera quando faltam. Deploy e rollback
+  seguem atômicos (ADR-0029, item 19).
+
 ## 2026-12-16 — Deploy `2168aa4c`: rodada 2 da Onda 3 e atlas de anatomia no ar
 
 A pedido do William. Dois commits na `main`, enviados ao GitHub no mesmo dia junto com este registro:

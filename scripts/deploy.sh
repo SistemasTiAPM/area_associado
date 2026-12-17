@@ -147,6 +147,28 @@ if [ -z "$SHA_ANTES" ] && [ "$DRY" = 0 ] && imagem_existe latest; then
   log "imagem atual guardada como $IMAGEM:$SHA_ANTES"
 fi
 
+# Ativos do atlas de anatomia (ADR-0029): ficam fora do git e entram na imagem pelo contexto do
+# build. O build já recusa ativos ausentes ou de outra geração; aqui o deploy tenta gerá-los antes,
+# para um host recém-clonado não falhar só depois de minutos de build. A geração é offline
+# (fontes versionadas em ferramentas/atlas/fontes, zips das malhas em .cache) e determinística.
+conferir_atlas() { node frontend/scripts/conferir-atlas.mjs; }
+if [ "$DRY" = 1 ]; then
+  log "(dry-run) conferir os ativos do atlas (frontend/atlas-esperado.json) e gerar se faltarem"
+elif ! command -v node >/dev/null; then
+  log "node ausente no host: a conferência dos ativos do atlas fica só com o build"
+elif ! conferir_atlas; then
+  log "ativos do atlas ausentes ou de outra geração — gerando (docs/ATLAS.md §2)"
+  [ -d ferramentas/atlas/node_modules ] || (cd ferramentas/atlas && npm ci --ignore-scripts --no-audit --no-fund)
+  (cd ferramentas/atlas && python3 -I preparar.py && node converter.mjs)
+  if [ -n "$(git status --porcelain -- frontend/atlas-esperado.json ferramentas/atlas/relatorio-nomes.json ferramentas/atlas/relatorio-textos.json ferramentas/atlas/relatorio-malhas.json)" ]; then
+    erro "a geração do atlas não reproduziu o que está versionado (fontes ou ferramentas diferentes):"
+    git status --short -- frontend/atlas-esperado.json ferramentas/atlas >&2
+    erro "nada foi construído; desfaça com: git checkout -- frontend/atlas-esperado.json ferramentas/atlas"
+    exit 1
+  fi
+  conferir_atlas || { erro "ativos do atlas não conferem depois da geração"; exit 1; }
+fi
+
 log "build (DOCKER_BUILDKIT=0 — host sem buildx, P-26)"
 if [ "$DRY" = 1 ]; then log "(dry-run) DOCKER_BUILDKIT=0 docker compose build $SERVICO"
 else DOCKER_BUILDKIT=0 docker compose build "$SERVICO"; fi

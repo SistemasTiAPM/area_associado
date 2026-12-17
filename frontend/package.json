@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "build": "tsc -b && vite build",
+    "conferir-atlas": "node scripts/conferir-atlas.mjs",
+    "build": "npm run conferir-atlas && tsc -b && vite build",
     "e2e": "playwright test"
   },
   "dependencies": {
