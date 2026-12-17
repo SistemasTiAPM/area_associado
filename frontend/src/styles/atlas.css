@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Atlas de anatomia (ADR-0028). Carregado só com a página (pedaço lazy).
+   Atlas de anatomia (ADR-0028, ADR-0029). Carregado só com a página (pedaço lazy).
    Só tokens: nenhum hex aqui. Tamanhos de texto em rem.
    ========================================================================== */
 .atlas {
@@ -158,8 +158,13 @@
   overflow-wrap: anywhere;
 }
 
-.atlas__dados,
-.atlas__medicao {
+.atlas__nome:focus-visible {
+  outline: 2px solid var(--azul-texto);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.atlas__dados {
   display: grid;
   grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
   gap: 6px 14px;
@@ -167,13 +172,11 @@
   font-size: var(--fs-pequeno);
 }
 
-.atlas__dados dt,
-.atlas__medicao dt {
+.atlas__dados dt {
   color: var(--ink-500);
 }
 
-.atlas__dados dd,
-.atlas__medicao dd {
+.atlas__dados dd {
   margin: 0;
   color: var(--ink-900);
   overflow-wrap: anywhere;
@@ -183,6 +186,105 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Caminho "Membro inferior › Coxa": cada passo é um botão; o separador é do CSS. */
+.atlas__trilha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas__trilha li + li::before {
+  content: '›';
+  margin-right: 6px;
+  color: var(--ink-500);
+}
+
+.atlas__no {
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.atlas__texto {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-controle);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--ink-900);
+}
+
+.atlas__texto p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.atlas__texto .atlas__sobre,
+.atlas__texto .atlas__fonte,
+.atlas__origem {
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  color: var(--ink-500);
+}
+
+.atlas__origem {
+  margin: 0;
+}
+
+.atlas__link-fonte {
+  color: var(--azul-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.atlas__link-fonte:hover {
+  color: var(--navy-900);
+}
+
+.atlas__secao {
+  display: grid;
+  gap: 6px;
+}
+
+.atlas__subtitulo {
+  margin: 0;
+  font-size: var(--fs-pequeno);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.atlas__contagem {
+  font-weight: 400;
+  color: var(--ink-500);
+}
+
+.atlas__nos {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-pequeno);
+  overflow-y: auto;
+}
+
+.atlas__mais {
+  justify-self: start;
+  font-size: var(--fs-meta);
+}
+
+.atlas__apontamento {
+  display: grid;
+  gap: 14px;
 }
 
 /* ---------------------------------------------------------------- sistemas */

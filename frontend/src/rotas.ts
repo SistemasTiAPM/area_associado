@@ -28,7 +28,7 @@ export interface Rota {
   separada?: boolean;
   /**
    * Fora do menu lateral e da barra inferior: a rota existe e abre pela URL, mas não é
-   * anunciada. Usado em prova de conceito (atlas de anatomia, ADR-0028).
+   * anunciada. Para prova de conceito (foi assim que o atlas de anatomia nasceu, ADR-0028).
    */
   foraDoMenu?: boolean;
   /**
@@ -45,6 +45,17 @@ export const ROTAS: readonly Rota[] = [
   { id: 'ben', caminho: 'beneficios', titulo: 'Meus benefícios', chamada: 'Valor que acompanha sua vida dentro e fora do consultório.', icone: 'sacola', rotuloInferior: 'Benefícios', subRota: 'publica' },
   { id: 'clube', caminho: 'clube', titulo: 'Clube de vantagens', chamada: 'Descontos e vantagens para usar toda semana.', icone: 'presente', rotuloInferior: 'Clube' },
   { id: 'news', caminho: 'noticias', titulo: 'Notícias e ciência', chamada: 'Conhecimento que conversa com a sua prática.', icone: 'jornal', rotuloInferior: 'Notícias' },
+  // Atlas de anatomia (ADR-0029): no menu lateral, depois de "Notícias e ciência"; fora da barra
+  // inferior. A flag é a chave de abertura. A estrutura escolhida fica no fragmento da URL
+  // (`atlas/endereco.ts`), não no caminho: por isso não há `subRota`.
+  {
+    id: 'atlas',
+    caminho: 'atlas',
+    titulo: 'Atlas de anatomia',
+    chamada: 'O corpo humano em 3D, para consultar quando precisar.',
+    icone: 'estetoscopio',
+    flag: 'atlas_anatomia',
+  },
   // Título "Meu valor" (spec v2 §3.1); a chave da flag e o caminho ficam até a Onda 2 (DEC-24).
   { id: 'fatura', caminho: 'fatura', titulo: 'Meu valor', chamada: 'O valor que a sua associação devolve para você.', icone: 'recibo', flag: 'fatura_valor' },
   { id: 'com', caminho: 'comunidade', titulo: 'Comunidade', chamada: 'Sua comunidade profissional, com propósito.', icone: 'pessoas' },
@@ -54,16 +65,6 @@ export const ROTAS: readonly Rota[] = [
   { id: 'solicitacoes', caminho: 'solicitacoes', titulo: 'Minhas solicitações', chamada: 'Acompanhe cada protocolo em um só lugar.', icone: 'caixa', subRota: 'pessoal', recurso: 'solicitacoes' },
   // P14 (TI-22): no rodapé do menu, junto de "Meu perfil"; fora da barra inferior.
   { id: 'ajuda', caminho: 'ajuda', titulo: 'Ajuda', chamada: 'Perguntas frequentes, canais da Central e pedidos comuns.', icone: 'ajuda', recurso: 'ajuda' },
-  // Prova de conceito (ADR-0028): só com a flag ligada e só por quem conhece o endereço.
-  {
-    id: 'atlas',
-    caminho: 'atlas',
-    titulo: 'Atlas de anatomia',
-    chamada: 'O corpo humano em 3D, para consultar quando precisar.',
-    icone: 'estetoscopio',
-    flag: 'atlas_anatomia',
-    foraDoMenu: true,
-  },
   {
     id: 'onb',
     caminho: 'onboarding',

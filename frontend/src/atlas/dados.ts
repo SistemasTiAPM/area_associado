@@ -1,5 +1,6 @@
 /**
- * Ativos do atlas de anatomia (ADR-0028): manifesto, índice de estruturas, termos e malhas.
+ * Ativos do atlas de anatomia (ADR-0028, ADR-0029): manifesto, índice de estruturas, termos,
+ * textos descritivos e malhas.
  *
  * São arquivos estáticos e públicos, gerados fora da aplicação (`ferramentas/atlas/`) e
  * servidos da própria origem em `/static/spa/atlas/`. Nada aqui passa pela API nem carrega
@@ -31,6 +32,8 @@ export interface SistemaAtlas {
 export interface Manifesto {
   indice: ArquivoAtlas;
   termos: ArquivoAtlas;
+  /** Textos descritivos (Wikipédia, CC BY-SA 4.0): baixados depois do índice, sem travar a tela. */
+  descricoes: ArquivoAtlas;
   sistemas: readonly SistemaAtlas[];
 }
 
@@ -54,6 +57,7 @@ export const ID_SISTEMA = /^[a-z]{3,16}$/;
 const TETO_JSON = 4 * 1024 * 1024;
 const TETO_GLB = 64 * 1024 * 1024;
 const TETO_SISTEMAS = 32;
+const VERSAO_MANIFESTO = 2;
 
 export function ehObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
@@ -82,7 +86,7 @@ function lerMalha(bruto: unknown, sistema: string, nivel: NivelAtlas): MalhaAtla
 
 /** Valida o manifesto inteiro; qualquer campo fora do esperado recusa o conjunto. */
 export function lerManifesto(bruto: unknown): Manifesto {
-  if (!ehObjeto(bruto) || bruto.versao !== 1 || !Array.isArray(bruto.sistemas)) throw new ErroAtlas('dados_invalidos');
+  if (!ehObjeto(bruto) || bruto.versao !== VERSAO_MANIFESTO || !Array.isArray(bruto.sistemas)) throw new ErroAtlas('dados_invalidos');
   if (bruto.sistemas.length === 0 || bruto.sistemas.length > TETO_SISTEMAS) throw new ErroAtlas('dados_invalidos');
   const vistos = new Set<string>();
   const sistemas = bruto.sistemas.map((item: unknown): SistemaAtlas => {
@@ -105,6 +109,7 @@ export function lerManifesto(bruto: unknown): Manifesto {
   return {
     indice: lerArquivo(bruto.indice, NOME_JSON, TETO_JSON),
     termos: lerArquivo(bruto.termos, NOME_JSON, TETO_JSON),
+    descricoes: lerArquivo(bruto.descricoes, NOME_JSON, TETO_JSON),
     sistemas,
   };
 }

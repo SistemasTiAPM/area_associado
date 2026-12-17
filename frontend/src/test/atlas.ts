@@ -1,5 +1,6 @@
 /**
- * Conjunto mínimo de ativos do atlas para os testes (dois sistemas, quatro estruturas), com
+ * Conjunto mínimo de ativos do atlas para os testes (dois sistemas, quatro estruturas, seis
+ * conceitos de navegação e três textos), com
  * tamanho e sha256 reais: a página confere os dois antes de usar qualquer arquivo. O resumo sai
  * do Web Crypto do ambiente de teste, o mesmo que a página usa no navegador.
  */
@@ -17,7 +18,7 @@ async function descrever(arquivo: string, dados: Uint8Array) {
 }
 
 export const INDICE_BRUTO = {
-  versao: 1,
+  versao: 2,
   licenca: 'CC BY 4.0',
   atribuicao: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
   sistemas: [
@@ -25,15 +26,26 @@ export const INDICE_BRUTO = {
     { id: 'esqueleto', nome: 'Ossos e cartilagens', estruturas: 2 },
   ],
   estruturas: [
-    { id: 'FMA3736', s: 'arterias', en: 'Ascending aorta' },
-    { id: 'FMA3860', s: 'arterias', en: 'Diagonal branch of anterior descending branch of left coronary artery', l: 'E' },
-    { id: 'FMA24475', s: 'esqueleto', en: 'Left femur', l: 'E' },
-    { id: 'FMA24474', s: 'esqueleto', en: 'Right femur', l: 'D' },
+    { id: 'FMA3736', s: 'arterias', en: 'Ascending aorta', p: 'FMA3734', t: 'FMA50720' },
+    { id: 'FMA3860', s: 'arterias', en: 'Diagonal branch of anterior descending branch of left coronary artery', l: 'E', t: 'FMA66464' },
+    { id: 'FMA24475', s: 'esqueleto', en: 'Left femur', l: 'E', p: 'FMA24980', t: 'FMA7474' },
+    { id: 'FMA24474', s: 'esqueleto', en: 'Right femur', l: 'D', p: 'FMA7184', t: 'FMA7474' },
+  ],
+  // Regiões ("parte de") e classes ("tipo"): não têm malha, só agrupam.
+  conceitos: [
+    { id: 'FMA20394', en: 'Human body' },
+    { id: 'FMA7184', en: 'Lower limb', p: 'FMA20394' },
+    { id: 'FMA24980', en: 'Left free lower limb', p: 'FMA7184' },
+    { id: 'FMA3734', en: 'Aorta', p: 'FMA20394', t: 'FMA50720' },
+    { id: 'FMA7474', en: 'Long bone', t: 'FMA5018' },
+    { id: 'FMA5018', en: 'Bone organ' },
+    { id: 'FMA50720', en: 'Artery' },
+    { id: 'FMA66464', en: 'Branch of coronary artery' },
   ],
 };
 
 export const TERMOS_BRUTO = {
-  versao: 1,
+  versao: 2,
   licenca: 'CC BY-SA 4.0',
   url_licenca: 'https://creativecommons.org/licenses/by-sa/4.0/',
   atribuicao: ['Z-Anatomy (tabela de termos TA2) — CC BY-SA 4.0', 'Wikidata — CC0'],
@@ -41,19 +53,60 @@ export const TERMOS_BRUTO = {
   termos: {
     FMA3736: { pt: 'Aorta ascendente', la: 'Aorta ascendens', f: 'ponte', ta2: '4176' },
     FMA3860: { g: 'Ramos da artéria coronária esquerda' },
-    FMA24475: { pt: 'Fêmur', la: 'Os femoris', f: 'nome', ta2: '1360' },
-    FMA24474: { pt: 'Fêmur', la: 'Os femoris', f: 'nome', ta2: '1360' },
+    FMA24475: { pt: 'Fêmur', la: 'Os femoris', f: 'nome', ta2: '1360', ap: ['Osso da coxa'] },
+    FMA24474: { pt: 'Fêmur', la: 'Os femoris', f: 'nome', ta2: '1360', ap: ['Osso da coxa'] },
+    FMA20394: { pt: 'Corpo humano', f: 'wikidata' },
+    FMA7184: { pt: 'Membro inferior', la: 'Membrum inferius', f: 'ponte', ta2: '147' },
+    FMA3734: { pt: 'Aorta', la: 'Aorta', f: 'ponte', ta2: '4175' },
+    FMA7474: { pt: 'Osso longo', la: 'Os longum', f: 'nome', ta2: '380' },
+    FMA5018: { pt: 'Osso', f: 'wikidata' },
+    FMA50720: { pt: 'Artéria', la: 'Arteria', f: 'ponte', ta2: '3900' },
   },
+};
+
+/** Textos descritivos (`descricoes-pt.json`): um artigo em português, um em inglês traduzido e um herdado do grupo. */
+export const DESCRICOES_BRUTO = {
+  versao: 1,
+  licenca: 'CC BY-SA 4.0',
+  url_licenca: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  atribuicao: [
+    'Wikipédia em português (introdução dos artigos indicados em cada texto) — CC BY-SA 4.0',
+    'Wikipédia em inglês (introdução dos artigos indicados, traduzida automaticamente para o português) — CC BY-SA 4.0',
+  ],
+  alteracoes: 'Só a introdução de cada artigo, cortada em fim de frase; os artigos em inglês foram traduzidos automaticamente.',
+  capturado_em: { pt: '2026-12-16', en: '2026-12-16' },
+  artigos: {
+    'pt:4321': { o: 'pt', ti: 'Fêmur', r: 60000001, t: 'O fêmur é o osso mais longo do corpo humano.\nArticula-se com o quadril e com o joelho.' },
+    'pt:999': { o: 'pt', ti: 'Aorta', r: 60000002, t: 'A aorta é a maior artéria do corpo humano.' },
+    'en:777': { o: 'en', ti: 'Ascending aorta', r: 1200000001, t: 'A aorta ascendente é a primeira porção da aorta.', c: 1 },
+  },
+  conceitos: {
+    FMA24475: { a: 'pt:4321' },
+    FMA24474: { a: 'pt:4321' },
+    FMA3734: { a: 'pt:999' },
+    FMA3736: { a: 'en:777' },
+    FMA3860: { a: 'pt:999', de: 'FMA3734' },
+  },
+  apm: {},
 };
 
 export const SISTEMAS = ['arterias', 'esqueleto'] as const;
 
-export async function fabricarAtivos() {
+export async function fabricarAtivos(opcoes: { textoDoFemur?: string } = {}) {
   const arquivos = new Map<string, Uint8Array>();
   const indice = bytesDe(INDICE_BRUTO);
   const termos = bytesDe(TERMOS_BRUTO);
+  const textos =
+    opcoes.textoDoFemur === undefined
+      ? DESCRICOES_BRUTO
+      : {
+          ...DESCRICOES_BRUTO,
+          artigos: { ...DESCRICOES_BRUTO.artigos, 'pt:4321': { ...DESCRICOES_BRUTO.artigos['pt:4321'], t: opcoes.textoDoFemur } },
+        };
+  const descricoes = bytesDe(textos);
   arquivos.set('indice.json', indice);
   arquivos.set('termos-pt.json', termos);
+  arquivos.set('descricoes-pt.json', descricoes);
   const malha = async (sistema: string, nivel: 'leve' | 'detalhado') => {
     const nome = `${sistema}-${nivel}.glb`;
     const dados = codificador.encode(`glb:${nome}`);
@@ -68,10 +121,11 @@ export async function fabricarAtivos() {
     });
   }
   const manifesto = {
-    versao: 1,
+    versao: 2,
     niveis: ['leve', 'detalhado'],
     indice: await descrever('indice.json', indice),
     termos: await descrever('termos-pt.json', termos),
+    descricoes: await descrever('descricoes-pt.json', descricoes),
     sistemas,
   };
   arquivos.set('manifesto.json', bytesDe(manifesto));

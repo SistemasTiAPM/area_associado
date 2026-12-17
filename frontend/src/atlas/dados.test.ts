@@ -32,6 +32,7 @@ describe('lerManifesto', () => {
     const lido = lerManifesto(manifesto);
     expect(lido.sistemas.map((s) => s.id)).toEqual(['arterias', 'esqueleto']);
     expect(lido.sistemas[0]?.arquivos.leve.arquivo).toBe('arterias-leve.glb');
+    expect(lido.descricoes.arquivo).toBe('descricoes-pt.json');
   });
 
   it.each([
@@ -42,7 +43,9 @@ describe('lerManifesto', () => {
     ['GLB de outro sistema', (m) => { const s = m.sistemas[0]; if (s?.arquivos.leve) s.arquivos.leve.arquivo = 'esqueleto-leve.glb'; }],
     ['id de sistema inválido', (m) => { const s = m.sistemas[0]; if (s) s.id = 'Artérias'; }],
     ['sistema repetido', (m) => { const s = m.sistemas[0]; if (s) m.sistemas.push(s); }],
-    ['versão desconhecida', (m) => { m.versao = 2; }],
+    ['versão anterior', (m) => { m.versao = 1; }],
+    ['sem o arquivo de textos', (m) => { delete (m as { descricoes?: unknown }).descricoes; }],
+    ['arquivo de textos fora da pasta', (m) => { m.descricoes.arquivo = 'textos/descricoes.json'; }],
     ['nenhum sistema', (m) => { m.sistemas.length = 0; }],
   ] as [string, (m: ManifestoBruto) => void][])('recusa %s', async (_caso, estragar) => {
     const { manifesto } = await fabricarAtivos();

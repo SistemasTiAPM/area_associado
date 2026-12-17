@@ -12,6 +12,10 @@ export const HOSTS_EXTERNOS_PERMITIDOS: readonly string[] = [
   'www.apm.org.br',
   'totalpass.apm.org.br',
   'login.apm.org.br',
+  // Atlas de anatomia (ADR-0029): a licença CC BY-SA exige apontar o artigo, os autores e a licença.
+  'pt.wikipedia.org',
+  'en.wikipedia.org',
+  'creativecommons.org',
 ];
 
 export function urlExternaSegura(bruta: string, hosts: readonly string[] = HOSTS_EXTERNOS_PERMITIDOS): string | null {
