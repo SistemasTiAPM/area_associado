@@ -1,0 +1,34 @@
+{
+  "descricao": "Corpo feminino (ADR-0031): cada malha do GLB do HuBMAP vai para o sistema do nó mais próximo dela, subindo a árvore, que esteja listado aqui. Sem expressão regular: só nomes de nó do próprio GLB. 'padrao' lista os sistemas ligados ao abrir.",
+  "padrao": ["esqueleto", "reprodutor", "mama"],
+  "fora": [
+    {
+      "no": "Allen_brain",
+      "motivo": "O cérebro do conjunto vem do atlas do Allen Institute, de outra pessoa; não é do Visible Human Female."
+    },
+    {
+      "no": "Yao_lymph_node",
+      "motivo": "Linfonodo genérico, ampliado e fora de posição; não é uma peça deste corpo."
+    }
+  ],
+  "sistemas": [
+    { "id": "esqueleto", "nome": "Ossos e articulações", "nos": ["VH_F_skeletal_system"] },
+    { "id": "reprodutor", "nome": "Sistema genital", "nos": ["VH_F_reproductive_system"] },
+    { "id": "mama", "nome": "Mamas", "nos": ["VH_F_mammary_gland"] },
+    { "id": "urinario", "nome": "Sistema urinário", "nos": ["VH_F_urinary_system"] },
+    { "id": "digestorio", "nome": "Sistema digestório", "nos": ["VH_F_digestive_system"] },
+    { "id": "respiratorio", "nome": "Sistema respiratório", "nos": ["VH_F_respiratory_system"] },
+    { "id": "coracao", "nome": "Coração", "nos": ["VH_F_heart"] },
+    { "id": "vasos", "nome": "Vasos sanguíneos", "nos": ["VH_F_circulatory_system"] },
+    { "id": "nervoso", "nome": "Medula espinal", "nos": ["VH_F_nervous_system"] },
+    {
+      "id": "sentidos",
+      "nome": "Olhos",
+      "nos": ["VH_F_eyes", "VH_F_nerves_of_eye", "VH_F_muscles_of_eye", "VH_F_blood_vasculature_of_eye"]
+    },
+    { "id": "linfatico", "nome": "Baço e timo", "nos": ["VH_F_lymphatic_system"] },
+    { "id": "joelho", "nome": "Joelhos", "nos": ["VH_F_lower_limb", "VH_F_muscles_of_knee"] },
+    { "id": "pele", "nome": "Pele e gordura", "nos": ["VH_F_integumentary_system"] },
+    { "id": "placenta", "nome": "Placenta e cordão", "nos": ["VH_F_placenta"] }
+  ]
+}

@@ -1,5 +1,6 @@
 {
-  "_comentario": "Classificação das estruturas do BodyParts3D em sistemas (ADR-0028). A ordem é a ordem de avaliação: a primeira regra que casa vence. 'palavras' são expressões regulares sobre o nome em inglês normalizado (minúsculas, sem acento); 'ancestrais' são conceitos FMA das árvores IS-A e PART-OF. As palavras são avaliadas para todos os sistemas antes dos ancestrais, porque um vaso do fígado é vaso, não fígado.",
+  "_comentario": "Classificação das estruturas do BodyParts3D em sistemas (ADR-0028). A ordem é a ordem de avaliação: a primeira regra que casa vence. 'palavras' são expressões regulares sobre o nome em inglês normalizado (minúsculas, sem acento); 'ancestrais' são conceitos FMA das árvores IS-A e PART-OF. As palavras são avaliadas para todos os sistemas antes dos ancestrais, porque um vaso do fígado é vaso, não fígado. 'padrao' lista os sistemas ligados ao abrir.",
+  "padrao": ["esqueleto"],
   "sistemas": [
     {
       "id": "arterias",

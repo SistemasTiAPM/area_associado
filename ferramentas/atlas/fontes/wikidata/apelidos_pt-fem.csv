@@ -1,0 +1,202 @@
+id,apelido
+FMA3734,Artéria aorta
+FMA3734,Artéria aórta
+FMA3734,aorta
+FMA3768,Arco da aorta
+FMA3932,Artéria braquiocefálica
+FMA3932,tronco arterial braquiocefálico
+FMA4707,Veia cardíaca magna
+FMA7096,Átrio direito
+FMA7097,Aurícula esquerda
+FMA7152,sistema digestivo
+FMA7159,Sistema Urinário
+FMA7159,Tracto urinário
+FMA7159,Trato urinário
+FMA7159,Via urinária
+FMA7159,Vias urinárias
+FMA7162,linfáticos
+FMA7162,sistema linfatico
+FMA7163,cútis
+FMA7163,pele
+FMA7163,tez
+FMA7202,Vesicula biliar
+FMA7208,Íleo
+FMA7234,Válvula tricúspide
+FMA7236,Valva da aorta
+FMA7236,Válvula aórtica
+FMA7394,Traquéia
+FMA9592,Duramáter
+FMA9706,ductos biliares
+FMA9706,trato biliar
+FMA12519,Primeira vértebra
+FMA12519,Átlas
+FMA12520,Segunda vértebra
+FMA14544,intestino reto
+FMA14544,recto
+FMA14544,retal
+FMA14545,cólon direito
+FMA14550,flexura cólica direita
+FMA14650,Epiplon
+FMA14667,canal colédoco
+FMA14667,conduto colédoco
+FMA14667,ducto biliar comum
+FMA14830,Artérias sigmóideas
+FMA15973,Válvula ileocecal
+FMA16202,Osso sacro
+FMA16202,Vértebra sacral
+FMA16516,Ligamento largo
+FMA16580,osso coxal
+FMA16580,ossos do quadril
+FMA16585,osso coxal
+FMA16585,ossos do quadril
+FMA16589,Ilíaco
+FMA16589,Osso ilíaco
+FMA16589,Osso ílio
+FMA18245,Trompa de falópio
+FMA18245,Trompa uterina
+FMA18245,Trompas
+FMA18245,Trompas de Falópio
+FMA18245,Trompas de falópio
+FMA18245,Trompas uterinas
+FMA18245,Tuba Uterina
+FMA18245,Tubas Uterinas
+FMA18245,Tubas uterinas
+FMA18245,trompa de falopio
+FMA18917,Veia pudenda interna
+FMA22430,Músculo reto femoral
+FMA45663,sistema reprodutor feminino
+FMA45663,trato genital
+FMA45663,trato genital feminino
+FMA45663,órgãos pélvicos femininos
+FMA49039,Superior oblique muscle
+FMA50735,Veia porta
+FMA50863,Nervo ótico
+FMA54549,Céu da boca
+FMA54549,Céu-da-boca
+FMA54549,Teto da boca
+FMA55021,Palato muscular
+FMA55021,Véu palatino
+FMA55023,Palato ósseo
+FMA55099,Cartilagem tireóide
+FMA55099,Cartilagem tireóidea
+FMA55099,Cartilagem tiroideia
+FMA55099,Cartilagem tiróide
+FMA55109,Aritenoides
+FMA55109,Aritenóide
+FMA55109,Cartilagem aritenóide
+FMA55675,CNS depressant
+FMA55675,SNC
+FMA58238,córnia
+FMA58241,lente ocular
+FMA58252,Menina dos olhos
+FMA58269,Branco do olho
+FMA58269,Esclerótica
+FMA58298,Corióide
+FMA58298,Coróide
+FMA58298,Membrana coróide
+FMA59790,Glândulas parótidas
+FMA59790,Parótida
+FMA60088,glândulas mamárias
+FMA62033,Corpo pineal
+FMA62033,Glandula pineal
+FMA62033,Pineal
+FMA62033,Órgão pineal
+FMA66326,Tronco da artéria pulmonar
+FMA66326,Tronco pulmonar
+FMA66326,artéria tronco pulmonar
+FMA66326,tronco pulmonar
+FMA67771,Mamilos
+FMA67947,Substantia nigra
+FMA67947,substância nigra
+FMA74268,Pirâmide renal
+FMA74594,linfáticos
+FMA74594,sistema linfatico
+FMA77064,Ligamentos cardinais
+FMA77064,Ligamentos de Mackenrodt
+FMA77064,Ligamentos tranversos do colo
+UBERON0000362,Pirâmide renal
+UBERON0000396,papilas gustativas
+UBERON0000474,sistema reprodutor feminino
+UBERON0000474,trato genital
+UBERON0000474,trato genital feminino
+UBERON0000474,órgãos pélvicos femininos
+UBERON0000569,Válvula ileocecal
+UBERON0000947,Artéria aorta
+UBERON0000947,Artéria aórta
+UBERON0000947,aorta
+UBERON0001007,sistema digestivo
+UBERON0001008,Sistema Urinário
+UBERON0001008,Tracto urinário
+UBERON0001008,Trato urinário
+UBERON0001008,Via urinária
+UBERON0001008,Vias urinárias
+UBERON0001017,CNS depressant
+UBERON0001017,SNC
+UBERON0001052,intestino reto
+UBERON0001052,recto
+UBERON0001052,retal
+UBERON0001092,Primeira vértebra
+UBERON0001092,Átlas
+UBERON0001093,Segunda vértebra
+UBERON0001156,cólon direito
+UBERON0001174,canal colédoco
+UBERON0001174,conduto colédoco
+UBERON0001174,ducto biliar comum
+UBERON0001270,osso coxal
+UBERON0001270,ossos do quadril
+UBERON0001273,Ilíaco
+UBERON0001273,Osso ilíaco
+UBERON0001273,Osso ílio
+UBERON0001508,Arco da aorta
+UBERON0001529,Artéria braquiocefálica
+UBERON0001529,tronco arterial braquiocefálico
+UBERON0001639,Veia porta
+UBERON0001716,Céu da boca
+UBERON0001716,Céu-da-boca
+UBERON0001716,Teto da boca
+UBERON0001733,Palato muscular
+UBERON0001733,Véu palatino
+UBERON0001738,Cartilagem tireóide
+UBERON0001738,Cartilagem tireóidea
+UBERON0001738,Cartilagem tiroideia
+UBERON0001738,Cartilagem tiróide
+UBERON0001740,Aritenoides
+UBERON0001740,Aritenóide
+UBERON0001740,Cartilagem aritenóide
+UBERON0001831,Glândulas parótidas
+UBERON0001831,Parótida
+UBERON0001905,Corpo pineal
+UBERON0001905,Glandula pineal
+UBERON0001905,Pineal
+UBERON0001905,Órgão pineal
+UBERON0002012,Tronco da artéria pulmonar
+UBERON0002012,Tronco pulmonar
+UBERON0002012,artéria tronco pulmonar
+UBERON0002012,tronco pulmonar
+UBERON0002038,Substantia nigra
+UBERON0002038,substância nigra
+UBERON0002048,pulmão
+UBERON0002048,pulmões
+UBERON0002078,Átrio direito
+UBERON0002079,Aurícula esquerda
+UBERON0002097,cútis
+UBERON0002097,pele
+UBERON0002097,tez
+UBERON0002110,Vesicula biliar
+UBERON0002116,Íleo
+UBERON0002134,Válvula tricúspide
+UBERON0002137,Valva da aorta
+UBERON0002137,Válvula aórtica
+UBERON0002363,Duramáter
+UBERON0002465,linfáticos
+UBERON0002465,sistema linfatico
+UBERON0003126,Traquéia
+UBERON0003216,Palato ósseo
+UBERON0003688,Epiplon
+UBERON0003690,Osso sacro
+UBERON0003690,Vértebra sacral
+UBERON0006958,Veia cardíaca magna
+UBERON0012332,Ligamento largo
+UBERON0018252,Veia pudenda interna
+UBERON0022277,flexura cólica direita
+UBERON0035180,Artérias sigmóideas

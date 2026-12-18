@@ -1,0 +1,1261 @@
+{
+  "versao": 1,
+  "nota": "Corpo feminino do atlas (ADR-0031). 'nomes': tradução da APM, sem revisão da área científica, do rótulo em inglês das estruturas que não têm nome em português em nenhuma fonte. 'substituicoes': nome automático errado (outra língua, grafia, nome incompleto, estrutura trocada) dando lugar à tradução do rótulo em inglês; 'no_lugar_de' é o nome que sai (se a fonte passar a dar outro, o pipeline para) e 'correspondencia' diz se o termo achado é o da estrutura (\"certa\": latim, apelidos e texto continuam) ou o de outra (\"errada\": saem). Tudo sai na página marcado como tradução em revisão. Feito uma vez e versionado: o pipeline nunca chama serviço de tradução.",
+  "gerado_em": "2026-12-18",
+  "nomes": {
+    "FMA3860": {
+      "en": "Diagonal branch of anterior descending branch of left coronary artery",
+      "pt": "Ramo diagonal do ramo descendente anterior da artéria coronária esquerda"
+    },
+    "FMA7265": {
+      "en": "Anterolateral head of lateral papillary muscle of left ventricle",
+      "pt": "Cabeça anterolateral do músculo papilar lateral do ventrículo esquerdo"
+    },
+    "FMA7267": {
+      "en": "Posteromedial head of posterior papillary muscle of left ventricle",
+      "pt": "Cabeça posteromedial do músculo papilar posterior do ventrículo esquerdo"
+    },
+    "FMA7338": {
+      "en": "Right Apical Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar apical do pulmão direito"
+    },
+    "FMA7339": {
+      "en": "Right Posterior Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar posterior do pulmão direito"
+    },
+    "FMA7359": {
+      "en": "Right Anterior Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar anterior do pulmão direito"
+    },
+    "FMA7360": {
+      "en": "Right Medial Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar medial do pulmão direito"
+    },
+    "FMA7361": {
+      "en": "Right Lateral Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar lateral do pulmão direito"
+    },
+    "FMA7362": {
+      "en": "Right Posterior Basal Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar basal posterior do pulmão direito"
+    },
+    "FMA7363": {
+      "en": "Right Lateral Basal Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar basal lateral do pulmão direito"
+    },
+    "FMA7364": {
+      "en": "Right anterior basal bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar basal anterior do pulmão direito"
+    },
+    "FMA7365": {
+      "en": "Right Medial Basal Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar basal medial do pulmão direito"
+    },
+    "FMA7366": {
+      "en": "Right Superior Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar superior do pulmão direito"
+    },
+    "FMA7373": {
+      "en": "Left Anterior Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar anterior do pulmão esquerdo"
+    },
+    "FMA7374": {
+      "en": "Superior lingular bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar lingular superior"
+    },
+    "FMA7375": {
+      "en": "Inferior lingular bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar lingular inferior"
+    },
+    "FMA7376": {
+      "en": "Left superior bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar superior do pulmão esquerdo"
+    },
+    "FMA7377": {
+      "en": "Left Medial Basal Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar basal medial do pulmão esquerdo"
+    },
+    "FMA7378": {
+      "en": "Left anterior basal bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar basal anterior do pulmão esquerdo"
+    },
+    "FMA7379": {
+      "en": "Left Lateral Basal Bronchopulmonary Segment",
+      "pt": "Segmento broncopulmonar basal lateral do pulmão esquerdo"
+    },
+    "FMA7380": {
+      "en": "Left posterior basal bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar basal posterior do pulmão esquerdo"
+    },
+    "FMA7385": {
+      "en": "Left apical bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar apical do pulmão esquerdo"
+    },
+    "FMA7386": {
+      "en": "Left posterior bronchopulmonary segment",
+      "pt": "Segmento broncopulmonar posterior do pulmão esquerdo"
+    },
+    "FMA7398": {
+      "en": "Right apical segmental bronchus",
+      "pt": "Brônquio segmentar apical direito"
+    },
+    "FMA7399": {
+      "en": "Right posterior segmental bronchus",
+      "pt": "Brônquio segmentar posterior direito"
+    },
+    "FMA7400": {
+      "en": "Right anterior segmental bronchus",
+      "pt": "Brônquio segmentar anterior direito"
+    },
+    "FMA7402": {
+      "en": "Lateral segmental bronchus",
+      "pt": "Brônquio segmentar lateral"
+    },
+    "FMA7403": {
+      "en": "Medial segmental bronchus",
+      "pt": "Brônquio segmentar medial"
+    },
+    "FMA7416": {
+      "en": "Right superior segmental bronchus",
+      "pt": "Brônquio segmentar superior direito"
+    },
+    "FMA7417": {
+      "en": "Right medial basal segmental bronchus",
+      "pt": "Brônquio segmentar basal medial direito"
+    },
+    "FMA7418": {
+      "en": "Right anterior basal segmental bronchus",
+      "pt": "Brônquio segmentar basal anterior direito"
+    },
+    "FMA7419": {
+      "en": "Right lateral basal segmental bronchus",
+      "pt": "Brônquio segmentar basal lateral direito"
+    },
+    "FMA7420": {
+      "en": "Right posterior basal segmental bronchus",
+      "pt": "Brônquio segmentar basal posterior direito"
+    },
+    "FMA7426": {
+      "en": "Left apical segmental bronchus",
+      "pt": "Brônquio segmentar apical esquerdo"
+    },
+    "FMA7427": {
+      "en": "Left posterior segmental bronchus",
+      "pt": "Brônquio segmentar posterior esquerdo"
+    },
+    "FMA7428": {
+      "en": "Left anterior segmental bronchus",
+      "pt": "Brônquio segmentar anterior esquerdo"
+    },
+    "FMA7430": {
+      "en": "Superior lingular bronchus",
+      "pt": "Brônquio lingular superior"
+    },
+    "FMA7431": {
+      "en": "Inferior lingular bronchus",
+      "pt": "Brônquio lingular inferior"
+    },
+    "FMA7504": {
+      "en": "Left superior segmental bronchus",
+      "pt": "Brônquio segmentar superior esquerdo"
+    },
+    "FMA7505": {
+      "en": "Left medial basal segmental bronchus",
+      "pt": "Brônquio segmentar basal medial esquerdo"
+    },
+    "FMA7506": {
+      "en": "Left anterior basal segmental bronchus",
+      "pt": "Brônquio segmentar basal anterior esquerdo"
+    },
+    "FMA7507": {
+      "en": "Left lateral basal segmental bronchus",
+      "pt": "Brônquio segmentar basal lateral esquerdo"
+    },
+    "FMA7508": {
+      "en": "Left posterior basal segmental bronchus",
+      "pt": "Brônquio segmentar basal posterior esquerdo"
+    },
+    "FMA8636": {
+      "en": "Anterior descending branch of left pulmonary artery",
+      "pt": "Ramo descendente anterior da artéria pulmonar esquerda"
+    },
+    "FMA10456": {
+      "en": "Nucleus pulposus of intervertebral disk of thoracic vertebra",
+      "pt": "Núcleo pulposo de disco intervertebral torácico"
+    },
+    "FMA10458": {
+      "en": "Intervertebral disk of first thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T1"
+    },
+    "FMA10459": {
+      "en": "Nucleus pulposus of intervertebral disk of first thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T1"
+    },
+    "FMA13143": {
+      "en": "Cartilage of right main bronchus",
+      "pt": "Cartilagem do brônquio principal direito"
+    },
+    "FMA13144": {
+      "en": "Cartilage of left main bronchus",
+      "pt": "Cartilagem do brônquio principal esquerdo"
+    },
+    "FMA13495": {
+      "en": "Intervertebral disk of second thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T2"
+    },
+    "FMA13497": {
+      "en": "Nucleus pulposus of intervertebral disk of second thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T2"
+    },
+    "FMA13500": {
+      "en": "Intervertebral disk of third thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T3"
+    },
+    "FMA13501": {
+      "en": "Intervertebral disk of fourth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T4"
+    },
+    "FMA13502": {
+      "en": "Intervertebral disk of fifth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T5"
+    },
+    "FMA13503": {
+      "en": "Intervertebral disk of sixth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T6"
+    },
+    "FMA13504": {
+      "en": "Intervertebral disk of seventh thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T7"
+    },
+    "FMA13505": {
+      "en": "Intervertebral disk of eighth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T8"
+    },
+    "FMA13506": {
+      "en": "Intervertebral disk of ninth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T9"
+    },
+    "FMA13507": {
+      "en": "Intervertebral disk of tenth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T10"
+    },
+    "FMA13508": {
+      "en": "Intervertebral disk of eleventh thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T11"
+    },
+    "FMA13509": {
+      "en": "Intervertebral disk of twelfth thoracic vertebra",
+      "pt": "Disco intervertebral da vértebra T12"
+    },
+    "FMA13510": {
+      "en": "Nucleus pulposus of intervertebral disk of third thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T3"
+    },
+    "FMA13511": {
+      "en": "Nucleus pulposus of intervertebral disk of fourth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T4"
+    },
+    "FMA13512": {
+      "en": "Nucleus pulposus of intervertebral disk of fifth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T5"
+    },
+    "FMA13513": {
+      "en": "Nucleus pulposus of intervertebral disk of sixth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T6"
+    },
+    "FMA13514": {
+      "en": "Nucleus pulposus of intervertebral disk of seventh thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T7"
+    },
+    "FMA13515": {
+      "en": "Nucleus pulposus of intervertebral disk of eighth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T8"
+    },
+    "FMA13516": {
+      "en": "Nucleus pulposus of intervertebral disk of ninth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T9"
+    },
+    "FMA13517": {
+      "en": "Nucleus pulposus of intervertebral disk of tenth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T10"
+    },
+    "FMA13518": {
+      "en": "Nucleus pulposus of intervertebral disk of eleventh thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T11"
+    },
+    "FMA13519": {
+      "en": "Nucleus pulposus of intervertebral disk of twelfth thoracic vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra T12"
+    },
+    "FMA13554": {
+      "en": "Nucleus pulposus of intervertebral disk of cervical vertebra",
+      "pt": "Núcleo pulposo de disco intervertebral cervical"
+    },
+    "FMA13905": {
+      "en": "Posterior ventricular branch of circumflex coronary artery",
+      "pt": "Ramo ventricular posterior da artéria circunflexa"
+    },
+    "FMA14486": {
+      "en": "Esophageal impression of liver",
+      "pt": "Impressão esofágica do fígado"
+    },
+    "FMA14812": {
+      "en": "Celiac trunk",
+      "pt": "Tronco celíaco"
+    },
+    "FMA15046": {
+      "en": "Epiploic appendage of transverse colon",
+      "pt": "Apêndice omental do cólon transverso"
+    },
+    "FMA15395": {
+      "en": "Sigmoid vein",
+      "pt": "Veia sigmóidea"
+    },
+    "FMA15837": {
+      "en": "Gastric surface of spleen",
+      "pt": "Superfície gástrica do baço"
+    },
+    "FMA15838": {
+      "en": "Colic surface of spleen",
+      "pt": "Superfície cólica do baço"
+    },
+    "FMA15839": {
+      "en": "Renal surface of spleen",
+      "pt": "Superfície renal do baço"
+    },
+    "FMA15939": {
+      "en": "Right ureteral orifice",
+      "pt": "Óstio do ureter direito"
+    },
+    "FMA15940": {
+      "en": "Left ureteral orifice",
+      "pt": "Óstio do ureter esquerdo"
+    },
+    "FMA16033": {
+      "en": "Intervertebral disk of first lumbar vertebra",
+      "pt": "Disco intervertebral da vértebra L1"
+    },
+    "FMA16034": {
+      "en": "Intervertebral disk of second lumbar vertebra",
+      "pt": "Disco intervertebral da vértebra L2"
+    },
+    "FMA16035": {
+      "en": "Intervertebral disk of third lumbar vertebra",
+      "pt": "Disco intervertebral da vértebra L3"
+    },
+    "FMA16036": {
+      "en": "Intervertebral disk of fourth lumbar vertebra",
+      "pt": "Disco intervertebral da vértebra L4"
+    },
+    "FMA16037": {
+      "en": "Intervertebral disk of fifth lumbar vertebra",
+      "pt": "Disco intervertebral da vértebra L5"
+    },
+    "FMA16062": {
+      "en": "Nucleus pulposus of intervertebral disk of lumbar vertebra",
+      "pt": "Núcleo pulposo de disco intervertebral lombar"
+    },
+    "FMA16063": {
+      "en": "Nucleus pulposus of intervertebral disk of first lumbar vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra L1"
+    },
+    "FMA16064": {
+      "en": "Nucleus pulposus of intervertebral disk of second lumbar vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra L2"
+    },
+    "FMA16065": {
+      "en": "Nucleus pulposus of intervertebral disk of third lumbar vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra L3"
+    },
+    "FMA16066": {
+      "en": "Nucleus pulposus of intervertebral disk of fourth lumbar vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra L4"
+    },
+    "FMA16067": {
+      "en": "Nucleus pulposus of intervertebral disk of fifth lumbar vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra L5"
+    },
+    "FMA17752": {
+      "en": "Lower uterine segment",
+      "pt": "Segmento inferior do útero"
+    },
+    "FMA18497": {
+      "en": "Fimbria of right uterine tube",
+      "pt": "Fímbrias da tuba uterina direita"
+    },
+    "FMA18498": {
+      "en": "Fimbria of left uterine tube",
+      "pt": "Fímbrias da tuba uterina esquerda"
+    },
+    "FMA18893": {
+      "en": "Middle rectal vein",
+      "pt": "Veia retal média"
+    },
+    "FMA18894": {
+      "en": "Right middle rectal vein",
+      "pt": "Veia retal média direita"
+    },
+    "FMA18895": {
+      "en": "Left middle rectal vein",
+      "pt": "Veia retal média esquerda"
+    },
+    "FMA21242": {
+      "en": "Inferior rectal vein",
+      "pt": "Veia retal inferior"
+    },
+    "FMA24926": {
+      "en": "Nucleus pulposus of intervertebral disk of axis",
+      "pt": "Núcleo pulposo do disco intervertebral do áxis (C2)"
+    },
+    "FMA24927": {
+      "en": "Nucleus pulposus of intervertebral disk of third cervical vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra C3"
+    },
+    "FMA24928": {
+      "en": "Nucleus pulposus of intervertebral disk of fourth cervical vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra C4"
+    },
+    "FMA24929": {
+      "en": "Nucleus pulposus of intervertebral disk of fifth cervical vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra C5"
+    },
+    "FMA24930": {
+      "en": "Nucleus pulposus of intervertebral disk of sixth cervical vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra C6"
+    },
+    "FMA24931": {
+      "en": "Nucleus pulposus of intervertebral disk of seventh cervical vertebra",
+      "pt": "Núcleo pulposo do disco intervertebral da vértebra C7"
+    },
+    "FMA33189": {
+      "en": "Articular cartilage of distal epiphysis of right femur",
+      "pt": "Cartilagem articular da epífise distal do fêmur direito"
+    },
+    "FMA33190": {
+      "en": "Articular cartilage of distal epiphysis of left femur",
+      "pt": "Cartilagem articular da epífise distal do fêmur esquerdo"
+    },
+    "FMA49149": {
+      "en": "Ocular muscle",
+      "pt": "Músculo ocular"
+    },
+    "FMA49957": {
+      "en": "Right long posterior ciliary artery",
+      "pt": "Artéria ciliar posterior longa direita"
+    },
+    "FMA49958": {
+      "en": "Left long posterior ciliary artery",
+      "pt": "Artéria ciliar posterior longa esquerda"
+    },
+    "FMA51874": {
+      "en": "Right scleral venous sinus",
+      "pt": "Seio venoso da esclera do olho direito"
+    },
+    "FMA51875": {
+      "en": "Left scleral venous sinus",
+      "pt": "Seio venoso da esclera do olho esquerdo"
+    },
+    "FMA58088": {
+      "en": "Lactiferous sinus",
+      "pt": "Seio lactífero"
+    },
+    "FMA58638": {
+      "en": "Right macula lutea",
+      "pt": "Mácula lútea do olho direito"
+    },
+    "FMA58639": {
+      "en": "Left macula lutea",
+      "pt": "Mácula lútea do olho esquerdo"
+    },
+    "FMA58820": {
+      "en": "Aqueous humor of right eyeball",
+      "pt": "Humor aquoso do olho direito"
+    },
+    "FMA58821": {
+      "en": "Aqueous humor of left eyeball",
+      "pt": "Humor aquoso do olho esquerdo"
+    },
+    "FMA58839": {
+      "en": "Suspensory ligament of right lens",
+      "pt": "Ligamento suspensor da lente do olho direito"
+    },
+    "FMA58840": {
+      "en": "Suspensory ligament of left lens",
+      "pt": "Ligamento suspensor da lente do olho esquerdo"
+    },
+    "FMA62659": {
+      "en": "Cartilage of lobar bronchus",
+      "pt": "Cartilagem de brônquio lobar"
+    },
+    "FMA62662": {
+      "en": "Cartilage of segmental bronchus",
+      "pt": "Cartilagem de brônquio segmentar"
+    },
+    "FMA64019": {
+      "en": "Articular disk of knee joint",
+      "pt": "Disco articular da articulação do joelho"
+    },
+    "FMA73118": {
+      "en": "Suspensory ligament of right breast",
+      "pt": "Ligamentos suspensores da mama direita"
+    },
+    "FMA73119": {
+      "en": "Suspensory ligament of left breast",
+      "pt": "Ligamentos suspensores da mama esquerda"
+    },
+    "FMA73165": {
+      "en": "Interlobar adipose tissue of right mammary gland",
+      "pt": "Tecido adiposo interlobar da glândula mamária direita"
+    },
+    "FMA73166": {
+      "en": "Interlobar adipose tissue of left mammary gland",
+      "pt": "Tecido adiposo interlobar da glândula mamária esquerda"
+    },
+    "FMA76767": {
+      "en": "Anterior cardiac vein",
+      "pt": "Veia cardíaca anterior"
+    },
+    "FMA223074": {
+      "en": "Palpebral conjunctiva of right lower eyelid",
+      "pt": "Conjuntiva palpebral da pálpebra inferior direita"
+    },
+    "FMA223075": {
+      "en": "Palpebral conjunctiva of left lower eyelid",
+      "pt": "Conjuntiva palpebral da pálpebra inferior esquerda"
+    },
+    "FMA223076": {
+      "en": "Palpebral conjunctiva of right upper eyelid",
+      "pt": "Conjuntiva palpebral da pálpebra superior direita"
+    },
+    "FMA223078": {
+      "en": "Palpebral conjunctiva of left upper eyelid",
+      "pt": "Conjuntiva palpebral da pálpebra superior esquerda"
+    },
+    "FMA223677": {
+      "en": "Right female areola",
+      "pt": "Aréola da mama direita"
+    },
+    "FMA223679": {
+      "en": "Left female areola",
+      "pt": "Aréola da mama esquerda"
+    },
+    "FMA224876": {
+      "en": "Anterior wall of uterus",
+      "pt": "Parede anterior do útero"
+    },
+    "FMA224878": {
+      "en": "Posterior wall of uterus",
+      "pt": "Parede posterior do útero"
+    },
+    "FMA261236": {
+      "en": "Humor of right vitreous body",
+      "pt": "Humor vítreo do olho direito"
+    },
+    "FMA261238": {
+      "en": "Humor of left vitreous body",
+      "pt": "Humor vítreo do olho esquerdo"
+    },
+    "FMA322904": {
+      "en": "Left posterior descending branch of circumflex branch of left coronary artery",
+      "pt": "Ramo descendente posterior esquerdo do ramo circunflexo da artéria coronária esquerda"
+    },
+    "FMA329299": {
+      "en": "Inferior pancreaticoduodenal vein",
+      "pt": "Veia pancreaticoduodenal inferior"
+    },
+    "UBERON0001064": {
+      "en": "Ventral pancreatic duct",
+      "pt": "Ducto pancreático principal (ventral)"
+    },
+    "UBERON0001173": {
+      "en": "Biliary tree",
+      "pt": "Árvore biliar"
+    },
+    "UBERON0001739": {
+      "en": "Laryngeal cartilage",
+      "pt": "Cartilagens da laringe"
+    },
+    "UBERON0002189": {
+      "en": "Outer cortex of kidney",
+      "pt": "Córtex externo do rim"
+    },
+    "UBERON0002203": {
+      "en": "Blood vasculature of eye",
+      "pt": "Vasos sanguíneos do olho"
+    },
+    "UBERON0003404": {
+      "en": "Lobar bronchus of right lung",
+      "pt": "Brônquios lobares do pulmão direito"
+    },
+    "UBERON0003405": {
+      "en": "Lobar bronchus of left lung",
+      "pt": "Brônquios lobares do pulmão esquerdo"
+    },
+    "UBERON0003604": {
+      "en": "Trachea cartilage",
+      "pt": "Cartilagens da traqueia"
+    },
+    "UBERON0003679": {
+      "en": "Mouth floor",
+      "pt": "Assoalho da boca"
+    },
+    "UBERON0004027": {
+      "en": "Chorionic plate",
+      "pt": "Placa coriônica"
+    },
+    "UBERON0004148": {
+      "en": "Cardiac vein",
+      "pt": "Veias cardíacas"
+    },
+    "UBERON0004230": {
+      "en": "Urinary bladder neck smooth muscle",
+      "pt": "Músculo liso do colo da bexiga"
+    },
+    "UBERON0004537": {
+      "en": "Blood vasculature",
+      "pt": "Vasos sanguíneos"
+    },
+    "UBERON0004612": {
+      "en": "Mammalian cervical vertebra 3",
+      "pt": "Vértebra C3"
+    },
+    "UBERON0004613": {
+      "en": "Mammalian cervical vertebra 4",
+      "pt": "Vértebra C4"
+    },
+    "UBERON0004614": {
+      "en": "Mammalian cervical vertebra 5",
+      "pt": "Vértebra C5"
+    },
+    "UBERON0004617": {
+      "en": "Lumbar vertebra 1",
+      "pt": "Primeira vértebra lombar (L1)"
+    },
+    "UBERON0004618": {
+      "en": "Lumbar vertebra 2",
+      "pt": "Segunda vértebra lombar (L2)"
+    },
+    "UBERON0004619": {
+      "en": "Lumbar vertebra 3",
+      "pt": "Terceira vértebra lombar (L3)"
+    },
+    "UBERON0004620": {
+      "en": "Lumbar vertebra 4",
+      "pt": "Quarta vértebra lombar (L4)"
+    },
+    "UBERON0004621": {
+      "en": "Lumbar vertebra 5",
+      "pt": "Quinta vértebra lombar (L5)"
+    },
+    "UBERON0004627": {
+      "en": "Thoracic vertebra 2",
+      "pt": "Segunda vértebra torácica (T2)"
+    },
+    "UBERON0004628": {
+      "en": "Thoracic vertebra 3",
+      "pt": "Terceira vértebra torácica (T3)"
+    },
+    "UBERON0004629": {
+      "en": "Thoracic vertebra 4",
+      "pt": "Quarta vértebra torácica (T4)"
+    },
+    "UBERON0004630": {
+      "en": "Thoracic vertebra 5",
+      "pt": "Quinta vértebra torácica (T5)"
+    },
+    "UBERON0004631": {
+      "en": "Thoracic vertebra 6",
+      "pt": "Sexta vértebra torácica (T6)"
+    },
+    "UBERON0004632": {
+      "en": "Thoracic vertebra 7",
+      "pt": "Sétima vértebra torácica (T7)"
+    },
+    "UBERON0004633": {
+      "en": "Thoracic vertebra 9",
+      "pt": "Nona vértebra torácica (T9)"
+    },
+    "UBERON0004634": {
+      "en": "Thoracic vertebra 10",
+      "pt": "Décima vértebra torácica (T10)"
+    },
+    "UBERON0004635": {
+      "en": "Thoracic vertebra 11",
+      "pt": "Décima primeira vértebra torácica (T11)"
+    },
+    "UBERON0004887": {
+      "en": "Left lung hilus",
+      "pt": "Hilo do pulmão esquerdo"
+    },
+    "UBERON0004888": {
+      "en": "Right lung hilus",
+      "pt": "Hilo do pulmão direito"
+    },
+    "UBERON0005024": {
+      "en": "Mucosa of soft palate",
+      "pt": "Mucosa do palato mole"
+    },
+    "UBERON0005457": {
+      "en": "Left thymus lobe",
+      "pt": "Lobo esquerdo do timo"
+    },
+    "UBERON0005469": {
+      "en": "Right thymus lobe",
+      "pt": "Lobo direito do timo"
+    },
+    "UBERON0005969": {
+      "en": "Eye trabecular meshwork",
+      "pt": "Malha trabecular do olho"
+    },
+    "UBERON0006082": {
+      "en": "Fundus of urinary bladder",
+      "pt": "Fundo da bexiga"
+    },
+    "UBERON0006447": {
+      "en": "Fifth lumbar spinal cord segment",
+      "pt": "Segmento L5 da medula espinhal"
+    },
+    "UBERON0006448": {
+      "en": "First lumbar spinal cord segment",
+      "pt": "Segmento L1 da medula espinhal"
+    },
+    "UBERON0006449": {
+      "en": "Third lumbar spinal cord segment",
+      "pt": "Segmento L3 da medula espinhal"
+    },
+    "UBERON0006450": {
+      "en": "Second lumbar spinal cord segment",
+      "pt": "Segmento L2 da medula espinhal"
+    },
+    "UBERON0006451": {
+      "en": "Fourth lumbar spinal cord segment",
+      "pt": "Segmento L4 da medula espinhal"
+    },
+    "UBERON0006452": {
+      "en": "Fourth thoracic spinal cord segment",
+      "pt": "Segmento T4 da medula espinhal"
+    },
+    "UBERON0006453": {
+      "en": "Fifth thoracic spinal cord segment",
+      "pt": "Segmento T5 da medula espinhal"
+    },
+    "UBERON0006454": {
+      "en": "Sixth thoracic spinal cord segment",
+      "pt": "Segmento T6 da medula espinhal"
+    },
+    "UBERON0006455": {
+      "en": "Seventh thoracic spinal cord segment",
+      "pt": "Segmento T7 da medula espinhal"
+    },
+    "UBERON0006456": {
+      "en": "Eighth thoracic spinal cord segment",
+      "pt": "Segmento T8 da medula espinhal"
+    },
+    "UBERON0006457": {
+      "en": "First thoracic spinal cord segment",
+      "pt": "Segmento T1 da medula espinhal"
+    },
+    "UBERON0006458": {
+      "en": "Second thoracic spinal cord segment",
+      "pt": "Segmento T2 da medula espinhal"
+    },
+    "UBERON0006459": {
+      "en": "Third thoracic spinal cord segment",
+      "pt": "Segmento T3 da medula espinhal"
+    },
+    "UBERON0006460": {
+      "en": "First sacral spinal cord segment",
+      "pt": "Segmento S1 da medula espinhal"
+    },
+    "UBERON0006461": {
+      "en": "Second sacral spinal cord segment",
+      "pt": "Segmento S2 da medula espinhal"
+    },
+    "UBERON0006462": {
+      "en": "Third sacral spinal cord segment",
+      "pt": "Segmento S3 da medula espinhal"
+    },
+    "UBERON0006463": {
+      "en": "Fourth sacral spinal cord segment",
+      "pt": "Segmento S4 da medula espinhal"
+    },
+    "UBERON0006465": {
+      "en": "Ninth thoracic spinal cord segment",
+      "pt": "Segmento T9 da medula espinhal"
+    },
+    "UBERON0006466": {
+      "en": "Tenth thoracic spinal cord segment",
+      "pt": "Segmento T10 da medula espinhal"
+    },
+    "UBERON0006467": {
+      "en": "Eleventh thoracic spinal cord segment",
+      "pt": "Segmento T11 da medula espinhal"
+    },
+    "UBERON0006468": {
+      "en": "Twelfth thoracic spinal cord segment",
+      "pt": "Segmento T12 da medula espinhal"
+    },
+    "UBERON0006469": {
+      "en": "C1 segment of cervical spinal cord",
+      "pt": "Segmento C1 da medula espinhal"
+    },
+    "UBERON0006470": {
+      "en": "C8 segment of cervical spinal cord",
+      "pt": "Segmento C8 da medula espinhal"
+    },
+    "UBERON0006488": {
+      "en": "C3 segment of cervical spinal cord",
+      "pt": "Segmento C3 da medula espinhal"
+    },
+    "UBERON0006489": {
+      "en": "C2 segment of cervical spinal cord",
+      "pt": "Segmento C2 da medula espinhal"
+    },
+    "UBERON0006490": {
+      "en": "C4 segment of cervical spinal cord",
+      "pt": "Segmento C4 da medula espinhal"
+    },
+    "UBERON0006491": {
+      "en": "C5 segment of cervical spinal cord",
+      "pt": "Segmento C5 da medula espinhal"
+    },
+    "UBERON0006492": {
+      "en": "C6 segment of cervical spinal cord",
+      "pt": "Segmento C6 da medula espinhal"
+    },
+    "UBERON0006493": {
+      "en": "C7 segment of cervical spinal cord",
+      "pt": "Segmento C7 da medula espinhal"
+    },
+    "UBERON0006727": {
+      "en": "Liver left lateral lobe",
+      "pt": "Lobo lateral esquerdo do fígado"
+    },
+    "UBERON0006728": {
+      "en": "Liver left medial lobe",
+      "pt": "Lobo medial esquerdo do fígado"
+    },
+    "UBERON0006956": {
+      "en": "Buccal mucosa",
+      "pt": "Mucosa da bochecha"
+    },
+    "UBERON0007252": {
+      "en": "Intervertebral disk of cervical vertebra",
+      "pt": "Disco intervertebral cervical"
+    },
+    "UBERON0007254": {
+      "en": "Intervertebral disk of thoracic vertebra",
+      "pt": "Disco intervertebral torácico"
+    },
+    "UBERON0007255": {
+      "en": "Intervertebral disk of lumbar vertebra",
+      "pt": "Disco intervertebral lombar"
+    },
+    "UBERON0007260": {
+      "en": "Intervertebral disk of third cervical vertebra",
+      "pt": "Disco intervertebral da vértebra C3"
+    },
+    "UBERON0007261": {
+      "en": "Intervertebral disk of fourth cervical vertebra",
+      "pt": "Disco intervertebral da vértebra C4"
+    },
+    "UBERON0007262": {
+      "en": "Intervertebral disk of fifth cervical vertebra",
+      "pt": "Disco intervertebral da vértebra C5"
+    },
+    "UBERON0007263": {
+      "en": "Intervertebral disk of sixth cervical vertebra",
+      "pt": "Disco intervertebral da vértebra C6"
+    },
+    "UBERON0007264": {
+      "en": "Intervertebral disk of seventh cervical vertebra",
+      "pt": "Disco intervertebral da vértebra C7"
+    },
+    "UBERON0007265": {
+      "en": "Intervertebral disk of axis",
+      "pt": "Disco intervertebral do áxis (C2)"
+    },
+    "UBERON0007371": {
+      "en": "Superior surface of tongue",
+      "pt": "Superfície superior da língua"
+    },
+    "UBERON0009678": {
+      "en": "Tooth row",
+      "pt": "Arcada dentária"
+    },
+    "UBERON0011050": {
+      "en": "Thoracic vertebra 8",
+      "pt": "Oitava vértebra torácica (T8)"
+    },
+    "UBERON0011191": {
+      "en": "Ophthalmic vein",
+      "pt": "Veia oftálmica"
+    },
+    "UBERON0011601": {
+      "en": "Gingiva of upper jaw",
+      "pt": "Gengiva da maxila"
+    },
+    "UBERON0011602": {
+      "en": "Gingiva of lower jaw",
+      "pt": "Gengiva da mandíbula"
+    },
+    "UBERON0011828": {
+      "en": "Areolar tubercle",
+      "pt": "Tubérculo areolar"
+    },
+    "UBERON0012066": {
+      "en": "Lobar bronchus of left lung lower lobe",
+      "pt": "Brônquio lobar inferior esquerdo"
+    },
+    "UBERON0013754": {
+      "en": "Integumentary system layer",
+      "pt": "Camada do sistema tegumentar"
+    },
+    "UBERON0013759": {
+      "en": "Internal cervical os",
+      "pt": "Orifício interno do colo do útero"
+    },
+    "UBERON0013760": {
+      "en": "External cervical os",
+      "pt": "Orifício externo do colo do útero"
+    },
+    "UBERON0014455": {
+      "en": "Subcutaneous abdominal adipose tissue",
+      "pt": "Tecido adiposo subcutâneo abdominal"
+    },
+    "UBERON0014899": {
+      "en": "Anterolateral ligament of knee",
+      "pt": "Ligamento anterolateral do joelho"
+    },
+    "UBERON0015134": {
+      "en": "Main lactiferous duct",
+      "pt": "Ducto lactífero principal"
+    },
+    "UBERON0016910": {
+      "en": "Frenulum of lip",
+      "pt": "Frênulo do lábio"
+    },
+    "UBERON0018140": {
+      "en": "Mammary lobe",
+      "pt": "Lobo da glândula mamária"
+    },
+    "UBERON0035444": {
+      "en": "Triangular ligament of liver",
+      "pt": "Ligamento triangular do fígado"
+    },
+    "UBERON7500033": {
+      "en": "Distal-most point of medial condyle of femur",
+      "pt": "Ponto mais distal do côndilo medial do fêmur"
+    }
+  },
+  "substituicoes": {
+    "FMA7261": {
+      "en": "Posterior papillary muscle of right ventricle",
+      "pt": "Músculo papilar inferior do ventrículo direito",
+      "no_lugar_de": "Músculo papilar inferior do ventrículo",
+      "correspondencia": "certa",
+      "motivo": "O nome da tabela de termos está incompleto: falta parte do que o rótulo em inglês diz."
+    },
+    "FMA14484": {
+      "en": "Colic impression of liver",
+      "pt": "Impressão cólica do fígado",
+      "no_lugar_de": "Impressão de cólica do fígado",
+      "correspondencia": "certa",
+      "motivo": "\"De cólica\" muda o sentido: a impressão é a do cólon."
+    },
+    "FMA15758": {
+      "en": "Porta hepatis",
+      "pt": "Porta do fígado",
+      "no_lugar_de": "Porta hepatis",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "FMA19817": {
+      "en": "Right mesovarium",
+      "pt": "Mesovário",
+      "no_lugar_de": "Mesovarium",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "FMA19818": {
+      "en": "Left mesovarium",
+      "pt": "Mesovário",
+      "no_lugar_de": "Mesovarium",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "FMA32862": {
+      "en": "Medial condyle of right femur",
+      "pt": "Côndilo medial do fêmur",
+      "no_lugar_de": "Côndilo medial do fémur",
+      "correspondencia": "certa",
+      "motivo": "Grafia de Portugal; no conjunto, o osso é \"fêmur\"."
+    },
+    "FMA32863": {
+      "en": "Medial condyle of left femur",
+      "pt": "Côndilo medial do fêmur",
+      "no_lugar_de": "Côndilo medial do fémur",
+      "correspondencia": "certa",
+      "motivo": "Grafia de Portugal; no conjunto, o osso é \"fêmur\"."
+    },
+    "FMA49914": {
+      "en": "Right superior pulmonary vein",
+      "pt": "Veia pulmonar superior direita",
+      "no_lugar_de": "Pulmonar superior direito",
+      "correspondencia": "certa",
+      "motivo": "O nome da tabela de termos está incompleto: falta parte do que o rótulo em inglês diz."
+    },
+    "FMA51248": {
+      "en": "Right superior ophthalmic vein",
+      "pt": "Veia oftálmica superior",
+      "no_lugar_de": "Oftálmica superior",
+      "correspondencia": "certa",
+      "motivo": "O nome da tabela de termos está incompleto: falta parte do que o rótulo em inglês diz."
+    },
+    "FMA51249": {
+      "en": "Left superior ophthalmic vein",
+      "pt": "Veia oftálmica superior",
+      "no_lugar_de": "Oftálmica superior",
+      "correspondencia": "certa",
+      "motivo": "O nome da tabela de termos está incompleto: falta parte do que o rótulo em inglês diz."
+    },
+    "FMA55113": {
+      "en": "Right arytenoid cartilage",
+      "pt": "Cartilagem aritenoide",
+      "no_lugar_de": "Cartilagem aritenóide",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "FMA55114": {
+      "en": "Left arytenoid cartilage",
+      "pt": "Cartilagem aritenoide",
+      "no_lugar_de": "Cartilagem aritenóide",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "FMA55423": {
+      "en": "Right ovarian ligament",
+      "pt": "Ligamento próprio do ovário",
+      "no_lugar_de": "Ligamento ovariano propio",
+      "correspondencia": "certa",
+      "motivo": "Erro de grafia na tabela de termos."
+    },
+    "FMA55424": {
+      "en": "Left ovarian ligament",
+      "pt": "Ligamento próprio do ovário",
+      "no_lugar_de": "Ligamento ovariano propio",
+      "correspondencia": "certa",
+      "motivo": "Erro de grafia na tabela de termos."
+    },
+    "FMA58299": {
+      "en": "Right choroid",
+      "pt": "Coroide",
+      "no_lugar_de": "Coróide",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "FMA58300": {
+      "en": "Left choroid",
+      "pt": "Coroide",
+      "no_lugar_de": "Coróide",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "FMA58661": {
+      "en": "Right fovea centralis",
+      "pt": "Fóvea central",
+      "no_lugar_de": "Fovea centralis",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "FMA58663": {
+      "en": "Left fovea centralis",
+      "pt": "Fóvea central",
+      "no_lugar_de": "Fovea centralis",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "UBERON0000396": {
+      "en": "Vallate papilla",
+      "pt": "Papilas circunvaladas",
+      "no_lugar_de": "Vallate papilas",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "UBERON0001116": {
+      "en": "Quadrate lobe of liver",
+      "pt": "Lobo quadrado",
+      "no_lugar_de": "Lóbulo quadrado",
+      "correspondencia": "certa",
+      "motivo": "É um lobo do fígado, como o caudado (\"lobo caudado\"), não um lóbulo."
+    },
+    "UBERON0001152": {
+      "en": "Cystic duct",
+      "pt": "Ducto cístico",
+      "no_lugar_de": "Duto cístico",
+      "correspondencia": "certa",
+      "motivo": "Uniformidade com os demais ductos do conjunto (\"ducto\")."
+    },
+    "UBERON0001159": {
+      "en": "Sigmoid colon",
+      "pt": "Cólon sigmoide",
+      "no_lugar_de": "Cólon sigmóide",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "UBERON0001174": {
+      "en": "Common bile duct",
+      "pt": "Ducto colédoco",
+      "no_lugar_de": "Ducto biliar",
+      "correspondencia": "certa",
+      "motivo": "\"Ducto biliar\" não distingue o colédoco dos demais ductos biliares do conjunto."
+    },
+    "UBERON0001194": {
+      "en": "Splenic artery",
+      "pt": "Artéria esplênica",
+      "no_lugar_de": "Arteria lienalis",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "UBERON0001219": {
+      "en": "Ileocolic vein",
+      "pt": "Veia ileocólica",
+      "no_lugar_de": "Veia lleocólica",
+      "correspondencia": "certa",
+      "motivo": "Erro de grafia na tabela de termos."
+    },
+    "UBERON0001270": {
+      "en": "Bony pelvis",
+      "pt": "Pelve óssea",
+      "no_lugar_de": "Osso do quadril",
+      "correspondencia": "errada",
+      "motivo": "O Wikidata liga o identificador da pelve óssea (UBERON:0001270) ao item do osso do quadril, que é só uma parte dela."
+    },
+    "UBERON0001302": {
+      "en": "Right uterine tube",
+      "pt": "Tuba uterina",
+      "no_lugar_de": "Tubo uterino",
+      "correspondencia": "certa",
+      "motivo": "O nome usado em português é tuba uterina, como nas demais estruturas da tuba."
+    },
+    "UBERON0001303": {
+      "en": "Left uterine tube",
+      "pt": "Tuba uterina",
+      "no_lugar_de": "Tubo uterino",
+      "correspondencia": "certa",
+      "motivo": "O nome usado em português é tuba uterina, como nas demais estruturas da tuba."
+    },
+    "UBERON0001434": {
+      "en": "Skeletal system",
+      "pt": "Sistema esquelético",
+      "no_lugar_de": "Sistema esqueletico",
+      "correspondencia": "certa",
+      "motivo": "Erro de grafia na tabela de termos."
+    },
+    "UBERON0001740": {
+      "en": "Arytenoid cartilage",
+      "pt": "Cartilagem aritenoide",
+      "no_lugar_de": "Cartilagem aritenóide",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "UBERON0002079": {
+      "en": "Left cardiac atrium",
+      "pt": "Átrio esquerdo",
+      "no_lugar_de": "Atrium gauche",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "UBERON0002116": {
+      "en": "Ileum",
+      "pt": "Íleo",
+      "no_lugar_de": "Ileum",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "UBERON0002135": {
+      "en": "Mitral valve",
+      "pt": "Valva atrioventricular esquerda (mitral)",
+      "no_lugar_de": "Válvula atrioventricular esquerda/ mitral",
+      "correspondencia": "certa",
+      "motivo": "Pontuação do nome na tabela de termos; \"valva\", como nas demais do conjunto."
+    },
+    "UBERON0002185": {
+      "en": "Bronchus",
+      "pt": "Brônquios",
+      "no_lugar_de": "Bronchi",
+      "correspondencia": "certa",
+      "motivo": "A tabela de termos traz o nome em outra língua no campo do português."
+    },
+    "UBERON0002363": {
+      "en": "Dura mater",
+      "pt": "Dura-máter",
+      "no_lugar_de": "Dura",
+      "correspondencia": "certa",
+      "motivo": "O nome da tabela de termos está incompleto: falta parte do que o rótulo em inglês diz."
+    },
+    "UBERON0002414": {
+      "en": "Lumbar vertebra 6",
+      "pt": "Sexta vértebra lombar (L6)",
+      "no_lugar_de": "Vértebra lombar",
+      "correspondencia": "certa",
+      "motivo": "O identificador é o da classe (vértebra lombar), dado pela APM em correcoes-hra.json; a peça é a sexta vértebra lombar deste corpo."
+    },
+    "UBERON0002465": {
+      "en": "Lymphoid system",
+      "pt": "Órgãos linfoides",
+      "no_lugar_de": "Órgãos linfóides",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "UBERON0003126": {
+      "en": "Trachea",
+      "pt": "Traqueia",
+      "no_lugar_de": "Traquéia",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "UBERON0004277": {
+      "en": "Eye muscle",
+      "pt": "Músculos do olho",
+      "no_lugar_de": "Olho",
+      "correspondencia": "errada",
+      "motivo": "O nome foi achado por semelhança com \"eye\" e é o do olho inteiro, não o dos músculos."
+    },
+    "UBERON0004616": {
+      "en": "Mammalian cervical vertebra 7",
+      "pt": "Vértebra proeminente (C7)",
+      "no_lugar_de": "Vertebra proeminente",
+      "correspondencia": "certa",
+      "motivo": "Erro de grafia na tabela de termos."
+    },
+    "UBERON0004636": {
+      "en": "Thoracic vertebra 12",
+      "pt": "Décima segunda vértebra torácica (T12)",
+      "no_lugar_de": "Vértebra torácica inferior",
+      "correspondencia": "certa",
+      "motivo": "O termo achado (\"vértebra torácica inferior\") não diz qual é a vértebra; as demais levam o número."
+    },
+    "UBERON0035180": {
+      "en": "Sigmoid artery",
+      "pt": "Artérias sigmóideas",
+      "no_lugar_de": "Artérias sigmóides",
+      "correspondencia": "certa",
+      "motivo": "Grafia anterior ao Acordo Ortográfico na tabela de termos."
+    },
+    "UBERON0035422": {
+      "en": "Circumflex branch of left coronary artery",
+      "pt": "Ramo circunflexo da artéria coronária esquerda",
+      "no_lugar_de": "Artéria circunflexa do coração",
+      "correspondencia": "certa",
+      "motivo": "O nome achado não diz de qual coronária é o ramo, e o rótulo em inglês diz."
+    },
+    "UBERON0035548": {
+      "en": "Ileocolic artery",
+      "pt": "Artéria ileocólica",
+      "no_lugar_de": "Artéria lleocóica",
+      "correspondencia": "certa",
+      "motivo": "Erro de grafia na tabela de termos."
+    }
+  }
+}

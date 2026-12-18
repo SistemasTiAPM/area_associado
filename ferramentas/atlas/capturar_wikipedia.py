@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Captura datada do texto descritivo do atlas (ADR-0029): Wikidata e Wikipédia.
+"""Captura datada do texto descritivo do atlas (ADR-0029, ADR-0031): Wikidata e Wikipédia.
 
 Roda UMA vez por decisão de recaptura, nunca no build nem no deploy. O que grava em `fontes/`
 passa a ser a única coisa que o `preparar.py` lê: a página do atlas e o pipeline de todo dia
@@ -14,12 +14,21 @@ O que faz, em ordem:
      revisão (`wikipedia/pt.json`, `wikipedia/en.json`). Desambiguação e página ausente ficam fora.
   4. Refaz em `SHA256SUMS` as linhas dos arquivos que gravou.
 
+Corpo feminino (`--corpo f`, ADR-0031): a mesma captura para os identificadores do conjunto do
+HuBMAP, que são da FMA (P1402) ou da UBERON (P1554). Grava arquivos próprios, com o sufixo `-fem`,
+e não toca os do corpo masculino: `wikidata/rotulos-fem.csv` (item, FMA e TA2 do mesmo item,
+rótulos), `wikidata/artigos-fem.csv`, `wikidata/apelidos_pt-fem.csv`, `wikipedia/pt-fem.json` e
+`wikipedia/en-fem.json`. Entram também os conceitos FMA que a terminologia já capturada dá como
+equivalentes (o conceito sem lado de "Left ovary" é "ovary"): é deles que vem o texto da peça.
+Nenhuma fonte de terminologia é recapturada aqui.
+
 Sem dependência fora da biblioteca padrão. Só fala com três hosts fixos e não segue redirect.
-Uso: python3 -I capturar_wikipedia.py
+Uso: python3 -I capturar_wikipedia.py [--corpo m|f]
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import datetime
 import hashlib
@@ -43,6 +52,11 @@ TENTATIVAS = 6
 PAUSA = 1.0
 ESPERA_MAXIMA = 120
 LOTE = 20  # limite da API para introduções (`exlimit`) por pedido
+# O serviço de consulta do Wikidata limita pedidos seguidos do mesmo cliente (em 18/12/2026,
+# um por minuto) e devolve 502 para consulta com lista longa demais: a captura do corpo feminino
+# consulta em lotes de identificadores e espera entre um pedido e outro.
+PAUSA_CONSULTA = 65.0
+LOTE_CONSULTA = 250
 TETO_TITULO = 255
 
 SPARQL = "https://query.wikidata.org/sparql"
@@ -51,6 +65,53 @@ SITE = {"https://pt.wikipedia.org/": "pt", "https://en.wikipedia.org/": "en"}
 HOSTS = frozenset({"query.wikidata.org", "pt.wikipedia.org", "en.wikipedia.org"})
 
 ID_CONCEITO = re.compile(r"^FMA\d{1,7}$")
+ID_NO = re.compile(r"^(?:FMA\d{1,7}|UBERON\d{7})$")
+
+# Corpo feminino: os identificadores entram na consulta como lista fechada (`VALUES`), FMA e UBERON
+# em ramos separados, e voltam já com o prefixo. O que a consulta busca do item vai DENTRO de cada
+# ramo: fora da união, o serviço resolve primeiro o padrão solto (todos os artigos de todas as
+# Wikipédias) e só depois junta com os itens, e estoura o tempo (HTTP 500 em 18/12/2026).
+def ramos_fem(dentro: str = "") -> str:
+    return (
+        "  {\n    VALUES ?n { %(fma)s }\n    ?item wdt:P1402 ?n .\n"
+        + dentro
+        + '    BIND(CONCAT("FMA", ?n) AS ?id)\n  } UNION {\n'
+        + "    VALUES ?n { %(uberon)s }\n    ?item wdt:P1554 ?n .\n"
+        + dentro
+        + '    BIND(CONCAT("UBERON", ?n) AS ?id)\n  }\n'
+    )
+
+
+CONSULTA_ROTULOS_FEM = (
+    "SELECT ?id ?item ?fma ?ta2 ?en ?pt ?ptbr WHERE {\n"
+    + ramos_fem()
+    + """  OPTIONAL { ?item wdt:P1402 ?fma }
+  OPTIONAL { ?item wdt:P7173 ?ta2 }
+  OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en)="en") }
+  OPTIONAL { ?item rdfs:label ?pt FILTER(LANG(?pt)="pt") }
+  OPTIONAL { ?item rdfs:label ?ptbr FILTER(LANG(?ptbr)="pt-br") }
+}
+"""
+)
+
+# O site entra como FILTER, não como VALUES, para o serviço partir dos itens e não dos sites.
+CONSULTA_ARTIGOS_FEM = (
+    "SELECT ?id ?site ?titulo WHERE {\n"
+    + ramos_fem(
+        "    ?artigo schema:about ?item ; schema:isPartOf ?site ; schema:name ?titulo .\n"
+        "    FILTER(?site IN (<https://pt.wikipedia.org/>, <https://en.wikipedia.org/>))\n"
+    )
+    + "}\n"
+)
+
+CONSULTA_APELIDOS_FEM = (
+    "SELECT ?id ?apelido WHERE {\n"
+    + ramos_fem(
+        "    ?item skos:altLabel ?apelido .\n"
+        '    FILTER(LANG(?apelido) IN ("pt", "pt-br"))\n'
+    )
+    + "}\n"
+)
 
 CONSULTA_ARTIGOS = """SELECT ?fma ?site ?titulo WHERE {
   VALUES ?site { <https://pt.wikipedia.org/> <https://en.wikipedia.org/> }
@@ -105,12 +166,14 @@ def pedir(url: str, parametros: dict[str, str], aceita: str) -> bytes:
             if erro.code not in (429, 500, 502, 503, 504):
                 raise ErroCaptura(f"{url}: HTTP {erro.code}.") from erro
             ultima = erro
+            print(f"  {partes.hostname}: HTTP {erro.code}, tentativa {tentativa + 1}/{TENTATIVAS}", flush=True)
             # O servidor diz quanto esperar (em segundos); sem o cabeçalho vale o recuo crescente.
             pedido_espera = (erro.headers.get("Retry-After") or "").strip() if erro.headers else ""
             espera = float(min(int(pedido_espera), ESPERA_MAXIMA)) if pedido_espera.isdigit() else 0.0
         except (urllib.error.URLError, TimeoutError, ConnectionError) as erro:
             ultima = erro
             espera = 0.0
+            print(f"  {partes.hostname}: {type(erro).__name__}, tentativa {tentativa + 1}/{TENTATIVAS}", flush=True)
     raise ErroCaptura(f"{url}: sem resposta depois de {TENTATIVAS} tentativas ({ultima}).")
 
 
@@ -287,7 +350,176 @@ def atualizar_resumos(relativos: list[str]) -> None:
     lista.write_text("".join(f"{atuais[r]}  {r}\n" for r in sorted(atuais)), encoding="utf-8")
 
 
-def main() -> int:
+# --------------------------------------------------------------------------- corpo feminino
+
+
+def ordem_id(identificador: str) -> tuple[int, int]:
+    return (0, int(identificador[3:])) if identificador.startswith("FMA") else (1, int(identificador[6:]))
+
+
+def consulta_fem(modelo: str, ids: list[str]) -> str:
+    """Consulta com a lista fechada de identificadores (só dígitos entram no texto da consulta)."""
+    if any(not ID_NO.fullmatch(i) for i in ids):
+        raise ErroCaptura("Identificador fora do padrão na lista do corpo feminino.")
+    return modelo % {
+        "fma": " ".join(f'"{i[3:]}"' for i in ids if i.startswith("FMA")),
+        "uberon": " ".join(f'"{i[6:]}"' for i in ids if i.startswith("UBERON")),
+    }
+
+
+_ultima_consulta = 0.0
+
+
+def consultar_fem(modelo: str, ids: set[str], colunas: tuple[str, ...]) -> tuple[list[dict[str, str]], str]:
+    """Roda a consulta em lotes, com a espera entre pedidos; devolve as linhas e a consulta inteira.
+
+    A consulta devolvida (a que fica versionada ao lado do resultado) é a equivalente, com a lista
+    completa de identificadores; o serviço recebeu a mesma consulta, um lote da lista por vez.
+    """
+    global _ultima_consulta  # noqa: PLW0603
+    ordenados = sorted(ids, key=ordem_id)
+    linhas: list[dict[str, str]] = []
+    for inicio in range(0, len(ordenados), LOTE_CONSULTA):
+        espera = _ultima_consulta + PAUSA_CONSULTA - time.monotonic()
+        if _ultima_consulta and espera > 0:
+            time.sleep(espera)
+        try:
+            linhas.extend(consultar(consulta_fem(modelo, ordenados[inicio : inicio + LOTE_CONSULTA]), colunas))
+        finally:
+            _ultima_consulta = time.monotonic()
+        print(f"  wikidata ({colunas[-1]}): {min(inicio + LOTE_CONSULTA, len(ordenados))}/{len(ordenados)}", flush=True)
+    return linhas, consulta_fem(modelo, ordenados)
+
+
+def preparar_do_pipeline():  # noqa: ANN201
+    """Módulo `preparar` deste diretório: é dele a leitura do crosswalk e da terminologia capturada.
+
+    O modo isolado (`-I`) tira o diretório do script do caminho de importação; ele entra aqui de
+    propósito, e só ele: é código versionado, não dado baixado.
+    """
+    if str(RAIZ) not in sys.path:
+        sys.path.insert(0, str(RAIZ))
+    import preparar  # noqa: PLC0415
+
+    return preparar
+
+
+def capturar_feminino() -> int:
+    preparar = preparar_do_pipeline()
+    try:
+        preparar.conferir_fontes()
+        descricao = json.loads((FONTES / "malhas-fem.json").read_text(encoding="utf-8"))
+        arvore = preparar.ler_arvore_hra(descricao, None)
+        crosswalk, _ = preparar.ler_crosswalk(set(arvore.nomes))
+        correcoes = preparar.ler_correcoes_hra(crosswalk, set(arvore.nomes))
+        terminologia = preparar.Terminologia()
+    except preparar.ErroPipeline as erro:
+        raise ErroCaptura(str(erro)) from erro
+    rotulo_de: dict[str, str] = {}
+    for identificador, rotulo in [*crosswalk.values(), *(par for par in correcoes.values() if par)]:
+        rotulo_de.setdefault(identificador, rotulo)
+    proprios = set(rotulo_de)
+    print(f"identificadores do corpo feminino: {len(proprios)}", flush=True)
+
+    linhas_rotulos: set[tuple[str, ...]] = set()
+    linhas, consulta_rotulos = consultar_fem(CONSULTA_ROTULOS_FEM, proprios, ("id", "item", "fma", "ta2", "en", "pt", "ptbr"))
+    fmas_do_item: dict[str, set[str]] = {}
+    ta2_do_item: dict[str, set[str]] = {}
+    for linha in linhas:
+        identificador = linha["id"].strip()
+        if identificador not in proprios:
+            continue
+        campos = tuple(" ".join((linha[c] or "").split()) for c in ("item", "fma", "ta2", "en", "pt", "ptbr"))
+        if not campos[0].startswith("http://www.wikidata.org/entity/Q") or any(len(c) > 400 for c in campos):
+            continue
+        linhas_rotulos.add((identificador, *campos))
+        if campos[1].isdigit():
+            fmas_do_item.setdefault(identificador, set()).add("FMA" + campos[1])
+        if campos[2]:
+            ta2_do_item.setdefault(identificador, set()).add(campos[2])
+    print(f"rótulos: {len(linhas_rotulos)} linhas para {len({l[0] for l in linhas_rotulos})} identificadores", flush=True)
+
+    # Conceitos equivalentes pela terminologia já capturada (FMA do mesmo item e FMA do mesmo termo TA2).
+    extras: set[str] = set()
+    for identificador in proprios:
+        do_item = {f for f in fmas_do_item.get(identificador, ()) if ID_CONCEITO.fullmatch(f)}
+        ta2s = set(ta2_do_item.get(identificador, ()))
+        for conceito in (identificador, *sorted(do_item)):
+            achado = terminologia.achar(conceito, rotulo_de[identificador])
+            if achado:
+                ta2s.add(achado[1])
+        extras |= do_item
+        for ta2 in ta2s:
+            extras |= {f for f in terminologia.por_ta2.get(ta2, ()) if ID_CONCEITO.fullmatch(f)}
+    todos = proprios | extras
+    print(f"conceitos equivalentes pela terminologia: {len(extras - proprios)}", flush=True)
+
+    linhas, consulta_artigos = consultar_fem(CONSULTA_ARTIGOS_FEM, todos, ("id", "site", "titulo"))
+    escolhido: dict[tuple[str, str], str] = {}
+    for linha in linhas:
+        identificador, idioma, titulo = linha["id"].strip(), SITE.get(linha["site"].strip()), linha["titulo"].strip()
+        if identificador not in todos or idioma is None or not titulo or len(titulo) > TETO_TITULO:
+            continue
+        chave = (identificador, idioma)
+        # Mais de um item do Wikidata com o mesmo identificador: fica o título de menor ordem (estável).
+        if chave not in escolhido or titulo < escolhido[chave]:
+            escolhido[chave] = titulo
+    artigos = sorted(((c, i, t) for (c, i), t in escolhido.items()), key=lambda r: (ordem_id(r[0]), r[1]))
+
+    linhas, consulta_apelidos = consultar_fem(CONSULTA_APELIDOS_FEM, todos, ("id", "apelido"))
+    achados: set[tuple[str, str]] = set()
+    for linha in linhas:
+        identificador, apelido = linha["id"].strip(), " ".join(linha["apelido"].split())
+        if identificador in todos and apelido and len(apelido) <= 120:
+            achados.add((identificador, apelido))
+    apelidos = sorted(achados, key=lambda r: (ordem_id(r[0]), r[1]))
+
+    com_pt = {c for c, idioma, _ in artigos if idioma == "pt"}
+    titulos_pt = sorted({t for _, idioma, t in artigos if idioma == "pt"})
+    titulos_en = sorted({t for c, idioma, t in artigos if idioma == "en" and c not in com_pt})
+    print(f"artigos ligados: {len(artigos)} | pt: {len(titulos_pt)} | en sem pt: {len(titulos_en)}")
+    print(f"apelidos em português: {len(apelidos)}")
+
+    hoje = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    for idioma, titulos in (("pt", titulos_pt), ("en", titulos_en)):
+        lista = introducoes(idioma, titulos)
+        gravar_json(
+            FONTES / "wikipedia" / f"{idioma}-fem.json",
+            {
+                "capturado_em": hoje,
+                "api": API[idioma],
+                "licenca": "CC BY-SA 4.0",
+                "url_licenca": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "artigos": lista,
+            },
+        )
+        print(f"introduções {idioma}: {len(lista)} de {len(titulos)} títulos")
+
+    base = FONTES / "wikidata"
+    gravar_csv(base / "rotulos-fem.csv", ("id", "item", "fma", "ta2", "en", "pt", "ptbr"),
+               sorted(linhas_rotulos, key=lambda r: (ordem_id(r[0]), r[1:])))
+    gravar_csv(base / "artigos-fem.csv", ("id", "idioma", "titulo"), artigos)
+    gravar_csv(base / "apelidos_pt-fem.csv", ("id", "apelido"), apelidos)
+    (base / "rotulos-fem.rq").write_text(consulta_rotulos, encoding="utf-8")
+    (base / "artigos-fem.rq").write_text(consulta_artigos, encoding="utf-8")
+    (base / "apelidos_pt-fem.rq").write_text(consulta_apelidos, encoding="utf-8")
+    atualizar_resumos(
+        [
+            "wikidata/rotulos-fem.csv",
+            "wikidata/rotulos-fem.rq",
+            "wikidata/artigos-fem.csv",
+            "wikidata/artigos-fem.rq",
+            "wikidata/apelidos_pt-fem.csv",
+            "wikidata/apelidos_pt-fem.rq",
+            "wikipedia/pt-fem.json",
+            "wikipedia/en-fem.json",
+        ]
+    )
+    print(f"captura do corpo feminino de {hoje} gravada em {FONTES}")
+    return 0
+
+
+def capturar_masculino() -> int:
     try:
         conceitos = conceitos_do_modelo()
         print(f"conceitos do modelo: {len(conceitos)}")
@@ -338,6 +570,22 @@ def main() -> int:
         print(f"ERRO: {erro}", file=sys.stderr)
         return 1
     except OSError as erro:
+        print(f"ERRO: {type(erro).__name__}: {erro}", file=sys.stderr)
+        return 1
+
+
+def main() -> int:
+    analisador = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    analisador.add_argument("--corpo", choices=("m", "f"), default="m", help="corpo cuja captura será refeita (padrão: masculino)")
+    argumentos = analisador.parse_args()
+    if argumentos.corpo == "m":
+        return capturar_masculino()
+    try:
+        return capturar_feminino()
+    except ErroCaptura as erro:
+        print(f"ERRO: {erro}", file=sys.stderr)
+        return 1
+    except (OSError, json.JSONDecodeError, KeyError) as erro:
         print(f"ERRO: {type(erro).__name__}: {erro}", file=sys.stderr)
         return 1
 

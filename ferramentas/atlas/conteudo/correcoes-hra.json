@@ -1,0 +1,55 @@
+{
+  "descricao": "Correções da APM ao crosswalk do HuBMAP (corpo feminino, ADR-0031), por nome de nó do GLB. Cada entrada troca o identificador e o rótulo que a fonte dá ao nó (ou dá um a quem não tem), ou tira o identificador ('id': null), sempre com o motivo. O arquivo da fonte (fontes/hra/crosswalk.csv) fica intacto. Identificadores conferidos em 18/12/2026 no Wikidata (propriedades P1402 e P1554) e no serviço de ontologias do EMBL-EBI (OLS, ontologias FMA e UBERON).",
+  "nos": {
+    "VH_F_superior_rectal_vein": {
+      "id": "FMA15393",
+      "en": "Superior rectal vein",
+      "motivo": "A fonte liga a veia retal superior ao identificador da artéria retal superior (UBERON:0035040)."
+    },
+    "VH_F_inferior_mesenteric_vein": {
+      "id": "UBERON0001215",
+      "en": "Inferior mesenteric vein",
+      "motivo": "A fonte liga a veia mesentérica inferior ao identificador da artéria mesentérica superior (UBERON:0001182)."
+    },
+    "VH_F_ilium_compact_bone": {
+      "id": "UBERON0001273",
+      "en": "Ilium",
+      "motivo": "A fonte usa o tipo de tecido (osso compacto, UBERON:0001439) como identificador; a peça é o ílio."
+    },
+    "VH_F_ilium_compact_bone_R": {
+      "id": "UBERON0001273",
+      "en": "Ilium",
+      "motivo": "A fonte usa o tipo de tecido (osso compacto, UBERON:0001439) como identificador; a peça é o ílio."
+    },
+    "VH_F_ilium_compact_bone_L": {
+      "id": "UBERON0001273",
+      "en": "Ilium",
+      "motivo": "A fonte usa o tipo de tecido (osso compacto, UBERON:0001439) como identificador; a peça é o ílio."
+    },
+    "VH_F_ilium_spongy_bone": {
+      "id": "UBERON0001273",
+      "en": "Ilium",
+      "motivo": "A fonte usa o tipo de tecido (osso trabecular, UBERON:0002483) como identificador; a peça é o ílio."
+    },
+    "VH_F_ilium_spongy_bone_L": {
+      "id": "UBERON0001273",
+      "en": "Ilium",
+      "motivo": "A fonte usa o tipo de tecido (osso trabecular, UBERON:0002483) como identificador; a peça é o ílio."
+    },
+    "VH_F_ilium_spongy_bone_R": {
+      "id": "UBERON0001273",
+      "en": "Ilium",
+      "motivo": "A fonte usa o tipo de tecido (osso trabecular, UBERON:0002483) como identificador; a peça é o ílio."
+    },
+    "VH_F_duodenum_superior": {
+      "id": "FMA14926",
+      "en": "Superior part of duodenum",
+      "motivo": "A fonte liga a parte superior do duodeno ao identificador do duodeno inteiro (FMA:7206); na FMA, a parte superior é FMA:14926."
+    },
+    "VH_F_lumbar_vertebra_6": {
+      "id": "UBERON0002414",
+      "en": "Lumbar vertebra 6",
+      "motivo": "A fonte não dá identificador à sexta vértebra lombar deste corpo (a UBERON só numera até a quinta); sem ele, a peça herdaria o do nó acima. Fica com o da classe 'vértebra lombar' (UBERON:0002414) e o rótulo da peça."
+    }
+  }
+}

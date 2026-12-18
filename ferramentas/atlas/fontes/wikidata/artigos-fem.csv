@@ -1,0 +1,838 @@
+id,idioma,titulo
+FMA3734,en,Aorta
+FMA3734,pt,Aorta
+FMA3736,en,Ascending aorta
+FMA3736,pt,Aorta ascendente
+FMA3768,en,Aortic arch
+FMA3768,pt,Arco aórtico
+FMA3784,en,Descending aorta
+FMA3784,pt,Aorta descendente
+FMA3818,en,Right marginal branch of right coronary artery
+FMA3895,en,Circumflex branch of left coronary artery
+FMA3902,en,Left marginal artery
+FMA3932,en,Brachiocephalic artery
+FMA3932,pt,Tronco braquiocefálico
+FMA4706,en,Coronary sinus
+FMA4706,pt,Seio coronário
+FMA4707,en,Great cardiac vein
+FMA4707,pt,Veia cardíaca maior
+FMA4708,en,Left marginal vein
+FMA4708,pt,Veia marginal esquerda
+FMA4712,en,Posterior vein of the left ventricle
+FMA4712,pt,Veia posterior do ventrículo esquerdo
+FMA4713,en,Middle cardiac vein
+FMA4714,en,Small cardiac vein
+FMA4715,en,Oblique vein of the left atrium
+FMA4720,en,Superior vena cava
+FMA4720,pt,Veia cava superior
+FMA5022,en,Muscle
+FMA5022,pt,Músculo
+FMA7088,en,Human heart
+FMA7088,pt,Coração humano
+FMA7096,pt,Átrio direito
+FMA7097,pt,Átrio esquerdo
+FMA7098,pt,Ventrículo direito
+FMA7101,pt,Ventrículo esquerdo
+FMA7133,en,Interventricular septum
+FMA7133,pt,Septo interventricular
+FMA7152,en,Human digestive system
+FMA7152,pt,Aparelho digestivo
+FMA7158,en,Respiratory system
+FMA7158,pt,Sistema respiratório
+FMA7159,en,Urinary system
+FMA7159,pt,Aparelho urinário
+FMA7161,en,Circulatory system
+FMA7161,pt,Sistema circulatório
+FMA7162,en,Lymphatic system
+FMA7162,pt,Sistema linfático
+FMA7163,en,Human skin
+FMA7163,pt,Pele humana
+FMA7195,en,Human lung
+FMA7196,en,Spleen
+FMA7196,pt,Baço
+FMA7197,en,Liver
+FMA7197,pt,Fígado
+FMA7198,en,Pancreas
+FMA7198,pt,Pâncreas
+FMA7200,en,Small intestine
+FMA7200,pt,Intestino delgado
+FMA7201,en,Large intestine
+FMA7201,pt,Intestino grosso
+FMA7202,en,Gallbladder
+FMA7202,pt,Vesícula biliar
+FMA7203,en,Kidney (vertebrates)
+FMA7203,pt,Rim
+FMA7206,en,Duodenum
+FMA7206,pt,Duodeno
+FMA7207,en,Jejunum
+FMA7207,pt,Jejuno
+FMA7208,en,Ileum
+FMA7208,pt,Íleo
+FMA7209,en,Ovary
+FMA7209,pt,Ovário
+FMA7234,en,Tricuspid valve
+FMA7234,pt,Válvula tricúspide
+FMA7235,en,Mitral valve
+FMA7235,pt,Válvula mitral
+FMA7236,en,Aortic valve
+FMA7236,pt,Válvula aórtica
+FMA7246,en,Pulmonary valve
+FMA7246,pt,Válvula pulmonar
+FMA7309,en,Right lung
+FMA7310,en,Left lung
+FMA7394,en,Trachea
+FMA7394,pt,Traqueia
+FMA7395,en,Right main bronchus
+FMA7397,en,Eparterial bronchus
+FMA7405,en,Main bronchus
+FMA7407,en,Tertiary bronchus
+FMA7409,en,Bronchus
+FMA7409,pt,Brônquio
+FMA7465,en,Carina of trachea
+FMA7485,en,Sternum
+FMA7485,pt,Esterno
+FMA7486,en,Manubrium
+FMA7486,pt,Manúbrio
+FMA7647,en,Spinal cord
+FMA7647,pt,Medula espinhal
+FMA9592,en,Dura mater
+FMA9592,pt,Dura-máter
+FMA9607,en,Thymus
+FMA9607,pt,Timo
+FMA9610,en,Palatine tonsil
+FMA9610,pt,Tonsila palatina
+FMA9611,en,Femur
+FMA9611,pt,Fêmur
+FMA9615,en,Cricoid cartilage
+FMA9615,pt,Cartilagem cricoide
+FMA9660,en,Fibular collateral ligament
+FMA9660,pt,Ligamento colateral lateral
+FMA9704,en,Ureter
+FMA9704,pt,Ureter
+FMA9706,en,Bile duct
+FMA9706,pt,Ducto biliar
+FMA9914,en,Vertebra
+FMA9914,pt,Vértebra
+FMA9921,en,Lumbar vertebrae
+FMA9921,pt,Vértebra lombar
+FMA10446,en,Intervertebral disc
+FMA10446,pt,Disco intervertebral
+FMA10468,en,Head of pancreas
+FMA10951,en,Inferior vena cava
+FMA10951,pt,Veia cava inferior
+FMA12154,en,Papillary muscle
+FMA12154,pt,Músculo papilar
+FMA12519,en,Atlas (anatomy)
+FMA12519,pt,Atlas (anatomia)
+FMA12520,en,Axis (anatomy)
+FMA12520,pt,Áxis
+FMA12795,en,Mesenteric lymph nodes
+FMA13362,en,Right lobe of liver
+FMA13363,en,Left lobe of liver
+FMA13364,en,Quadrate lobe of liver
+FMA13365,en,Caudate lobe of liver
+FMA14079,en,Round ligament of liver
+FMA14080,en,Ligamentum venosum
+FMA14331,en,Splenic vein
+FMA14331,pt,Veia esplênica
+FMA14332,en,Superior mesenteric vein
+FMA14333,en,Common iliac vein
+FMA14334,en,Renal vein
+FMA14334,pt,Veia renal
+FMA14480,en,Bare area of the liver
+FMA14517,en,Neck of pancreas
+FMA14518,en,Body of pancreas
+FMA14519,en,Tail of pancreas
+FMA14534,en,Accessory pancreatic duct
+FMA14539,en,Cystic duct
+FMA14541,en,Cecum
+FMA14541,pt,Ceco
+FMA14542,en,Appendix (anatomy)
+FMA14542,pt,Apêndice vermiforme
+FMA14544,en,Rectum
+FMA14544,pt,Reto
+FMA14545,en,Ascending colon
+FMA14545,pt,Cólon ascendente
+FMA14546,en,Transverse colon
+FMA14547,en,Descending colon
+FMA14547,pt,Cólon descendente
+FMA14548,en,Sigmoid colon
+FMA14548,pt,Sigmoide
+FMA14550,en,Hepatic flexure
+FMA14551,en,Splenic flexure
+FMA14650,pt,Omento
+FMA14667,en,Common bile duct
+FMA14667,pt,Ducto colédoco
+FMA14668,en,Common hepatic duct
+FMA14668,pt,Ducto hepático comum
+FMA14729,en,Vesicouterine pouch
+FMA14749,en,Superior mesenteric artery
+FMA14749,pt,Artéria mesentérica superior
+FMA14750,en,Inferior mesenteric artery
+FMA14750,pt,Artéria mesentérica inferior
+FMA14751,en,Renal artery
+FMA14751,pt,Artéria renal
+FMA14771,en,Common hepatic artery
+FMA14771,pt,Artéria hepática comum
+FMA14772,en,Hepatic artery proper
+FMA14772,pt,Artéria hepática própria
+FMA14773,en,Splenic artery
+FMA14773,pt,Artéria esplênica
+FMA14810,en,Middle colic artery
+FMA14810,pt,Artéria cólica média
+FMA14811,en,Right colic artery
+FMA14811,pt,Artéria cólica direita
+FMA14815,en,Ileocolic artery
+FMA14815,pt,Artéria ileocólica
+FMA14824,en,Marginal artery of the colon
+FMA14826,en,Left colic artery
+FMA14826,pt,Artéria cólica esquerda
+FMA14830,en,Sigmoid arteries
+FMA14830,pt,Artéria sigmóidea
+FMA14832,en,Superior rectal artery
+FMA14832,pt,Artéria retal superior
+FMA14835,en,Cystic artery
+FMA14835,pt,Artéria cística
+FMA14927,en,Duodenal cap
+FMA14966,en,Terminal ileum
+FMA15076,en,Ampulla of Vater
+FMA15076,pt,Ampola hepatopancreática
+FMA15077,en,Sphincter of Oddi
+FMA15077,pt,Esfíncter de Oddi
+FMA15391,en,Inferior mesenteric vein
+FMA15393,en,Superior rectal vein
+FMA15394,en,Left colic vein
+FMA15394,pt,Veia cólica esquerda
+FMA15403,en,Cystic vein
+FMA15403,pt,Veia cística
+FMA15406,en,Middle colic vein
+FMA15406,pt,Veia cólica média
+FMA15407,en,Right colic vein
+FMA15407,pt,Veia cólica direita
+FMA15408,en,Ileocolic vein
+FMA15408,pt,Veia ileocólica
+FMA15575,en,Renal pelvis
+FMA15575,pt,Pelve renal
+FMA15581,en,Renal cortex
+FMA15581,pt,Córtex renal
+FMA15610,en,Renal hilum
+FMA15610,pt,Hilo renal
+FMA15613,pt,Cálice maior
+FMA15622,en,Renal papilla
+FMA15622,pt,Papila renal
+FMA15758,en,Porta hepatis
+FMA15822,en,Coronary ligament
+FMA15823,en,Falciform ligament
+FMA15841,en,Splenic hilum
+FMA15857,en,Uncinate process of pancreas
+FMA15900,en,Bladder
+FMA15900,pt,Bexiga
+FMA15910,en,Trigone of urinary bladder
+FMA15910,pt,Trígono da bexiga
+FMA15973,en,Ileocecal valve
+FMA15973,pt,Esfíncter ileocecal
+FMA16202,en,Sacrum
+FMA16202,pt,Sacro
+FMA16516,en,Broad ligament of the uterus
+FMA16521,en,Hepatoduodenal ligament
+FMA16580,en,Hip bone
+FMA16580,pt,Osso do quadril
+FMA16585,en,Hip bone
+FMA16585,pt,Osso do quadril
+FMA16589,en,Ilium (bone)
+FMA16589,pt,Ílio
+FMA17558,en,Uterus
+FMA17558,pt,Útero
+FMA17561,en,Fundus (uterus)
+FMA17633,en,Renal column
+FMA17633,pt,Coluna de Bertin
+FMA17740,en,Cervix
+FMA17740,pt,Cérvix
+FMA18245,en,Fallopian tube
+FMA18245,pt,Trompas de Falópio
+FMA18305,en,Ampulla of Fallopian tube
+FMA18306,en,Isthmus of uterine tube
+FMA18307,en,Infundibulum of uterine tube
+FMA18820,en,Umbilical artery
+FMA18820,pt,Artéria umbilical
+FMA18829,en,Uterine artery
+FMA18829,pt,Artéria uterina
+FMA18884,en,Internal iliac vein
+FMA18884,pt,Veia ilíaca interna
+FMA18917,en,Internal pudendal veins
+FMA18917,pt,Veias pudendas internas
+FMA19111,en,Uterosacral ligament
+FMA19808,en,Mesosalpinx
+FMA19815,en,Mesovarium
+FMA19822,en,Suspensory ligament of ovary
+FMA19949,en,Vagina
+FMA19949,pt,Vagina
+FMA20229,en,Coccyx
+FMA20229,pt,Cóccix
+FMA20420,en,Round ligament of uterus
+FMA20420,pt,Ligamento redondo do útero
+FMA22430,en,Rectus femoris muscle
+FMA22430,pt,Músculo reto da coxa
+FMA23881,en,Human skeleton
+FMA23881,pt,Esqueleto humano
+FMA24018,en,Cortical bone
+FMA24019,en,Cancellous bone
+FMA24476,en,Tibia
+FMA24476,pt,Tíbia
+FMA24479,en,Fibula
+FMA24479,pt,Fíbula
+FMA24485,en,Patella
+FMA24485,pt,Patela
+FMA24974,en,Knee
+FMA24974,pt,Joelho
+FMA30316,en,Muscle
+FMA30316,pt,Músculo
+FMA32858,en,Medial condyle of femur
+FMA32858,pt,Côndilo medial do fêmur
+FMA32859,en,Lateral condyle of femur
+FMA32859,pt,Côndilo lateral do fêmur
+FMA43748,en,Intercondylar fossa of femur
+FMA43748,pt,Fossa intercondilar do fêmur
+FMA44581,en,Patellar tendon
+FMA44600,en,Medial collateral ligament
+FMA44600,pt,Ligamento colateral medial
+FMA44614,en,Anterior cruciate ligament
+FMA44614,pt,Ligamento cruzado anterior
+FMA44617,en,Posterior cruciate ligament
+FMA44617,pt,Ligamento cruzado posterior
+FMA45663,en,Female reproductive system
+FMA45663,pt,Aparelho reprodutor feminino
+FMA46900,en,Quadriceps tendon
+FMA49035,en,Superior rectus muscle
+FMA49035,pt,Músculo reto superior
+FMA49036,en,Inferior rectus muscle
+FMA49036,pt,Músculo reto inferior
+FMA49037,en,Medial rectus muscle
+FMA49037,pt,Músculo reto medial
+FMA49038,en,Lateral rectus muscle
+FMA49038,pt,Músculo reto lateral
+FMA49039,en,Superior oblique muscle
+FMA49039,pt,Músculo oblíquo superior
+FMA49040,en,Inferior oblique muscle
+FMA49040,pt,Músculo oblíquo inferior
+FMA49151,en,Ciliary muscle
+FMA49151,pt,Músculo ciliar
+FMA49184,en,Mouth
+FMA49184,pt,Boca
+FMA49868,en,Ophthalmic artery
+FMA49868,pt,Artéria oftálmica
+FMA49879,en,Central retinal artery
+FMA49879,pt,Artéria da retina central
+FMA50039,en,Right coronary artery
+FMA50039,pt,Artéria coronária direita
+FMA50040,en,Left coronary artery
+FMA50040,pt,Artéria coronária esquerda
+FMA50735,en,Portal vein
+FMA50735,pt,Veia porta hepática
+FMA50801,en,Human brain
+FMA50801,pt,Cérebro humano
+FMA50863,en,Optic nerve
+FMA50863,pt,Nervo óptico
+FMA51246,en,Superior ophthalmic vein
+FMA51247,en,Inferior ophthalmic vein
+FMA51799,en,Central retinal vein
+FMA51799,pt,Veia central da retina
+FMA54448,en,Human eye
+FMA54448,pt,Olho humano
+FMA54549,en,Palate
+FMA54549,pt,Palato
+FMA54640,en,Tongue
+FMA54640,pt,Língua
+FMA54645,en,Root of tongue
+FMA55021,en,Soft palate
+FMA55021,pt,Palato mole
+FMA55023,en,Hard palate
+FMA55023,pt,Palato duro
+FMA55093,en,Submandibular gland
+FMA55093,pt,Glândula submandibular
+FMA55097,en,Larynx
+FMA55097,pt,Laringe
+FMA55099,en,Thyroid cartilage
+FMA55099,pt,Cartilagem tireoide
+FMA55108,en,Laryngeal cartilages
+FMA55109,en,Arytenoid cartilage
+FMA55109,pt,Cartilagem aritenoide
+FMA55110,en,Corniculate cartilages
+FMA55422,en,Ovarian ligament
+FMA55675,en,Central nervous system
+FMA55675,pt,Sistema nervoso central
+FMA58235,en,Iris (anatomy)
+FMA58235,pt,Íris
+FMA58238,en,Cornea
+FMA58238,pt,Córnea
+FMA58241,en,Lens (vertebrate anatomy)
+FMA58241,pt,Cristalino
+FMA58252,en,Pupil
+FMA58252,pt,Pupila
+FMA58269,en,Sclera
+FMA58269,pt,Esclera
+FMA58295,en,Ciliary body
+FMA58295,pt,Corpo ciliar
+FMA58298,en,Choroid
+FMA58298,pt,Coroide
+FMA58301,en,Retina
+FMA58301,pt,Retina
+FMA58342,en,Corneal limbus
+FMA58342,pt,Corneal limbus
+FMA58486,en,Ciliary processes
+FMA58600,en,Ora serrata
+FMA58634,en,Optic disc
+FMA58658,en,Fovea centralis
+FMA58658,pt,Fóvea
+FMA59762,en,Gums
+FMA59762,pt,Gengiva
+FMA59785,en,Buccal mucosa
+FMA59790,en,Parotid gland
+FMA59790,pt,Glândula parótida
+FMA59791,en,Sublingual gland
+FMA59791,pt,Glândula sublingual
+FMA59822,en,Frenulum of lower lip
+FMA60088,en,Mammary gland
+FMA60088,pt,Glândula mamária
+FMA61817,en,Cerebral hemisphere
+FMA61817,pt,Hemisfério cerebral
+FMA61834,en,Putamen
+FMA61834,pt,Putâmen
+FMA61857,en,Superior frontal gyrus
+FMA61859,en,Middle frontal gyrus
+FMA61890,en,Subcallosal area
+FMA61893,en,Straight gyrus
+FMA61894,en,Precentral gyrus
+FMA61896,en,Postcentral gyrus
+FMA61896,pt,Giro pós-central
+FMA61900,en,Precuneus
+FMA61903,en,Cuneus
+FMA61903,pt,Cúneo
+FMA61904,en,Lingual gyrus
+FMA61905,en,Superior temporal gyrus
+FMA61905,pt,Giro temporal superior
+FMA61906,en,Middle temporal gyrus
+FMA61907,en,Inferior temporal gyrus
+FMA61924,en,Posterior cingulate cortex
+FMA61941,en,Optic radiation
+FMA61961,en,Anterior commissure
+FMA61961,pt,Comissura anterior
+FMA61965,en,Fornix (neuroanatomy)
+FMA61965,pt,Fórnix (cérebro)
+FMA61980,en,Triangular part of inferior frontal gyrus
+FMA62008,en,Hypothalamus
+FMA62008,pt,Hipotálamo
+FMA62033,en,Pineal gland
+FMA62033,pt,Glândula pineal
+FMA62045,en,Optic chiasm
+FMA62045,pt,Quiasma óptico
+FMA62046,en,Optic tract
+FMA62394,en,Cerebral peduncle
+FMA62394,pt,Pedúnculo cerebral
+FMA62403,en,Superior colliculus
+FMA62403,pt,Colículo superior
+FMA62404,en,Inferior colliculus
+FMA62404,pt,Colículo inferior
+FMA62407,en,Red nucleus
+FMA62407,pt,Núcleo rubro
+FMA62484,en,Piriform cortex
+FMA62484,pt,Córtex piriforme
+FMA62502,en,Isthmus of cingulate gyrus
+FMA66326,en,Pulmonary artery
+FMA66326,pt,Artéria pulmonar
+FMA66610,en,Renal capsule
+FMA66610,pt,Cápsula renal
+FMA66643,en,Pulmonary vein
+FMA66643,pt,Veia pulmonar
+FMA67611,en,Valve (mollusc)
+FMA67611,pt,Valva (molusco)
+FMA67771,en,Nipple
+FMA67771,pt,Mamilo
+FMA67947,en,Substantia nigra
+FMA67947,pt,Substância negra
+FMA70317,en,Umbilical vein
+FMA70317,pt,Veia umbilical
+FMA71108,en,Pontine tegmentum
+FMA72512,en,Pontine nuclei
+FMA72512,pt,Núcleos da ponte
+FMA74038,en,Hippocampal formation
+FMA74268,en,Renal medulla
+FMA74268,pt,Medula renal
+FMA74564,en,Planum temporale
+FMA74594,en,Lymphatic system
+FMA74594,pt,Sistema linfático
+FMA75394,en,Uterine vein
+FMA75394,pt,Veias uterinas
+FMA76928,en,Cerebellar vermis
+FMA76928,pt,Vérmis
+FMA77049,en,Ostium of uterine tube
+FMA77064,en,Cardinal ligament
+FMA77064,pt,Ligamento tranverso do colo
+FMA77168,en,Median sacral vein
+FMA77168,pt,Veia sacral mediana
+FMA77624,en,Olfactory bulb
+FMA77624,pt,Bulbo olfactório
+FMA77628,en,Anterior olfactory nucleus
+FMA78469,en,Fourth ventricle
+FMA78469,pt,Quarto ventrículo
+FMA80223,en,Amnion
+FMA80223,pt,Âmnion
+FMA86464,en,Corpus callosum
+FMA86464,pt,Corpo caloso
+FMA258870,en,Renal pyramids
+FMA284558,en,Renal calyx
+FMA284558,pt,Cálices
+FMA321896,en,Venae cavae
+FMA321896,pt,Veia cava
+UBERON0000002,en,Cervix
+UBERON0000002,pt,Cérvix
+UBERON0000052,en,Fornix (neuroanatomy)
+UBERON0000052,pt,Fórnix (cérebro)
+UBERON0000059,en,Large intestine
+UBERON0000059,pt,Intestino grosso
+UBERON0000165,en,Human mouth
+UBERON0000165,pt,Boca
+UBERON0000305,en,Amnion
+UBERON0000305,pt,Âmnion
+UBERON0000362,en,Renal medulla
+UBERON0000362,pt,Medula renal
+UBERON0000474,en,Female reproductive system
+UBERON0000474,pt,Aparelho reprodutor feminino
+UBERON0000569,en,Ileocecal valve
+UBERON0000569,pt,Esfíncter ileocecal
+UBERON0000935,en,Anterior commissure
+UBERON0000935,pt,Comissura anterior
+UBERON0000947,en,Aorta
+UBERON0000947,pt,Aorta
+UBERON0000948,en,Heart
+UBERON0000948,pt,Coração
+UBERON0000955,en,Brain
+UBERON0000955,pt,Cérebro
+UBERON0000959,en,Optic chiasm
+UBERON0000959,pt,Quiasma óptico
+UBERON0000970,en,Eye
+UBERON0000970,pt,Olho
+UBERON0000975,en,Sternum
+UBERON0000975,pt,Esterno
+UBERON0000995,en,Uterus
+UBERON0000995,pt,Útero
+UBERON0000996,en,Vagina
+UBERON0000996,pt,Vagina
+UBERON0001004,en,Respiratory system
+UBERON0001004,pt,Sistema respiratório
+UBERON0001007,en,Human digestive system
+UBERON0001007,pt,Aparelho digestivo
+UBERON0001008,en,Urinary system
+UBERON0001008,pt,Aparelho urinário
+UBERON0001009,en,Circulatory system
+UBERON0001009,pt,Sistema circulatório
+UBERON0001017,en,Central nervous system
+UBERON0001017,pt,Sistema nervoso central
+UBERON0001052,en,Rectum
+UBERON0001052,pt,Reto
+UBERON0001066,en,Intervertebral disc
+UBERON0001066,pt,Disco intervertebral
+UBERON0001069,en,Head of pancreas
+UBERON0001092,en,Atlas (anatomy)
+UBERON0001092,pt,Atlas (anatomia)
+UBERON0001093,en,Axis (anatomy)
+UBERON0001093,pt,Áxis
+UBERON0001114,en,Right lobe of liver
+UBERON0001115,en,Left lobe of liver
+UBERON0001116,en,Quadrate lobe of liver
+UBERON0001117,en,Caudate lobe of liver
+UBERON0001138,en,Superior mesenteric vein
+UBERON0001139,en,Common iliac vein
+UBERON0001140,en,Renal vein
+UBERON0001140,pt,Veia renal
+UBERON0001149,en,Bare area of the liver
+UBERON0001150,en,Body of pancreas
+UBERON0001151,en,Tail of pancreas
+UBERON0001152,en,Cystic duct
+UBERON0001153,en,Cecum
+UBERON0001153,pt,Ceco
+UBERON0001154,en,Appendix (anatomy)
+UBERON0001154,pt,Apêndice vermiforme
+UBERON0001156,en,Ascending colon
+UBERON0001156,pt,Cólon ascendente
+UBERON0001157,en,Transverse colon
+UBERON0001158,en,Descending colon
+UBERON0001158,pt,Cólon descendente
+UBERON0001159,en,Sigmoid colon
+UBERON0001159,pt,Sigmoide
+UBERON0001174,en,Common bile duct
+UBERON0001174,pt,Ducto colédoco
+UBERON0001175,en,Common hepatic duct
+UBERON0001175,pt,Ducto hepático comum
+UBERON0001182,en,Superior mesenteric artery
+UBERON0001182,pt,Artéria mesentérica superior
+UBERON0001183,en,Inferior mesenteric artery
+UBERON0001183,pt,Artéria mesentérica inferior
+UBERON0001184,en,Renal artery
+UBERON0001184,pt,Artéria renal
+UBERON0001194,en,Splenic artery
+UBERON0001194,pt,Artéria esplênica
+UBERON0001196,en,Middle colic artery
+UBERON0001196,pt,Artéria cólica média
+UBERON0001215,en,Inferior mesenteric vein
+UBERON0001218,en,Middle colic vein
+UBERON0001218,pt,Veia cólica média
+UBERON0001219,en,Ileocolic vein
+UBERON0001219,pt,Veia ileocólica
+UBERON0001224,en,Renal pelvis
+UBERON0001224,pt,Pelve renal
+UBERON0001225,en,Renal cortex
+UBERON0001225,pt,Córtex renal
+UBERON0001226,pt,Cálice maior
+UBERON0001227,en,Minor calyx
+UBERON0001227,pt,Cálice menor
+UBERON0001228,en,Renal papilla
+UBERON0001228,pt,Papila renal
+UBERON0001247,en,Falciform ligament
+UBERON0001248,en,Splenic hilum
+UBERON0001255,en,Bladder
+UBERON0001255,pt,Bexiga
+UBERON0001257,en,Trigone of urinary bladder
+UBERON0001257,pt,Trígono da bexiga
+UBERON0001264,en,Pancreas
+UBERON0001264,pt,Pâncreas
+UBERON0001270,en,Hip bone
+UBERON0001270,pt,Osso do quadril
+UBERON0001273,en,Ilium (bone)
+UBERON0001273,pt,Ílio
+UBERON0001284,en,Renal column
+UBERON0001284,pt,Coluna de Bertin
+UBERON0001310,en,Umbilical artery
+UBERON0001310,pt,Artéria umbilical
+UBERON0001317,en,Internal iliac vein
+UBERON0001317,pt,Veia ilíaca interna
+UBERON0001350,en,Coccyx
+UBERON0001350,pt,Cóccix
+UBERON0001439,en,Cortical bone
+UBERON0001496,en,Ascending aorta
+UBERON0001496,pt,Aorta ascendente
+UBERON0001508,en,Aortic arch
+UBERON0001508,pt,Arco aórtico
+UBERON0001514,en,Descending aorta
+UBERON0001514,pt,Aorta descendente
+UBERON0001529,en,Brachiocephalic artery
+UBERON0001529,pt,Tronco braquiocefálico
+UBERON0001619,en,Ophthalmic artery
+UBERON0001619,pt,Artéria oftálmica
+UBERON0001625,en,Right coronary artery
+UBERON0001625,pt,Artéria coronária direita
+UBERON0001626,en,Left coronary artery
+UBERON0001626,pt,Artéria coronária esquerda
+UBERON0001630,en,Muscle
+UBERON0001630,pt,Músculo
+UBERON0001639,en,Portal vein
+UBERON0001639,pt,Veia porta hepática
+UBERON0001716,en,Palate
+UBERON0001716,pt,Palato
+UBERON0001723,en,Tongue
+UBERON0001723,pt,Língua
+UBERON0001733,en,Soft palate
+UBERON0001733,pt,Palato mole
+UBERON0001736,en,Submandibular gland
+UBERON0001736,pt,Glândula submandibular
+UBERON0001737,en,Larynx
+UBERON0001737,pt,Laringe
+UBERON0001738,en,Thyroid cartilage
+UBERON0001738,pt,Cartilagem tireoide
+UBERON0001739,en,Laryngeal cartilages
+UBERON0001740,en,Arytenoid cartilage
+UBERON0001740,pt,Cartilagem aritenoide
+UBERON0001741,en,Corniculate cartilages
+UBERON0001828,en,Gums
+UBERON0001828,pt,Gengiva
+UBERON0001831,en,Parotid gland
+UBERON0001831,pt,Glândula parótida
+UBERON0001832,en,Sublingual gland
+UBERON0001832,pt,Glândula sublingual
+UBERON0001898,en,Hypothalamus
+UBERON0001898,pt,Hipotálamo
+UBERON0001905,en,Pineal gland
+UBERON0001905,pt,Glândula pineal
+UBERON0001908,en,Optic tract
+UBERON0001945,en,Superior colliculus
+UBERON0001945,pt,Colículo superior
+UBERON0001946,en,Inferior colliculus
+UBERON0001946,pt,Colículo inferior
+UBERON0001947,en,Red nucleus
+UBERON0001947,pt,Núcleo rubro
+UBERON0001987,en,Placenta
+UBERON0001987,pt,Placenta
+UBERON0002012,en,Pulmonary artery
+UBERON0002012,pt,Artéria pulmonar
+UBERON0002015,en,Renal capsule
+UBERON0002015,pt,Cápsula renal
+UBERON0002016,en,Pulmonary vein
+UBERON0002016,pt,Veia pulmonar
+UBERON0002038,en,Substantia nigra
+UBERON0002038,pt,Substância negra
+UBERON0002048,en,Lung
+UBERON0002048,pt,Pulmão
+UBERON0002066,en,Umbilical vein
+UBERON0002066,pt,Veia umbilical
+UBERON0002078,pt,Átrio direito
+UBERON0002079,pt,Átrio esquerdo
+UBERON0002080,pt,Ventrículo direito
+UBERON0002084,pt,Ventrículo esquerdo
+UBERON0002094,en,Interventricular septum
+UBERON0002094,pt,Septo interventricular
+UBERON0002097,en,Human skin
+UBERON0002097,pt,Pele
+UBERON0002106,en,Spleen
+UBERON0002106,pt,Baço
+UBERON0002107,en,Liver
+UBERON0002107,pt,Fígado
+UBERON0002108,en,Small intestine
+UBERON0002108,pt,Intestino delgado
+UBERON0002110,en,Gallbladder
+UBERON0002110,pt,Vesícula biliar
+UBERON0002113,en,Kidney (vertebrates)
+UBERON0002113,pt,Rim
+UBERON0002114,en,Duodenum
+UBERON0002114,pt,Duodeno
+UBERON0002115,en,Jejunum
+UBERON0002115,pt,Jejuno
+UBERON0002116,en,Ileum
+UBERON0002116,pt,Íleo
+UBERON0002134,en,Tricuspid valve
+UBERON0002134,pt,Válvula tricúspide
+UBERON0002135,en,Mitral valve
+UBERON0002135,pt,Válvula mitral
+UBERON0002137,en,Aortic valve
+UBERON0002137,pt,Válvula aórtica
+UBERON0002146,en,Pulmonary valve
+UBERON0002146,pt,Válvula pulmonar
+UBERON0002151,en,Pontine nuclei
+UBERON0002151,pt,Núcleos da ponte
+UBERON0002167,en,Right lung
+UBERON0002168,en,Left lung
+UBERON0002177,en,Right main bronchus
+UBERON0002182,en,Main bronchus
+UBERON0002184,en,Tertiary bronchus
+UBERON0002185,en,Bronchus
+UBERON0002185,pt,Brônquio
+UBERON0002240,en,Spinal cord
+UBERON0002240,pt,Medula espinhal
+UBERON0002264,en,Olfactory bulb
+UBERON0002264,pt,Bulbo olfactório
+UBERON0002266,en,Anterior olfactory nucleus
+UBERON0002331,en,Umbilical cord
+UBERON0002331,pt,Cordão umbilical
+UBERON0002336,en,Corpus callosum
+UBERON0002336,pt,Corpo caloso
+UBERON0002363,en,Dura mater
+UBERON0002363,pt,Dura-máter
+UBERON0002370,en,Thymus
+UBERON0002370,pt,Timo
+UBERON0002373,en,Palatine tonsil
+UBERON0002373,pt,Tonsila palatina
+UBERON0002375,en,Cricoid cartilage
+UBERON0002375,pt,Cartilagem cricoide
+UBERON0002412,en,Vertebra
+UBERON0002412,pt,Vértebra
+UBERON0002414,en,Lumbar vertebrae
+UBERON0002414,pt,Vértebra lombar
+UBERON0002421,en,Hippocampal formation
+UBERON0002422,en,Fourth ventricle
+UBERON0002422,pt,Quarto ventrículo
+UBERON0002465,en,Lymphatic system
+UBERON0002465,pt,Sistema linfático
+UBERON0002483,en,Cancellous bone
+UBERON0002494,en,Papillary muscle
+UBERON0002494,pt,Músculo papilar
+UBERON0002509,en,Mesenteric lymph nodes
+UBERON0002581,en,Postcentral gyrus
+UBERON0002581,pt,Giro pós-central
+UBERON0002623,en,Cerebral peduncle
+UBERON0002623,pt,Pedúnculo cerebral
+UBERON0002629,en,Triangular part of inferior frontal gyrus
+UBERON0002657,en,Posterior parahippocampal gyrus
+UBERON0002661,en,Superior frontal gyrus
+UBERON0002702,en,Middle frontal gyrus
+UBERON0002703,en,Precentral gyrus
+UBERON0002738,en,Isthmus of cingulate gyrus
+UBERON0002740,en,Posterior cingulate cortex
+UBERON0002751,en,Inferior temporal gyrus
+UBERON0002769,en,Superior temporal gyrus
+UBERON0002769,pt,Giro temporal superior
+UBERON0002771,en,Middle temporal gyrus
+UBERON0002911,en,Parietal operculum
+UBERON0002911,pt,Opérculo parietal
+UBERON0002943,en,Lingual gyrus
+UBERON0003020,en,Subcallosal area
+UBERON0003023,en,Pontine tegmentum
+UBERON0003126,en,Trachea
+UBERON0003126,pt,Traqueia
+UBERON0003216,en,Hard palate
+UBERON0003216,pt,Palato duro
+UBERON0003688,pt,Omento
+UBERON0003690,en,Sacrum
+UBERON0003690,pt,Sacro
+UBERON0003713,en,Splenic vein
+UBERON0003713,pt,Veia esplênica
+UBERON0003978,en,Valve (mollusc)
+UBERON0003978,pt,Valva (molusco)
+UBERON0004087,en,Venae cavae
+UBERON0004087,pt,Veia cava
+UBERON0004200,en,Renal pyramids
+UBERON0004671,en,Straight gyrus
+UBERON0004720,en,Cerebellar vermis
+UBERON0004720,pt,Vérmis
+UBERON0004725,en,Piriform cortex
+UBERON0004725,pt,Córtex piriforme
+UBERON0004913,en,Ampulla of Vater
+UBERON0004913,pt,Ampola hepatopancreática
+UBERON0005429,en,Accessory pancreatic duct
+UBERON0005436,en,Common hepatic artery
+UBERON0005436,pt,Artéria hepática comum
+UBERON0005438,en,Coronary sinus
+UBERON0005438,pt,Seio coronário
+UBERON0006092,en,Cuneus
+UBERON0006092,pt,Cúneo
+UBERON0006093,en,Precuneus
+UBERON0006517,en,Renal calyx
+UBERON0006517,pt,Cálices
+UBERON0006587,en,Ligamentum venosum
+UBERON0006588,en,Round ligament of liver
+UBERON0006679,en,Carina of trachea
+UBERON0006687,en,Median sacral vein
+UBERON0006687,pt,Veia sacral mediana
+UBERON0006956,en,Buccal mucosa
+UBERON0006958,en,Great cardiac vein
+UBERON0006958,pt,Veia cardíaca maior
+UBERON0007196,en,Tracheobronchial tree
+UBERON0008716,en,Renal hilum
+UBERON0008716,pt,Hilo renal
+UBERON0009687,en,Middle cardiac vein
+UBERON0010033,en,Root of tongue
+UBERON0010373,en,Uncinate process of pancreas
+UBERON0010427,en,Ciliary processes
+UBERON0011191,en,Ophthalmic veins
+UBERON0012332,en,Broad ligament of the uterus
+UBERON0012472,en,Hepatoduodenal ligament
+UBERON0013138,en,Coronary ligament
+UBERON0013644,en,Duodenal cap
+UBERON0014899,en,Anterolateral ligament
+UBERON0016913,en,Frenulum of lower lip
+UBERON0018252,en,Internal pudendal veins
+UBERON0018252,pt,Veias pudendas internas
+UBERON0022264,en,Optic radiation
+UBERON0022268,en,Planum temporale
+UBERON0022276,en,Splenic flexure
+UBERON0022277,en,Hepatic flexure
+UBERON0035040,en,Superior rectal artery
+UBERON0035040,pt,Artéria retal superior
+UBERON0035180,en,Sigmoid arteries
+UBERON0035180,pt,Artéria sigmóidea
+UBERON0035374,en,Small cardiac vein
+UBERON0035392,en,Cystic vein
+UBERON0035392,pt,Veia cística
+UBERON0035422,en,Circumflex branch of left coronary artery
+UBERON0039222,en,Cystic artery
+UBERON0039222,pt,Artéria cística
+UBERON2001553,en,Manubrium
+UBERON2001553,pt,Manúbrio

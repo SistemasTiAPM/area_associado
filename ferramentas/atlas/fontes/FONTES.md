@@ -1,9 +1,10 @@
-# Fontes do atlas de anatomia (ADR-0028, ADR-0029)
+# Fontes do atlas de anatomia (ADR-0028, ADR-0029, ADR-0031)
 
 Cópia fiel, com data e resumo, de tudo o que o pipeline (`../preparar.py`, `../converter.mjs`) lê de
 terceiros, mais a prova da licença de cada fonte **na data da captura**. Captura feita em
-**16/12/2026**. Os resumos sha256 estão em `SHA256SUMS` (conferidos pelo `preparar.py` antes de
-qualquer leitura) e, para o arquivo de malhas, em `malhas.json`.
+**16/12/2026**; a fonte do corpo feminino (seção 6) e a captura dela no Wikidata e na Wikipédia,
+em **18/12/2026**. Os resumos sha256 estão em `SHA256SUMS` (conferidos pelo `preparar.py` antes de
+qualquer leitura) e, para os arquivos de malhas, em `malhas.json` e `malhas-fem.json`.
 
 Nada aqui veio do EasyAnat nem de qualquer atlas comercial: só a ideia é comum.
 
@@ -27,7 +28,8 @@ Alterações feitas pela APM, a declarar junto do crédito: malhas agrupadas por
 simplificadas, convertidas para glTF e reorientadas; as cores são da APM.
 
 Limites conhecidos da fonte: só o corpo masculino; segmentação por imagem, sem revisão clínica
-formal; a citação do DBCLS não significa parceria nem endosso.
+formal; a citação do DBCLS não significa parceria nem endosso. O corpo feminino vem de outra fonte
+(seção 6).
 
 ## 2. Z-Anatomy — tabela de termos (só os nomes)
 
@@ -112,7 +114,84 @@ FMA. É conteúdo da APM: prevalece sobre a fonte aberta e sai marcado como revi
 link externo. Nasce vazio. Um nome corrigido entra em `termos-pt.json` e um texto em
 `descricoes-pt.json`, que são arquivos CC BY-SA 4.0: o que a APM puser ali sai sob a mesma licença.
 
-## 6. Como conferir e como recapturar
+## 6. HuBMAP Human Reference Atlas — corpo feminino (ADR-0031)
+
+| | |
+|---|---|
+| Conjunto | "3D Reference Organ Set for Female", **v1.10** (HuBMAP Human Reference Atlas, CCF 3D Reference Object Library) |
+| Autoras | Kristen Browne e Heidi Schlehlein (revisão: Bruce W. Herr II, Ellen M. Quardokus; coordenação: Katy Börner) |
+| Origem do corpo | Visible Human Female, da National Library of Medicine (Spitzer e Whitlock) |
+| Licença | **CC BY 4.0** (`hra/metadata.json`, campos `license`) |
+| DOI | `https://doi.org/10.48539/HBM637.DWBM.744` |
+| Página | `https://humanatlas.io/3d-reference-library` |
+| Malhas | `3d-vh-f-united.glb`, 374.505.632 bytes, sha256 em `malhas-fem.json` (**não versionado**: o `preparar.py` baixa de `cdn.humanatlas.io` e confere) |
+| Identificadores | `hra/crosswalk.csv` (nó do GLB → identificador FMA ou UBERON e rótulo em inglês; 875 linhas) |
+| Metadados e licença | `hra/metadata.json` (cópia do `metadata.json` da versão, com licença, citação e autoria) |
+| Árvore do GLB | `hra/arvore.json` — **extraída por nós** do bloco JSON do GLB (nome, filhos e triângulos de cada nó), para o pipeline montar nomes e textos sem baixar os 375 MB; com o GLB em mãos o `preparar.py` confere que é a dele |
+| Data da captura | 18/12/2026 |
+
+Citação pedida pela fonte:
+
+> Browne, Kristen, and Heidi Schlehlein. 2026. *3D Reference Organ Set for Female, v1.10*.
+> https://doi.org/10.48539/HBM637.DWBM.744.
+
+e, para o corpo de origem:
+
+> Spitzer, Victor M., and David G. Whitlock. 2002. "The Visible Human Dataset: The Anatomical
+> Platform for Human Simulation." *The Anatomical Record* 253 (2): 49–57.
+
+Alterações feitas pela APM, a declarar junto do crédito: peças agrupadas por sistema e por
+identificador, simplificadas e convertidas (só a geometria; cores, normais e materiais da fonte não
+entram); o cérebro e o linfonodo do conjunto ficam fora; identificadores corrigidos onde a fonte
+erra (abaixo); as cores são da APM.
+
+**O que o conjunto tem e o que não tem.** É um corpo **parcial**: pele, mamas, sistema genital
+(com placenta e cordão), sistema urinário, órgãos digestivos e boca, coração e vasos principais,
+pulmões e vias aéreas, olhos, baço, timo, medula espinal, coluna, esterno, pelve e joelhos. **Não
+tem** crânio, costelas, braços, mãos, pés nem nervos periféricos; de músculos, só os do olho e dois
+do joelho. A tela diz isso ao associado.
+
+**O que fica de fora, e por quê** (`../sistemas-feminino.json`, chave `fora`): o cérebro do
+conjunto (`Allen_brain`) vem do atlas do Allen Institute, de outra pessoa; o linfonodo
+(`Yao_lymph_node`) é um modelo genérico, ampliado e fora de posição. Nenhum dos dois é do Visible
+Human Female.
+
+**Correções ao crosswalk** (`../conteudo/correcoes-hra.json`). A fonte liga alguns nós ao
+identificador errado ou a um identificador genérico, e deixa uma peça (a sexta vértebra lombar) sem
+identificador; cada uma das 10 correções tem o motivo escrito e o identificador foi conferido no
+Wikidata e no serviço de ontologias do EMBL-EBI (OLS). O `crosswalk.csv` fica como veio. O
+`../relatorio-feminino.json` lista o que foi corrigido, o que herdou o identificador do nó acima e
+o que foi descartado.
+
+**Nomes e textos.** Seguem a regra do corpo masculino (seções 2 a 5), com a captura própria do
+Wikidata e da Wikipédia (`wikidata/*-fem.*`, `wikipedia/*-fem.json`, feita por
+`../capturar_wikipedia.py --corpo f`). O conjunto usa identificadores de duas ontologias: FMA
+(propriedade P1402 do Wikidata) e UBERON (P1554). Onde nenhuma fonte tem o nome em português, entra
+a **tradução do rótulo em inglês**, versionada em `../conteudo/nomes-en-pt.json` (uma entrada por
+identificador, com o rótulo traduzido: se o rótulo mudar, a tradução antiga é recusada), feita por
+modelo de linguagem em 18/12/2026 e **sem revisão humana**: a ficha marca o nome como "em revisão"
+e o relatório lista todos, para a área científica. A tabela de nomes do corpo feminino
+(`termos-pt-fem.json`) e os textos (`descricoes-pt-fem.json`) saem sob CC BY-SA 4.0, como os do
+masculino.
+
+O mesmo arquivo tem a seção `substituicoes`: nomes que as fontes dão **errados** (em francês ou em
+latim no campo do português da tabela do Z-Anatomy, erro de grafia, nome incompleto, identificador
+ligado a outra estrutura no Wikidata) e que saem, dando lugar à tradução do rótulo em inglês, também
+marcada "em revisão". Cada entrada guarda o nome que saiu, o motivo e se a correspondência com o
+termo vale (latim, apelidos e texto continuam) ou não. As tabelas das fontes ficam como vieram; a
+substituição vale só para o corpo feminino.
+
+**Números da geração de 18/12/2026** (`../relatorio-feminino.json`): 956 malhas na fonte, 290 fora
+do corpo (cérebro e linfonodo), 666 peças em **528 estruturas** e 91 grupos de navegação; 689
+identificadores consultados no Wikidata. Nome em português nas 528: 134 pela ponte TA2, 129 pelo
+nome na terminologia, 8 pelo Wikidata e 257 por tradução nossa (236 traduções e 44 substituições,
+contando os grupos). Texto em 498 (94,3 %): 166 do artigo em português, 50 do artigo em inglês
+traduzido, 282 do artigo do grupo; 30 sem texto.
+
+**A tabela TA2 do Z-Anatomy não foi recapturada** para o corpo feminino: usa-se a cópia de
+16/12/2026 (seção 2).
+
+## 7. Como conferir e como recapturar
 
 ```bash
 cd ferramentas/atlas/fontes
@@ -121,10 +200,17 @@ sha256sum -c SHA256SUMS          # todas as linhas devem terminar em "OK" ou "SU
 
 Recapturar uma fonte é decisão, não rotina: muda o conteúdo publicado e, no caso do Z-Anatomy, a
 licença. Ao recapturar: substituir os arquivos, refazer o `SHA256SUMS` (`sha256sum` de todos os
-arquivos das quatro pastas), atualizar as datas e o commit deste documento e do `malhas.json`,
+arquivos das pastas), atualizar as datas e o commit deste documento e do `malhas.json`,
 rodar o pipeline e comparar `../relatorio-nomes.json`, `../relatorio-textos.json` e
 `../relatorio-malhas.json` com os anteriores.
 
-A Wikipédia e os dois arquivos novos do Wikidata se recapturam com `../capturar_wikipedia.py`, que
-refaz as linhas deles no `SHA256SUMS`. O que mudar em inglês pede tradução nova antes de o pipeline
+Versão nova do conjunto do HuBMAP: atualizar `malhas-fem.json` (URL, sha256, bytes, versão),
+substituir `hra/crosswalk.csv` e `hra/metadata.json`, rodar `python3 -I ../preparar.py
+--gravar-arvore` (regrava `hra/arvore.json` e a linha dele no `SHA256SUMS`), refazer a captura com
+`../capturar_wikipedia.py --corpo f` e rever `../conteudo/correcoes-hra.json` e
+`../sistemas-feminino.json` contra a árvore nova; o `../relatorio-feminino.json` mostra o que mudou.
+
+A Wikipédia e os dois arquivos novos do Wikidata se recapturam com `../capturar_wikipedia.py`
+(corpo masculino) e `../capturar_wikipedia.py --corpo f` (corpo feminino), que refazem as linhas
+deles no `SHA256SUMS`. O que mudar em inglês pede tradução nova antes de o pipeline
 voltar a passar (`docs/ATLAS.md` §2.2).
