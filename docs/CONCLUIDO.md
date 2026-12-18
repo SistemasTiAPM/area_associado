@@ -30,6 +30,36 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Atlas: trocar de corpo mantém o que estava selecionado (ADR-0032)
+
+Pedido do William depois de testar o corpo feminino em produção: ter as duas opções de corpo sem retirar o que já
+está selecionado. Perguntado entre manter a seleção na troca ou mostrar os dois corpos ao mesmo tempo, escolheu a
+primeira. **Feito e testado; commit, push e deploy a pedido** (até lá, produção segue recomeçando a tela na troca).
+
+- **🎨 Vitrine — `frontend/src/atlas/correspondencia.ts` (novo) e `pages/Atlas.tsx`:** ao trocar pelo seletor, o
+  outro corpo abre com os sistemas correspondentes aos que estavam ligados (ossos → ossos e joelhos; artérias e
+  veias ↔ vasos; urinário e genital ↔ os dois do feminino; glândulas ↔ baço e timo; os de mesmo identificador,
+  direto); o que só um corpo tem (músculos; mamas, placenta) volta como estava na última vez naquele corpo, nesta
+  visita; a estrutura aberta continua aberta quando o identificador existe nos dois (111 existem). O que não pôde
+  acompanhar é dito sob o seletor e a leitores de tela. Quem não mexeu em nada abre o outro corpo no padrão dele.
+  O rádio marca na hora e a tela mostra "Carregando" enquanto o índice do outro corpo chega.
+- **🛡️ Sentinela — revisão:** o destino da troca é um endereço comum no fragmento (não vai ao servidor); a
+  lembrança por corpo fica só na memória da página (nada em `localStorage`); `atlas_corpo_trocar` continua levando
+  só o corpo de destino (testado: nem sistema nem estrutura); nenhuma chamada nova; `csp_check` conforme.
+- **Documentos:** ADR-0032 (muda só o item 7 da ADR-0031) e índice das ADRs; `docs/ATLAS.md` §4; `CLAUDE.md`.
+
+| Verificação | Resultado |
+|---|---|
+| `tsc -b`, ESLint | sem erro |
+| Vitest | **435 passaram** (12 novos: 10 da regra em `correspondencia.test.ts`, com os sistemas reais dos dois corpos; 2 da página: troca com seleção e ida e volta) |
+| Build `area-associado-teste:build` | ok; pedaço do atlas 701,46 kB (178,31 kB comprimido) |
+| e2e do atlas (1440 / 390 / 360), flag ligada, MySQL com 000–021 | **12 passaram**, 3 pulados: volta ao masculino com `#s=esqueleto,urogenital` e o aviso de "Mamas" e do útero; fêmur aberto no masculino continua aberto no feminino (`#c=f&e=FMA24475&s=esqueleto,reprodutor,mama,urinario,joelho`); três trocas registradas só com o corpo |
+
+- **Do teste, não da tela:** o cenário do endereço com o corpo feminino estourou os 30 s padrão uma vez no 360 px
+  (três cargas completas do atlas com o host carregado); ganhou prazo de 90 s e passou em 28,5 s.
+- **Não rodado de novo:** e2e completo com a flag desligada e pytest (nada do servidor mudou).
+- **Não conferido:** a troca em aparelho real.
+
 ## 2026-12-18 — Deploy `13b34bcf`: corpo feminino do atlas no ar (ADR-0031), com a `sql/021` aplicada
 
 A pedido do William. Cinco commits enviados ao GitHub (`c8c2cfb..13b34bc`): `dfe84d5` (medição de saída), `77155b6`

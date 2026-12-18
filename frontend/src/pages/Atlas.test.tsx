@@ -908,12 +908,11 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029, ADR-0031)', () => {
     expect(eventosDoAtlas(chamadas, 'atlas_corpo_trocar')).toEqual([]);
   });
 
-  it('trocar para o feminino: desmonta a cena, abre os sistemas padrão dele, avisa o que falta e registra só o corpo', async () => {
+  it('trocar para o feminino sem ter mexido em nada: desmonta a cena, abre os sistemas padrão dele, avisa o que falta e registra só o corpo', async () => {
     const usuario = userEvent.setup();
     const ativos = await fabricarAtivos({ feminino: true });
     const { chamadas } = await abrirAtlas(ativos);
     await esperarSistema('esqueleto');
-    await buscarEEscolher(usuario, 'femur', /Fêmur \(lado esquerdo\)/);
     const masculina = cenaAtual();
 
     const feminino = screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' });
@@ -931,7 +930,8 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029, ADR-0031)', () => {
         'A fonte aberta do corpo feminino não tem crânio, costelas, membros nem músculos. Para o corpo inteiro, use o masculino.',
       ),
     ).toBeInTheDocument();
-    // Sistemas e arquivos são os do corpo feminino; a seleção do masculino não vem junto.
+    // Sistemas e arquivos são os do corpo feminino; ninguém tinha escolhido nada, vale o padrão dele.
+    expect(screen.queryByText(/Sem correspondente/)).toBeNull();
     expect(screen.getByRole('checkbox', { name: /Ossos e articulações/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Sistema genital/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Placenta e cordão/ })).not.toBeChecked();
@@ -956,6 +956,82 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029, ADR-0031)', () => {
     const medicoes = eventosDoAtlas(chamadas, 'atlas_medicao').map((e) => e.detalhes as Record<string, unknown>);
     expect(medicoes.map((m) => m.corpo)).toEqual(['m']);
     expect(JSON.stringify(eventosDoAtlas(chamadas, 'atlas_corpo_trocar'))).not.toMatch(/FMA|UBERON|esqueleto/);
+  });
+
+  it('trocar com seleção (ADR-0032): os sistemas correspondentes e o que existe nos dois corpos acompanham; o resto é dito', async () => {
+    const usuario = userEvent.setup();
+    // Masculino com ossos e artérias ligados e o grupo "Corpo humano" aberto (a raiz existe nos dois corpos).
+    const { chamadas } = await abrirAtlas(await fabricarAtivos({ feminino: true }), undefined, `${ROTA}#e=FMA20394&s=arterias,esqueleto`);
+    await esperarSistema('esqueleto');
+    await esperarSistema('arterias');
+    expect(ficha().getByRole('heading', { level: 3, name: 'Corpo humano' })).toBeInTheDocument();
+
+    const feminino = screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' });
+    await usuario.click(feminino);
+    await waitFor(() => expect(simulacao.cenas).toHaveLength(2));
+    await esperarSistema('esqueleto');
+    await esperarSistema('reprodutor');
+    expect(feminino).toBeChecked();
+    expect(feminino).toHaveFocus();
+    // "Corpo humano" existe nos dois: continua aberto, agora com o que o corpo feminino tem.
+    expect(ficha().getByRole('heading', { level: 3, name: 'Corpo humano' })).toBeInTheDocument();
+    expect(screen.queryByText(/aponta para uma estrutura que não está no atlas/)).toBeNull();
+    // Ossos acompanham; as artérias não têm correspondente nesta publicação e isso é dito; o que só o
+    // feminino tem abre pelo padrão dele (sistema genital ligado, placenta desligada).
+    expect(screen.getByRole('checkbox', { name: /Ossos e articulações/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Sistema genital/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Placenta e cordão/ })).not.toBeChecked();
+    expect(screen.getByText('Sem correspondente no corpo feminino: Artérias.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Corpo feminino aberto: órgãos, mama, pelve e coluna. Sem correspondente no corpo feminino: Artérias.').closest('[role="status"]'),
+    ).not.toBeNull();
+    // A troca continua registrando só o corpo: nem os sistemas nem a estrutura que acompanharam.
+    expect(eventosDoAtlas(chamadas, 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }]);
+    expect(JSON.stringify(eventosDoAtlas(chamadas, 'atlas_corpo_trocar'))).not.toMatch(/FMA|UBERON|esqueleto|arterias/);
+  });
+
+  it('trocar com uma estrutura que o outro corpo não tem: avisa qual, e a ida e volta devolve o que só um corpo tem', async () => {
+    const usuario = userEvent.setup();
+    const { chamadas } = await abrirAtlas(await fabricarAtivos({ feminino: true }));
+    await esperarSistema('esqueleto');
+    await usuario.click(screen.getByRole('checkbox', { name: /Artérias/ }));
+    await esperarSistema('arterias');
+    await buscarEEscolher(usuario, 'femur', /Fêmur \(lado esquerdo\)/);
+
+    await usuario.click(screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' }));
+    await esperarSistema('reprodutor');
+    expect(ficha().queryByRole('heading', { level: 3 })).toBeNull();
+    expect(
+      screen.getByText(
+        'Sem correspondente no corpo feminino: Artérias. A estrutura que estava aberta (Fêmur (lado esquerdo)) não existe no corpo feminino.',
+      ),
+    ).toBeInTheDocument();
+    // Não é um endereço quebrado: o aviso de estrutura inexistente não aparece.
+    expect(screen.queryByText(/aponta para uma estrutura que não está no atlas/)).toBeNull();
+
+    // No feminino, liga a placenta; de volta ao masculino, as artérias (que só ele tem aqui) voltam ligadas.
+    await usuario.click(screen.getByRole('checkbox', { name: /Placenta e cordão/ }));
+    await esperarSistema('placenta');
+    await usuario.click(screen.getByRole('radio', { name: 'Masculino (corpo inteiro)' }));
+    await waitFor(() => expect(simulacao.cenas).toHaveLength(3));
+    await esperarSistema('arterias');
+    await esperarSistema('esqueleto');
+    expect(screen.getByRole('checkbox', { name: /Artérias/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked();
+    expect(screen.getByText('Sem correspondente no corpo masculino: Sistema genital, Placenta e cordão.')).toBeInTheDocument();
+    expect(screen.queryByText(/A estrutura que estava aberta/)).toBeNull();
+
+    // E outra vez ao feminino: a placenta, ligada na última vez, volta ligada.
+    await usuario.click(screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' }));
+    await waitFor(() => expect(simulacao.cenas).toHaveLength(4));
+    await esperarSistema('placenta');
+    expect(screen.getByRole('checkbox', { name: /Placenta e cordão/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Sistema genital/ })).toBeChecked();
+    // Nada foi baixado duas vezes, e a troca registrou só o corpo, três vezes.
+    for (const arquivo of ['manifesto.json', 'indice.json', 'indice-fem.json', 'termos-pt-fem.json']) {
+      expect(pedidosDe(chamadas, arquivo)).toHaveLength(1);
+    }
+    expect(eventosDoAtlas(chamadas, 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }, { corpo: 'm' }, { corpo: 'f' }]);
   });
 
   it('corpo feminino: busca, ficha com identificador UBERON, nome traduzido dito como tal e eventos com o corpo', async () => {

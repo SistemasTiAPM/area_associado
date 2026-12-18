@@ -243,6 +243,12 @@ o aviso do que falta; buscar "utero" e abrir a ficha; tocar em "Genitália inter
 "Isolar"; tocar numa estrutura no modelo; ligar "Placenta e cordão" (ficam ao lado do corpo, como na fonte);
 "Apontar erro"; voltar ao masculino pelo seletor.
 
+Troca de corpo com seleção (ADR-0032): ligar vários sistemas no masculino, abrir o fêmur e trocar para o
+feminino: os sistemas correspondentes vêm ligados (ossos trazem também "Joelhos"; artérias e veias viram "Vasos
+sanguíneos"), o fêmur continua aberto e um aviso sob o seletor diz o que não tem correspondente (ex.: Músculos).
+Voltar ao masculino: os músculos voltam ligados. Abrir o útero e trocar para o masculino: o aviso diz que a
+estrutura não existe ali.
+
 O endereço de uma estrutura é `https://minha.apm.org.br/area/atlas#e=FMA24475&s=esqueleto`: pode ser
 copiado e aberto por outro associado logado. No corpo feminino o endereço começa pelo corpo:
 `…/area/atlas#c=f&e=UBERON0000995&s=reprodutor`; sem `c`, vale o masculino. O trecho depois de `#` não é

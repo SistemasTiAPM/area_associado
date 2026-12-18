@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { ApiError } from '../api/client';
 import { COMENTARIO_APONTAMENTO_MAX, apontarErroAtlas, type TipoApontamento } from '../api/atlas';
 import { CenaAtlas, suporteWebgl, type Acabamento, type SuporteWebgl } from '../atlas/cena';
+import { destinoDaTroca } from '../atlas/correspondencia';
 import {
   ErroAtlas,
   abortado,
@@ -54,7 +55,9 @@ import '../styles/atlas.css';
  *
  * - Dois corpos (ADR-0031): o masculino, inteiro, e o feminino, parcial (o que a fonte aberta
  *   tem). Cada um tem índice, nomes, textos e malhas próprios; trocar de corpo desmonta a cena
- *   e abre a do outro. O corpo vai no fragmento da URL, com a estrutura e os sistemas.
+ *   e abre a do outro, levando o que estava selecionado: os sistemas correspondentes e a
+ *   estrutura aberta, quando existe nos dois (ADR-0032, `atlas/correspondencia.ts`). O corpo vai
+ *   no fragmento da URL, com a estrutura e os sistemas.
  * - Os dados são arquivos estáticos (`atlas/dados.ts`); a única chamada de API é o aviso de erro.
  * - Tudo o que o modelo 3D faz também se faz pela busca, pela lista e pelos botões: quem navega
  *   por teclado ou leitor de tela, ou está num aparelho sem WebGL 2, tem o mesmo conteúdo.
@@ -79,6 +82,8 @@ const ANUNCIO_CORPO: Record<IdCorpo, string> = {
   m: 'Corpo masculino aberto: corpo inteiro.',
   f: 'Corpo feminino aberto: órgãos, mama, pelve e coluna.',
 };
+/** Como o corpo é dito no meio de uma frase. */
+const NOME_CORPO: Record<IdCorpo, string> = { m: 'corpo masculino', f: 'corpo feminino' };
 const AVISO_CORPO_PARCIAL =
   'A fonte aberta do corpo feminino não tem crânio, costelas, membros nem músculos. Para o corpo inteiro, use o masculino.';
 const EXEMPLO_DE_BUSCA: Record<IdCorpo, string> = { m: 'Ex.: fêmur, aorta, bíceps', f: 'Ex.: útero, ovário, mama' };
@@ -145,6 +150,24 @@ function memoriaVazia(): Memoria {
   return { manifesto: null, indices: new Map(), textos: new Map() };
 }
 
+/** Índice de um corpo, baixado e conferido uma vez por visita. */
+async function indiceDoCorpo(guardado: Memoria, corpo: CorpoAtlas, sinal: AbortSignal): Promise<IndiceAtlas> {
+  const pronto = guardado.indices.get(corpo.id);
+  if (pronto !== undefined) return pronto;
+  const [indiceBruto, termosBruto] = await Promise.all([buscarJson(corpo.indice, sinal), buscarJson(corpo.termos, sinal)]);
+  const indice = montarIndice(indiceBruto, termosBruto, new Set(corpo.sistemas.map((sistema) => sistema.id)));
+  guardado.indices.set(corpo.id, indice);
+  return indice;
+}
+
+/** O que a troca de corpo não pôde levar, dito a quem trocou (ADR-0032). */
+function notaDaTroca(destino: IdCorpo, sistemasSemPar: readonly string[], estruturaPerdida: string | null): string {
+  const partes: string[] = [];
+  if (sistemasSemPar.length > 0) partes.push(`Sem correspondente no ${NOME_CORPO[destino]}: ${sistemasSemPar.join(', ')}.`);
+  if (estruturaPerdida !== null) partes.push(`A estrutura que estava aberta (${estruturaPerdida}) não existe no ${NOME_CORPO[destino]}.`);
+  return partes.join(' ');
+}
+
 type EstadoDescricoes = 'carregando' | 'indisponivel' | DescricoesAtlas;
 type EstadoSistema = 'baixando' | 'pronto' | 'erro';
 /** Por onde o associado chegou à ficha (vai ao analytics; a estrutura, não). */
@@ -180,9 +203,16 @@ export function PaginaAtlas() {
   const [descricoes, setDescricoes] = useState<EstadoDescricoes>('carregando');
   const [tentativa, setTentativa] = useState(0);
   const [anuncio, setAnuncio] = useState('');
+  /** O que a última troca pelo seletor não pôde levar; vale enquanto o corpo for o de destino dela. */
+  const [nota, setNota] = useState<{ corpo: IdCorpo; texto: string } | null>(null);
+  /** Corpo escolhido no seletor enquanto o destino é preparado (o endereço ainda é o do anterior). */
+  const [trocando, setTrocando] = useState<IdCorpo | null>(null);
   const memoria = useRef<Memoria>(memoriaVazia());
-  /** Corpo escolhido no seletor e ainda não anunciado (a chegada por endereço não é anunciada). */
-  const trocaPendente = useRef<IdCorpo | null>(null);
+  /** Troca pelo seletor ainda não anunciada (a chegada por endereço não é anunciada). */
+  const trocaPendente = useRef<{ corpo: IdCorpo; nota: string } | null>(null);
+  /** Sistemas ligados na última vez em cada corpo, nesta visita: ida e volta não perdem o que só um tem. */
+  const lembrados = useRef(new Map<IdCorpo, readonly string[]>());
+  const controleDaTroca = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controle = new AbortController();
@@ -194,19 +224,12 @@ export function PaginaAtlas() {
       guardado.manifesto = lido;
       // Corpo que o manifesto não tem (endereço adulterado, publicação só com um) cai no masculino.
       const corpo = corpoDoManifesto(lido, pedido);
-      let indice = guardado.indices.get(corpo.id);
-      if (indice === undefined) {
-        const [indiceBruto, termosBruto] = await Promise.all([
-          buscarJson(corpo.indice, controle.signal),
-          buscarJson(corpo.termos, controle.signal),
-        ]);
-        indice = montarIndice(indiceBruto, termosBruto, new Set(corpo.sistemas.map((sistema) => sistema.id)));
-        guardado.indices.set(corpo.id, indice);
-      }
+      const indice = await indiceDoCorpo(guardado, corpo, controle.signal);
       if (controle.signal.aborted) return;
       setManifesto(lido);
       setCarga({ fase: 'pronta', corpo, indice });
-      if (trocaPendente.current === corpo.id) setAnuncio(ANUNCIO_CORPO[corpo.id]);
+      const troca = trocaPendente.current;
+      if (troca?.corpo === corpo.id) setAnuncio([ANUNCIO_CORPO[corpo.id], troca.nota].filter(Boolean).join(' '));
       trocaPendente.current = null;
       // Os textos chegam depois e não seguram a tela: sem eles o atlas funciona, só sem a descrição.
       const textos = guardado.textos.get(corpo.id);
@@ -233,14 +256,60 @@ export function PaginaAtlas() {
   const corpos = manifesto?.corpos ?? [];
   const atual = manifesto === null ? pedido : corpoDoManifesto(manifesto, pedido).id;
 
-  const trocarCorpo = (corpo: IdCorpo) => {
-    if (corpo === atual) return;
-    trocaPendente.current = corpo;
+  // Qualquer navegação (a da própria troca, voltar, um link) encerra a troca em preparo.
+  useEffect(() => {
+    setTrocando(null);
+  }, [hash]);
+  useEffect(() => () => controleDaTroca.current?.abort(), []);
+
+  /**
+   * Troca pelo seletor (ADR-0032): o outro corpo abre com o que corresponde ao que estava
+   * selecionado. O endereço de destino só é montado depois de o índice do destino estar à mão,
+   * para a estrutura aberta acompanhar apenas quando existe lá.
+   */
+  const trocarCorpo = async (id: IdCorpo) => {
+    if (manifesto === null || id === atual || id === trocando) return;
+    const origem = corpoDoManifesto(manifesto, atual);
+    const destino = corpoDoManifesto(manifesto, id);
+    if (destino.id !== id) return;
+    controleDaTroca.current?.abort();
+    const controle = new AbortController();
+    controleDaTroca.current = controle;
+    setTrocando(id);
     setAnuncio('');
+    setNota(null);
     // Só o corpo de destino: nem a estrutura que estava aberta, nem o sistema.
-    registrar('atlas_corpo_trocar', corpo);
-    // Cada corpo tem estruturas e sistemas próprios: a troca não leva a seleção.
-    navegar(enderecoDoCorpo(corpo));
+    registrar('atlas_corpo_trocar', id);
+
+    const aqui = lerEndereco(hash, new Set(origem.sistemas.map((sistema) => sistema.id)));
+    if (aqui.sistemas === null) lembrados.current.delete(origem.id);
+    else lembrados.current.set(origem.id, aqui.sistemas);
+    let indiceDestino: IndiceAtlas | null = null;
+    if (aqui.no !== null) {
+      try {
+        indiceDestino = await indiceDoCorpo(memoria.current, destino, controle.signal);
+      } catch {
+        // Sem o índice do destino a estrutura não acompanha; a carga normal mostra o erro, se persistir.
+      }
+      if (controle.signal.aborted) return;
+    }
+    const levado = destinoDaTroca({ origem, destino, aqui, lembrados: lembrados.current.get(id) ?? null, indiceDestino });
+
+    const indiceOrigem = memoria.current.indices.get(origem.id);
+    const aberta = aqui.no === null || indiceOrigem === undefined ? undefined : noDe(indiceOrigem, aqui.no);
+    const nomes = new Map(origem.sistemas.map((sistema) => [sistema.id, sistema.nome]));
+    const texto = notaDaTroca(
+      id,
+      levado.semPar.map((sistema) => nomes.get(sistema) ?? sistema),
+      levado.perdeuNo && aberta !== undefined ? nomeCompleto(aberta) : null,
+    );
+    trocaPendente.current = { corpo: id, nota: texto };
+    setNota(texto === '' ? null : { corpo: id, texto });
+    navegar(
+      levado.sistemas === null
+        ? enderecoDoCorpo(id)
+        : montarEndereco(levado.no, new Set(levado.sistemas), destino.sistemas.map((sistema) => sistema.id), id),
+    );
   };
 
   let conteudo: ReactNode;
@@ -255,8 +324,8 @@ export function PaginaAtlas() {
         }}
       />
     );
-  } else if (carga.fase === 'carregando' || carga.corpo.id !== atual) {
-    // Entre a troca do endereço e o início da carga, o que está pronto ainda é do outro corpo.
+  } else if (carga.fase === 'carregando' || carga.corpo.id !== atual || trocando !== null) {
+    // Entre a escolha no seletor e o início da carga, o que está pronto ainda é do outro corpo.
     conteudo = <Skeleton variante="bloco" rotulo="Carregando o atlas…" />;
   } else {
     // A chave desmonta tudo o que é do corpo anterior (cena 3D, seleção, sistemas ligados).
@@ -277,8 +346,8 @@ export function PaginaAtlas() {
                     type="radio"
                     name="atlas-corpo"
                     value={corpo.id}
-                    checked={atual === corpo.id}
-                    onChange={() => trocarCorpo(corpo.id)}
+                    checked={(trocando ?? atual) === corpo.id}
+                    onChange={() => void trocarCorpo(corpo.id)}
                   />
                   <span>{ROTULO_CORPO[corpo.id]}</span>
                 </label>
@@ -286,6 +355,7 @@ export function PaginaAtlas() {
             </div>
           </fieldset>
           {atual === 'f' ? <p className="aviso atlas__aviso">{AVISO_CORPO_PARCIAL}</p> : null}
+          {nota !== null && nota.corpo === atual ? <p className="atlas__estado">{nota.texto}</p> : null}
           <p className="visualmente-oculto" role="status">
             {anuncio}
           </p>

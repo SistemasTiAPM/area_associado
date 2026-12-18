@@ -501,22 +501,47 @@ test('flag ligada: corpo feminino, do seletor ao aviso de erro, com endereço pr
   await semRolagemHorizontal(page);
   expect(await auditarNoTopo(page)).toEqual([]);
 
-  // Volta ao masculino pelo seletor: o endereço passa a dizer o corpo e a seleção não vai junto.
+  // Volta ao masculino pelo seletor (ADR-0032): o que estava selecionado acompanha. Os ossos seguem
+  // ligados e o sistema genital liga "urinário e genital"; as mamas não têm correspondente e o útero
+  // não existe no masculino: os dois fatos são ditos, sem o aviso de endereço quebrado.
   await masculino.click();
   await expect(page.getByText(AVISO_FEMININO)).toHaveCount(0);
   await expect(masculino).toBeChecked();
   await expect(page.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked({ timeout: 30_000 });
-  expect(fragmento(page)).toBe('#c=m');
+  await expect(page.getByRole('checkbox', { name: /Sistemas urinário e genital/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Músculos/ })).not.toBeChecked();
+  expect(fragmento(page)).toBe('#s=esqueleto,urogenital');
+  await expect(
+    page.getByText('Sem correspondente no corpo masculino: Mamas. A estrutura que estava aberta (Útero) não existe no corpo masculino.', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(/aponta para uma estrutura que não está no atlas/)).toHaveCount(0);
   await expect(page.locator('.atlas__ficha')).toHaveCount(0);
+
+  // Estrutura que existe nos dois corpos (o fêmur esquerdo) continua aberta na troca: no feminino
+  // ela fica em "Joelhos", que liga junto; as mamas, ligadas na última vez no feminino, voltam.
+  await busca.fill('femur');
+  await page.getByRole('option', { name: /Fêmur \(lado esquerdo\)/ }).first().click();
+  await expect(page.locator('.atlas__ficha').getByRole('heading', { level: 3, name: 'Fêmur' })).toBeFocused();
+  expect(fragmento(page)).toBe('#e=FMA24475&s=esqueleto,urogenital');
+  await feminino.click();
+  await expect(page.getByText(AVISO_FEMININO)).toBeVisible({ timeout: 30_000 });
+  await expect(feminino).toBeChecked();
+  await expect(page.locator('.atlas__ficha').getByRole('heading', { level: 3, name: 'Fêmur' })).toBeVisible({ timeout: 30_000 });
+  expect(fragmento(page)).toBe('#c=f&e=FMA24475&s=esqueleto,reprodutor,mama,urinario,joelho');
+  await expect(page.getByRole('checkbox', { name: /Joelhos/ })).toBeChecked();
+  await expect(page.getByText(/Sem correspondente|A estrutura que estava aberta/)).toHaveCount(0);
+  await expect(page.getByText('Baixando…')).toHaveCount(0, { timeout: 90_000 });
 
   // Uso: a troca de corpo só diz o corpo de destino, e nada do atlas leva estrutura nem termo buscado.
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-  await expect.poll(() => uso.filter((e) => e.acao === 'atlas_corpo_trocar').length, { timeout: 30_000 }).toBe(2);
-  expect(uso.filter((e) => e.acao === 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }, { corpo: 'm' }]);
+  await expect.poll(() => uso.filter((e) => e.acao === 'atlas_corpo_trocar').length, { timeout: 30_000 }).toBe(3);
+  expect(uso.filter((e) => e.acao === 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }, { corpo: 'm' }, { corpo: 'f' }]);
   const doAtlas = uso.filter((e) => e.acao.startsWith('atlas_'));
   expect(doAtlas.every((e) => e.detalhes?.corpo === 'm' || e.detalhes?.corpo === 'f')).toBe(true);
   expect(doAtlas.some((e) => e.acao === 'atlas_estrutura_ver' && e.detalhes?.corpo === 'f' && e.detalhes.sistema === 'reprodutor')).toBe(true);
-  expect(JSON.stringify(doAtlas)).not.toMatch(/FMA|UBERON|utero|útero/i);
+  expect(JSON.stringify(doAtlas)).not.toMatch(/FMA|UBERON|utero|útero|femur|fêmur/i);
   expect(pedidosComEstrutura).toEqual([]);
   expect(usoRecusado).toEqual([]);
   expect(errosDePagina).toEqual([]);
@@ -524,6 +549,8 @@ test('flag ligada: corpo feminino, do seletor ao aviso de erro, com endereço pr
 });
 
 test('flag ligada: endereço com o corpo feminino reabre no mesmo ponto e não confia em corpo desconhecido', async ({ page }) => {
+  // Três cargas completas do atlas (ir, recarregar duas vezes): o prazo padrão de 30 s fica justo num host carregado.
+  test.setTimeout(90_000);
   const violacoes = await vigiarCsp(page);
   const pedidos = vigiarAtivos(page);
   await entrar(page, 'Efetivo', '/area');

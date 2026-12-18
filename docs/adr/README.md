@@ -42,7 +42,8 @@ Pendências referenciadas (P-xx) estão no plano de implementação; as regras c
 | [ADR-0028](0028-atlas-de-anatomia.md) | Atlas de anatomia 3D próprio (fora da spec v2): dados abertos (BodyParts3D, tabela de termos do Z-Anatomy, Wikidata), ativos estáticos, CSP inalterada; prova de conceito | Aceita (prova de conceito) | 2026-12-16 |
 | [ADR-0029](0029-atlas-v1.md) | Atlas de anatomia, v1: texto descritivo da Wikipédia, navegação entre estruturas, endereço da estrutura no fragmento, apontamento de erro e item de menu | Aceita (abertura a todos depende da P-91) | 2026-12-17 |
 | [ADR-0030](0030-celular-sem-barra-inferior.md) | No celular, a navegação é só o menu lateral (sem barra inferior) | Aceita | 2026-12-18 |
-| [ADR-0031](0031-atlas-corpo-feminino-parcial.md) | Atlas de anatomia: corpo feminino parcial, de fonte aberta (HuBMAP), como segundo corpo no mesmo atlas | Aceita | 2026-12-18 |
+| [ADR-0031](0031-atlas-corpo-feminino-parcial.md) | Atlas de anatomia: corpo feminino parcial, de fonte aberta (HuBMAP), como segundo corpo no mesmo atlas | Aceita (o item 7, sobre a troca de corpo, foi mudado pela ADR-0032) | 2026-12-18 |
+| [ADR-0032](0032-atlas-troca-de-corpo-mantem-selecao.md) | Atlas de anatomia: trocar de corpo mantém o que estava selecionado (sistemas correspondentes e a estrutura que existe nos dois) | Aceita | 2026-12-18 |
 
 ## Mapa de dependências
 

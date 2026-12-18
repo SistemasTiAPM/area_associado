@@ -71,9 +71,10 @@ export function montarEndereco(
 }
 
 /**
- * Endereço de entrada num corpo, sem estrutura nem sistemas (cada corpo tem os seus): a página
- * abre com os sistemas padrão dele. O masculino também leva `c`, para a troca ficar no fragmento
- * e não parecer uma mudança de página ao shell.
+ * Endereço de entrada num corpo, sem estrutura nem sistemas: a página abre com os sistemas padrão
+ * dele. É o destino da troca de corpo de quem não tinha escolhido nada; quem tinha vai para o
+ * endereço que `correspondencia.ts` monta (ADR-0032). O masculino também leva `c`, para a troca
+ * ficar no fragmento e não parecer uma mudança de página ao shell.
  */
 export function enderecoDoCorpo(corpo: IdCorpo): string {
   return `/atlas#c=${corpo}`;
