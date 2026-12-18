@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router';
 import { ApiError } from '../api/client';
 import { COMENTARIO_APONTAMENTO_MAX, apontarErroAtlas, type TipoApontamento } from '../api/atlas';
@@ -9,13 +9,16 @@ import {
   buscarJson,
   buscarMalha,
   buscarManifesto,
+  corpoDoManifesto,
   type CodigoErroAtlas,
+  type CorpoAtlas,
+  type IdCorpo,
   type Manifesto,
   type NivelAtlas,
   type SistemaAtlas,
 } from '../atlas/dados';
 import { montarDescricoes, type Descricao, type DescricoesAtlas } from '../atlas/descricoes';
-import { lerEndereco, montarEndereco } from '../atlas/endereco';
+import { enderecoDoCorpo, lerCorpoDoEndereco, lerEndereco, montarEndereco } from '../atlas/endereco';
 import {
   alternar,
   buscar,
@@ -45,10 +48,13 @@ import { useToast } from '../state/ToastContext';
 import '../styles/atlas.css';
 
 /**
- * Atlas de anatomia 3D (ADR-0028, ADR-0029; iniciativa fora da spec v2).
- * Corpo inteiro por sistemas, com busca, ficha de cada estrutura (nomes, onde fica, o que contém
- * e um texto descritivo), navegação entre estruturas e aviso de erro.
+ * Atlas de anatomia 3D (ADR-0028, ADR-0029, ADR-0031; iniciativa fora da spec v2).
+ * Corpo por sistemas, com busca, ficha de cada estrutura (nomes, onde fica, o que contém e um
+ * texto descritivo), navegação entre estruturas e aviso de erro.
  *
+ * - Dois corpos (ADR-0031): o masculino, inteiro, e o feminino, parcial (o que a fonte aberta
+ *   tem). Cada um tem índice, nomes, textos e malhas próprios; trocar de corpo desmonta a cena
+ *   e abre a do outro. O corpo vai no fragmento da URL, com a estrutura e os sistemas.
  * - Os dados são arquivos estáticos (`atlas/dados.ts`); a única chamada de API é o aviso de erro.
  * - Tudo o que o modelo 3D faz também se faz pela busca, pela lista e pelos botões: quem navega
  *   por teclado ou leitor de tela, ou está num aparelho sem WebGL 2, tem o mesmo conteúdo.
@@ -61,9 +67,26 @@ import '../styles/atlas.css';
  *   (`atlas/medicao.ts`).
  */
 
-const SISTEMA_INICIAL = 'esqueleto';
 /** O endereço dos termos do BodyParts3D vai como texto: o host não está na allowlist de links. */
 const URL_LICENCA_MALHAS = 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html';
+/** Licença das malhas do corpo feminino (HuBMAP): host da allowlist, vai como link. */
+const URL_CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
+const ROTULO_CORPO: Record<IdCorpo, string> = {
+  m: 'Masculino (corpo inteiro)',
+  f: 'Feminino (órgãos, mama, pelve e coluna)',
+};
+const ANUNCIO_CORPO: Record<IdCorpo, string> = {
+  m: 'Corpo masculino aberto: corpo inteiro.',
+  f: 'Corpo feminino aberto: órgãos, mama, pelve e coluna.',
+};
+const AVISO_CORPO_PARCIAL =
+  'A fonte aberta do corpo feminino não tem crânio, costelas, membros nem músculos. Para o corpo inteiro, use o masculino.';
+const EXEMPLO_DE_BUSCA: Record<IdCorpo, string> = { m: 'Ex.: fêmur, aorta, bíceps', f: 'Ex.: útero, ovário, mama' };
+/** O que precisa ser dito de um sistema antes de ligá-lo, por corpo. */
+const NOTA_DE_SISTEMA: Record<IdCorpo, Readonly<Record<string, string>>> = {
+  m: {},
+  f: { placenta: 'No conjunto de origem, a placenta e o cordão umbilical ficam ao lado do corpo, não dentro do útero.' },
+};
 const ROTA_ANALYTICS = '/area/atlas';
 const MS_ARRASTO_PARA_MEDIR = 3000;
 const INTERVALO_MEDICAO_MS = 1000;
@@ -92,6 +115,7 @@ const ORIGEM_NOME: Record<NonNullable<No['fonte']>, string> = {
   ponte: 'Terminologia anatômica (TA2), tradução em revisão',
   nome: 'Terminologia anatômica (TA2), por correspondência do nome; tradução em revisão',
   wikidata: 'Wikidata',
+  traducao: 'Tradução do nome em inglês da fonte, em revisão',
   apm: 'Revisto pela APM',
 };
 
@@ -108,7 +132,18 @@ const TIPOS_APONTAMENTO: readonly { tipo: TipoApontamento; rotulo: string }[] = 
 type Carga =
   | { fase: 'carregando' }
   | { fase: 'erro'; codigo: CodigoErroAtlas }
-  | { fase: 'pronta'; manifesto: Manifesto; indice: IndiceAtlas };
+  | { fase: 'pronta'; corpo: CorpoAtlas; indice: IndiceAtlas };
+
+/** O que já foi baixado e conferido nesta visita: voltar a um corpo não baixa nem confere de novo. */
+interface Memoria {
+  manifesto: Manifesto | null;
+  indices: Map<IdCorpo, IndiceAtlas>;
+  textos: Map<IdCorpo, DescricoesAtlas>;
+}
+
+function memoriaVazia(): Memoria {
+  return { manifesto: null, indices: new Map(), textos: new Map() };
+}
 
 type EstadoDescricoes = 'carregando' | 'indisponivel' | DescricoesAtlas;
 type EstadoSistema = 'baixando' | 'pronto' | 'erro';
@@ -127,32 +162,63 @@ function movimentoPermitido(): boolean {
   return !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
-function registrar(acao: 'atlas_estrutura_ver' | 'atlas_buscar' | 'atlas_sistema_alternar', detalhes: Record<string, ValorDetalhe>) {
-  registrarUso({ acao, entidade: 'rota', entidade_id: ROTA_ANALYTICS, detalhes });
+/** O corpo acompanha toda ação do atlas: o mesmo sistema existe nos dois (ADR-0031). */
+function registrar(
+  acao: 'atlas_estrutura_ver' | 'atlas_buscar' | 'atlas_sistema_alternar' | 'atlas_corpo_trocar',
+  corpo: IdCorpo,
+  detalhes: Record<string, ValorDetalhe> = {},
+) {
+  registrarUso({ acao, entidade: 'rota', entidade_id: ROTA_ANALYTICS, detalhes: { ...detalhes, corpo } });
 }
 
 export function PaginaAtlas() {
+  const { hash } = useLocation();
+  const navegar = useNavegarSeguro();
+  const pedido = lerCorpoDoEndereco(hash);
+  const [manifesto, setManifesto] = useState<Manifesto | null>(null);
   const [carga, setCarga] = useState<Carga>({ fase: 'carregando' });
   const [descricoes, setDescricoes] = useState<EstadoDescricoes>('carregando');
   const [tentativa, setTentativa] = useState(0);
+  const [anuncio, setAnuncio] = useState('');
+  const memoria = useRef<Memoria>(memoriaVazia());
+  /** Corpo escolhido no seletor e ainda não anunciado (a chegada por endereço não é anunciada). */
+  const trocaPendente = useRef<IdCorpo | null>(null);
 
   useEffect(() => {
     const controle = new AbortController();
+    const guardado = memoria.current;
     setCarga({ fase: 'carregando' });
     setDescricoes('carregando');
     (async () => {
-      const manifesto = await buscarManifesto(controle.signal);
-      const [indiceBruto, termosBruto] = await Promise.all([
-        buscarJson(manifesto.indice, controle.signal),
-        buscarJson(manifesto.termos, controle.signal),
-      ]);
-      const indice = montarIndice(indiceBruto, termosBruto, new Set(manifesto.sistemas.map((s) => s.id)));
+      const lido = guardado.manifesto ?? (await buscarManifesto(controle.signal));
+      guardado.manifesto = lido;
+      // Corpo que o manifesto não tem (endereço adulterado, publicação só com um) cai no masculino.
+      const corpo = corpoDoManifesto(lido, pedido);
+      let indice = guardado.indices.get(corpo.id);
+      if (indice === undefined) {
+        const [indiceBruto, termosBruto] = await Promise.all([
+          buscarJson(corpo.indice, controle.signal),
+          buscarJson(corpo.termos, controle.signal),
+        ]);
+        indice = montarIndice(indiceBruto, termosBruto, new Set(corpo.sistemas.map((sistema) => sistema.id)));
+        guardado.indices.set(corpo.id, indice);
+      }
       if (controle.signal.aborted) return;
-      setCarga({ fase: 'pronta', manifesto, indice });
+      setManifesto(lido);
+      setCarga({ fase: 'pronta', corpo, indice });
+      if (trocaPendente.current === corpo.id) setAnuncio(ANUNCIO_CORPO[corpo.id]);
+      trocaPendente.current = null;
       // Os textos chegam depois e não seguram a tela: sem eles o atlas funciona, só sem a descrição.
-      buscarJson(manifesto.descricoes, controle.signal)
+      const textos = guardado.textos.get(corpo.id);
+      if (textos !== undefined) {
+        setDescricoes(textos);
+        return;
+      }
+      buscarJson(corpo.descricoes, controle.signal)
         .then((bruto) => {
-          if (!controle.signal.aborted) setDescricoes(montarDescricoes(bruto));
+          const montados = montarDescricoes(bruto);
+          guardado.textos.set(corpo.id, montados);
+          if (!controle.signal.aborted) setDescricoes(montados);
         })
         .catch((falha: unknown) => {
           if (!abortado(falha) && !controle.signal.aborted) setDescricoes('indisponivel');
@@ -162,22 +228,75 @@ export function PaginaAtlas() {
       setCarga({ fase: 'erro', codigo: falha instanceof ErroAtlas ? falha.codigo : 'rede' });
     });
     return () => controle.abort();
-  }, [tentativa]);
+  }, [tentativa, pedido]);
 
-  if (carga.fase === 'carregando') return <Skeleton variante="bloco" rotulo="Carregando o atlas…" />;
+  const corpos = manifesto?.corpos ?? [];
+  const atual = manifesto === null ? pedido : corpoDoManifesto(manifesto, pedido).id;
+
+  const trocarCorpo = (corpo: IdCorpo) => {
+    if (corpo === atual) return;
+    trocaPendente.current = corpo;
+    setAnuncio('');
+    // Só o corpo de destino: nem a estrutura que estava aberta, nem o sistema.
+    registrar('atlas_corpo_trocar', corpo);
+    // Cada corpo tem estruturas e sistemas próprios: a troca não leva a seleção.
+    navegar(enderecoDoCorpo(corpo));
+  };
+
+  let conteudo: ReactNode;
   if (carga.fase === 'erro') {
-    return (
+    conteudo = (
       <EstadoErro
         titulo="Não conseguimos abrir o atlas"
         mensagem={MENSAGENS_ERRO[carga.codigo]}
-        aoTentarNovamente={() => setTentativa((n) => n + 1)}
+        aoTentarNovamente={() => {
+          memoria.current = memoriaVazia();
+          setTentativa((n) => n + 1);
+        }}
       />
     );
+  } else if (carga.fase === 'carregando' || carga.corpo.id !== atual) {
+    // Entre a troca do endereço e o início da carga, o que está pronto ainda é do outro corpo.
+    conteudo = <Skeleton variante="bloco" rotulo="Carregando o atlas…" />;
+  } else {
+    // A chave desmonta tudo o que é do corpo anterior (cena 3D, seleção, sistemas ligados).
+    conteudo = <Atlas key={carga.corpo.id} manifesto={carga.corpo} indice={carga.indice} descricoes={descricoes} />;
   }
-  return <Atlas manifesto={carga.manifesto} indice={carga.indice} descricoes={descricoes} />;
+
+  return (
+    <div className="atlas">
+      <p className="aviso atlas__aviso">Conteúdo para estudo. Não orienta conduta. Nomes e textos em revisão.</p>
+      {corpos.length > 1 ? (
+        <section className="cartao atlas__bloco atlas__bloco--corpo">
+          <fieldset className="atlas__niveis">
+            <legend className="atlas__titulo-bloco">Corpo</legend>
+            <div className="atlas__opcoes-corpo">
+              {corpos.map((corpo) => (
+                <label key={corpo.id} className="atlas__nivel">
+                  <input
+                    type="radio"
+                    name="atlas-corpo"
+                    value={corpo.id}
+                    checked={atual === corpo.id}
+                    onChange={() => trocarCorpo(corpo.id)}
+                  />
+                  <span>{ROTULO_CORPO[corpo.id]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {atual === 'f' ? <p className="aviso atlas__aviso">{AVISO_CORPO_PARCIAL}</p> : null}
+          <p className="visualmente-oculto" role="status">
+            {anuncio}
+          </p>
+        </section>
+      ) : null}
+      {conteudo}
+    </div>
+  );
 }
 
-function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice: IndiceAtlas; descricoes: EstadoDescricoes }) {
+function Atlas({ manifesto, indice, descricoes }: { manifesto: CorpoAtlas; indice: IndiceAtlas; descricoes: EstadoDescricoes }) {
   const suporte: SuporteWebgl = useMemo(suporteWebgl, []);
   const aparelho = useMemo(aparelhoAtual, []);
   const { hash } = useLocation();
@@ -219,6 +338,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
   const idTitulo = useId();
   const idFicha = useId();
 
+  const corpo = manifesto.id;
   const ordemSistemas = useMemo(() => manifesto.sistemas.map((s) => s.id), [manifesto]);
   const idsDeSistema = useMemo(() => new Set(ordemSistemas), [ordemSistemas]);
   const nomesDeSistema = useMemo(() => new Map(manifesto.sistemas.map((s) => [s.id, s.nome])), [manifesto]);
@@ -228,8 +348,10 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
   const endereco = useMemo(() => lerEndereco(hash, idsDeSistema), [hash, idsDeSistema]);
   const ligados: ReadonlySet<string> = useMemo(() => {
     if (endereco.sistemas !== null) return new Set(endereco.sistemas);
-    return new Set(idsDeSistema.has(SISTEMA_INICIAL) ? [SISTEMA_INICIAL] : ordemSistemas.slice(0, 1));
-  }, [endereco.sistemas, idsDeSistema, ordemSistemas]);
+    // O endereço não diz: valem os sistemas padrão do corpo (manifesto); sem nenhum válido, o primeiro.
+    const padrao = manifesto.padrao.filter((id) => idsDeSistema.has(id));
+    return new Set(padrao.length > 0 ? padrao : ordemSistemas.slice(0, 1));
+  }, [endereco.sistemas, idsDeSistema, manifesto, ordemSistemas]);
   const selecionado = endereco.no === null ? undefined : noDe(indice, endereco.no);
   const idSelecionado = selecionado?.id ?? null;
   const naoEncontrado = endereco.no !== null && selecionado === undefined;
@@ -238,9 +360,9 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
 
   const ir = useCallback(
     (no: string | null, sistemas: ReadonlySet<string>, substituir: boolean) => {
-      navegar(montarEndereco(no, sistemas, ordemSistemas), { replace: substituir });
+      navegar(montarEndereco(no, sistemas, ordemSistemas, corpo), { replace: substituir });
     },
-    [navegar, ordemSistemas],
+    [navegar, ordemSistemas, corpo],
   );
 
   const destacadas = useMemo(
@@ -281,7 +403,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
       const triangulosMil = comModelo ? Math.round(atual.triangulos() / 1000) : 0;
       const anterior = ultimaMedicao.current;
       if (!cabeMedicao(anterior, medicoesEnviadas.current, { triangulosMil, perdas: perdas.current }, aoSair)) return false;
-      const detalhes: Record<string, ValorDetalhe> = { classe: aparelho.classe, webgl: suporte };
+      const detalhes: Record<string, ValorDetalhe> = { classe: aparelho.classe, webgl: suporte, corpo };
       let ms = 0;
       let quadros = 0;
       if (comModelo && msPrimeiroQuadro.current !== null) {
@@ -302,7 +424,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
       registrarUso({ acao: 'atlas_medicao', entidade: 'rota', entidade_id: ROTA_ANALYTICS, detalhes });
       return true;
     },
-    [aparelho, suporte],
+    [aparelho, suporte, corpo],
   );
 
   // ------------------------------------------------------------ seleção
@@ -318,7 +440,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
       if (no.especie === 'estrutura') setOcultas((atuais) => (atuais.has(id) ? alternar(atuais, id, false) : atuais));
       // Sai do "mostrando só" quando a escolha nova não faz parte do que estava isolado.
       setIsolado((atual) => (atual !== null && atual !== id && !estruturasDe(indice, atual).has(id) ? null : atual));
-      registrar('atlas_estrutura_ver', { sistema: no.especie === 'estrutura' ? no.sistema : 'conceito', origem });
+      registrar('atlas_estrutura_ver', corpo, { sistema: no.especie === 'estrutura' ? no.sistema : 'conceito', origem });
       if (origem !== 'modelo') {
         // Quem tocou no modelo já está olhando para a estrutura: a câmera e o foco ficam onde estão.
         focoPendente.current = id;
@@ -333,7 +455,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
         focarFicha.current = false;
       }
     },
-    [indice, ligados, idSelecionado, ir],
+    [indice, ligados, idSelecionado, ir, corpo],
   );
 
   // A cena guarda os retornos de chamada de quando foi criada: aqui eles sempre veem o estado atual.
@@ -345,7 +467,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
   // Chegou por um endereço que já aponta uma estrutura: conta como abertura por link, uma vez.
   useEffect(() => {
     const no = endereco.no === null ? undefined : noDe(indice, endereco.no);
-    if (no) registrar('atlas_estrutura_ver', { sistema: no.especie === 'estrutura' ? no.sistema : 'conceito', origem: 'link' });
+    if (no) registrar('atlas_estrutura_ver', corpo, { sistema: no.especie === 'estrutura' ? no.sistema : 'conceito', origem: 'link' });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só na chegada à página
   }, []);
 
@@ -585,13 +707,16 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
     [achados, nomesDeSistema],
   );
 
-  const registrarBusca = useCallback((texto: string, resultados: number) => {
-    const termo = texto.trim();
-    if (termo.length < 2 || buscaRegistrada.current === termo) return;
-    buscaRegistrada.current = termo;
-    // Só a contagem: o termo buscado diz o que a pessoa procura e não é registrado.
-    registrar('atlas_buscar', { resultados: Math.min(resultados, 64) });
-  }, []);
+  const registrarBusca = useCallback(
+    (texto: string, resultados: number) => {
+      const termo = texto.trim();
+      if (termo.length < 2 || buscaRegistrada.current === termo) return;
+      buscaRegistrada.current = termo;
+      // Só a contagem: o termo buscado diz o que a pessoa procura e não é registrado.
+      registrar('atlas_buscar', corpo, { resultados: Math.min(resultados, 64) });
+    },
+    [corpo],
+  );
 
   useEffect(() => {
     if (consulta.trim().length < 2) return;
@@ -601,7 +726,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
 
   // ------------------------------------------------------------ ações
   const alternarSistema = (sistema: SistemaAtlas, ligar: boolean) => {
-    registrar('atlas_sistema_alternar', { sistema: sistema.id, estado: ligar ? 'ligado' : 'desligado' });
+    registrar('atlas_sistema_alternar', corpo, { sistema: sistema.id, estado: ligar ? 'ligado' : 'desligado' });
     const novos = alternar(ligados, sistema.id, ligar);
     let no = idSelecionado;
     if (!ligar) {
@@ -643,9 +768,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
     .reduce((soma, s) => soma + s.arquivos[plano.get(s.id) ?? 'leve'].bytes, 0);
 
   return (
-    <div className="atlas">
-      <p className="aviso atlas__aviso">Conteúdo para estudo. Não orienta conduta. Nomes e textos em revisão.</p>
-
+    <>
       <div className="atlas__grade">
         <section className="cartao atlas__palco" aria-labelledby={idTitulo}>
           <h2 id={idTitulo} className="visualmente-oculto">
@@ -711,7 +834,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
                 selecionar(opcao.id, 'busca');
                 setConsulta('');
               }}
-              placeholder="Ex.: fêmur, aorta, bíceps"
+              placeholder={EXEMPLO_DE_BUSCA[corpo]}
               textoSemResultado="Nenhuma estrutura com esse nome. Tente outra grafia, o nome em latim ou em inglês."
               minimo={2}
             />
@@ -781,6 +904,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
                     estado={com3d ? estados[sistema.id] : undefined}
                     listaAberta={listaAberta === sistema.id}
                     estruturas={indice.porSistema.get(sistema.id) ?? []}
+                    nota={NOTA_DE_SISTEMA[corpo][sistema.id]}
                     selecionada={idSelecionado}
                     aoAlternar={(ligar) => alternarSistema(sistema, ligar)}
                     aoAbrirLista={(abrir) => setListaAberta(abrir ? sistema.id : null)}
@@ -831,17 +955,18 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
         </div>
       </div>
 
-      <Creditos aberto={creditosAbertos} aoFechar={fecharCreditos} indice={indice} descricoes={descricoes} />
+      <Creditos aberto={creditosAbertos} aoFechar={fecharCreditos} corpo={corpo} indice={indice} descricoes={descricoes} />
       {selecionado ? (
         <DialogoApontamento
           key={selecionado.id}
           aberto={apontando}
           aoFechar={fecharApontamento}
           no={selecionado}
+          corpo={corpo}
           versaoDe={versaoDoApontamento}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -1016,10 +1141,10 @@ function Ficha({
         {nomePrincipal(no)}
       </h3>
       <dl className="atlas__dados">
-        {estrutura?.pt && estrutura.lado ? (
+        {no.pt && no.lado ? (
           <>
             <dt>Lado</dt>
-            <dd>{LADO_NA_FICHA[estrutura.lado]}</dd>
+            <dd>{LADO_NA_FICHA[no.lado]}</dd>
           </>
         ) : null}
         {estrutura && estrutura.apelidos.length > 0 ? (
@@ -1135,6 +1260,7 @@ function LinhaSistema({
   estado,
   listaAberta,
   estruturas,
+  nota,
   selecionada,
   aoAlternar,
   aoAbrirLista,
@@ -1147,6 +1273,8 @@ function LinhaSistema({
   estado: EstadoSistema | undefined;
   listaAberta: boolean;
   estruturas: readonly Estrutura[];
+  /** Aviso fixo do sistema (ex.: a placenta fica ao lado do corpo no conjunto de origem). */
+  nota: string | undefined;
   selecionada: string | null;
   aoAlternar: (ligar: boolean) => void;
   aoAbrirLista: (abrir: boolean) => void;
@@ -1155,11 +1283,18 @@ function LinhaSistema({
 }) {
   const idCaixa = `atlas-sistema-${sistema.id}`;
   const idLista = `${idCaixa}-lista`;
+  const idNota = `${idCaixa}-nota`;
   return (
     <li className="atlas__sistema">
       <div className="atlas__sistema-linha">
         <label className="atlas__sistema-rotulo" htmlFor={idCaixa}>
-          <input id={idCaixa} type="checkbox" checked={ligado} onChange={(e) => aoAlternar(e.target.checked)} />
+          <input
+            id={idCaixa}
+            type="checkbox"
+            checked={ligado}
+            aria-describedby={nota ? idNota : undefined}
+            onChange={(e) => aoAlternar(e.target.checked)}
+          />
           <span className={`atlas__cor atlas__cor--${sistema.id}`} aria-hidden="true" />
           <span>{sistema.nome}</span>
         </label>
@@ -1167,6 +1302,11 @@ function LinhaSistema({
           {sistema.estruturas.toLocaleString('pt-BR')} · {megabytes(sistema.arquivos[nivel].bytes)} MB
         </span>
       </div>
+      {nota ? (
+        <p id={idNota} className="atlas__estado">
+          {nota}
+        </p>
+      ) : null}
       {ligado && estado === 'baixando' ? (
         <p className="atlas__estado" role="status">
           Baixando…
@@ -1215,11 +1355,13 @@ function DialogoApontamento({
   aberto,
   aoFechar,
   no,
+  corpo,
   versaoDe,
 }: {
   aberto: boolean;
   aoFechar: () => void;
   no: No;
+  corpo: IdCorpo;
   versaoDe: (tipo: TipoApontamento) => string;
 }) {
   const { mostrar, mostrarErro } = useToast();
@@ -1234,7 +1376,7 @@ function DialogoApontamento({
     if (enviando) return;
     setEnviando(true);
     setRecusa(null);
-    apontarErroAtlas({ estrutura: no.id, tipo, comentario, versao: versaoDe(tipo) })
+    apontarErroAtlas({ estrutura: no.id, corpo, tipo, comentario, versao: versaoDe(tipo) })
       .then(() => {
         mostrar('Aviso registrado. Obrigado por ajudar na revisão.');
         setComentario('');
@@ -1305,11 +1447,13 @@ function DialogoApontamento({
 function Creditos({
   aberto,
   aoFechar,
+  corpo,
   indice,
   descricoes,
 }: {
   aberto: boolean;
   aoFechar: () => void;
+  corpo: IdCorpo;
   indice: IndiceAtlas;
   descricoes: EstadoDescricoes;
 }) {
@@ -1325,13 +1469,33 @@ function Creditos({
       <div className="atlas__creditos">
         <h3>Modelo 3D</h3>
         <p>{malhas.atribuicao}.</p>
-        <p>
-          Licença {malhas.licenca}. Termos: <span className="atlas__endereco">{URL_LICENCA_MALHAS}</span>
-        </p>
-        <p>
-          Alterações feitas pela APM: malhas agrupadas por sistema, simplificadas, convertidas para glTF e reorientadas;
-          as cores são da APM.
-        </p>
+        {corpo === 'f' ? (
+          <>
+            <p>
+              Conjunto do HuBMAP Human Reference Atlas, feito a partir do Visible Human Female (U.S. National Library of
+              Medicine). Licença{' '}
+              <LinkExterno href={URL_CC_BY} className="atlas__link-fonte">
+                {malhas.licenca}
+              </LinkExterno>
+              .
+            </p>
+            <p>
+              Alterações feitas pela APM: peças reunidas por estrutura e agrupadas por sistema, simplificadas e
+              convertidas; o cérebro e o linfonodo do conjunto ficaram fora, porque não são deste corpo; as cores são da
+              APM.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              Licença {malhas.licenca}. Termos: <span className="atlas__endereco">{URL_LICENCA_MALHAS}</span>
+            </p>
+            <p>
+              Alterações feitas pela APM: malhas agrupadas por sistema, simplificadas, convertidas para glTF e
+              reorientadas; as cores são da APM.
+            </p>
+          </>
+        )}
         <h3>Nomes em português e latim</h3>
         <ul>
           {termos.atribuicao.map((linha) => (

@@ -43,9 +43,12 @@ const simulacao = vi.hoisted(() => ({
   recusarContexto: false,
   fluidez: { qps: null as number | null, ms: 0, quadros: 0 },
   cenas: [] as CenaFalsa[],
+  // Por sistema, dos dois corpos da fixture (o esqueleto existe nos dois).
   estruturas: {
     arterias: ['FMA3736', 'FMA3860'],
-    esqueleto: ['FMA24475', 'FMA24474'],
+    esqueleto: ['FMA24475', 'FMA24474', 'FMA16202'],
+    reprodutor: ['UBERON0000995', 'FMA7214'],
+    placenta: ['UBERON0001987'],
   } as Record<string, string[]>,
 }));
 
@@ -195,7 +198,7 @@ const ficha = () => {
   return within(secao);
 };
 
-describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
+describe('Atlas de anatomia (ADR-0028, ADR-0029, ADR-0031)', () => {
   beforeEach(() => {
     _reiniciarAnalytics();
     simulacao.suporte = '2';
@@ -233,7 +236,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     const { chamadas, ativos } = await abrirAtlas();
     await esperarSistema('esqueleto');
     await esperarDetalhado(chamadas, 'esqueleto');
-    const esqueleto = ativos.manifesto.sistemas[1]?.arquivos;
+    const esqueleto = ativos.corpo.sistemas[1]?.arquivos;
     expect(chamadas.filter((c) => c.url.includes('.glb')).map((c) => c.url)).toEqual([
       `${BASE_ATLAS}esqueleto-leve.glb?v=${esqueleto?.leve.sha}`,
       `${BASE_ATLAS}esqueleto-detalhado.glb?v=${esqueleto?.detalhado.sha}`,
@@ -247,6 +250,8 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(screen.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Artérias/ })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Automático' })).toBeChecked();
+    // Manifesto com um corpo só: não há o que escolher, o seletor não aparece.
+    expect(screen.queryByRole('group', { name: 'Corpo' })).toBeNull();
     expect(screen.getByRole('img', { name: /Modelo 3D do corpo humano/ })).toBeInTheDocument();
     expect(cenaAtual().opcoes.acabamento).toBe('fisico');
     await waitFor(() => expect(cenaAtual().enquadres).toContainEqual({ ids: undefined, deFrente: true, animar: false }));
@@ -380,10 +385,10 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(ficha().getByRole('heading', { level: 4, name: /Estruturas deste tipo/ })).toHaveTextContent('(2)');
 
     expect(eventosDoAtlas(chamadas, 'atlas_estrutura_ver').map((e) => e.detalhes)).toEqual([
-      { sistema: 'esqueleto', origem: 'busca' },
-      { sistema: 'conceito', origem: 'trilha' },
-      { sistema: 'esqueleto', origem: 'trilha' },
-      { sistema: 'conceito', origem: 'trilha' },
+      { sistema: 'esqueleto', origem: 'busca', corpo: 'm' },
+      { sistema: 'conceito', origem: 'trilha', corpo: 'm' },
+      { sistema: 'esqueleto', origem: 'trilha', corpo: 'm' },
+      { sistema: 'conceito', origem: 'trilha', corpo: 'm' },
     ]);
   });
 
@@ -410,7 +415,9 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(screen.getByRole('checkbox', { name: /Ossos e cartilagens/ })).not.toBeChecked();
     expect(pedidosDe(chamadas, 'esqueleto-')).toHaveLength(0);
     await waitFor(() => expect(cenaAtual().enquadres.at(-1)).toEqual({ ids: ['FMA3736'], deFrente: false, animar: true }));
-    expect(eventosDoAtlas(chamadas, 'atlas_estrutura_ver').map((e) => e.detalhes)).toEqual([{ sistema: 'arterias', origem: 'link' }]);
+    expect(eventosDoAtlas(chamadas, 'atlas_estrutura_ver').map((e) => e.detalhes)).toEqual([
+      { sistema: 'arterias', origem: 'link', corpo: 'm' },
+    ]);
   });
 
   it('endereço com estrutura que não existe ou adulterado: avisa e segue com o padrão', async () => {
@@ -467,7 +474,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     await waitFor(() => expect(cenaAtual().sistemas.has('esqueleto')).toBe(false));
     expect(ficha().queryByRole('heading', { level: 3 })).toBeNull();
     expect(eventosDoAtlas(chamadas, 'atlas_sistema_alternar').map((e) => e.detalhes)).toEqual([
-      { sistema: 'esqueleto', estado: 'desligado' },
+      { sistema: 'esqueleto', estado: 'desligado', corpo: 'm' },
     ]);
   });
 
@@ -585,7 +592,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(chamadas.some((c) => c.url.includes('.glb'))).toBe(false);
 
     expect(eventosDoAtlas(chamadas, 'atlas_medicao')).toEqual([
-      { acao: 'atlas_medicao', entidade: 'rota', entidade_id: '/area/atlas', detalhes: { classe: 'desktop', webgl: 'ausente' } },
+      { acao: 'atlas_medicao', entidade: 'rota', entidade_id: '/area/atlas', detalhes: { classe: 'desktop', webgl: 'ausente', corpo: 'm' } },
     ]);
   });
 
@@ -649,7 +656,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(typeof detalhes.ms_primeiro_quadro).toBe('number');
     // Catálogo do servidor: só chaves tipadas; nada do que foi consultado.
     expect(Object.keys(detalhes).sort()).toEqual(
-      ['acabamento', 'classe', 'mb_baixados', 'ms_primeiro_quadro', 'nivel', 'qps', 'sistemas', 'triangulos_mil', 'webgl'],
+      ['acabamento', 'classe', 'corpo', 'mb_baixados', 'ms_primeiro_quadro', 'nivel', 'qps', 'sistemas', 'triangulos_mil', 'webgl'],
     );
   });
 
@@ -666,7 +673,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(eventos.map((e) => e.acao)).toEqual(
       expect.arrayContaining(['atlas_buscar', 'atlas_estrutura_ver', 'atlas_sistema_alternar', 'atlas_medicao']),
     );
-    expect(eventos.find((e) => e.acao === 'atlas_buscar')?.detalhes).toEqual({ resultados: 2 });
+    expect(eventos.find((e) => e.acao === 'atlas_buscar')?.detalhes).toEqual({ resultados: 2, corpo: 'm' });
     for (const evento of eventos) expect(evento).toMatchObject({ entidade: 'rota', entidade_id: '/area/atlas' });
     expect(JSON.stringify(eventos)).not.toMatch(/FMA|femur|Fêmur|Membro/i);
   });
@@ -677,7 +684,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     await esperarSistema('esqueleto');
     await usuario.type(screen.getByRole('combobox', { name: 'Buscar estrutura' }), 'zzzz');
     await waitFor(() => expect(eventosDoAtlas(chamadas, 'atlas_buscar')).toHaveLength(1), { timeout: 3000 });
-    expect(eventosDoAtlas(chamadas, 'atlas_buscar')[0]?.detalhes).toEqual({ resultados: 0 });
+    expect(eventosDoAtlas(chamadas, 'atlas_buscar')[0]?.detalhes).toEqual({ resultados: 0, corpo: 'm' });
   });
 
   it('fechar a aba: a medição sai na hora, mesmo sem arrasto, e não se repete ao sair da rota', async () => {
@@ -772,7 +779,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
       window.dispatchEvent(new Event('pagehide'));
     });
     expect(eventosDeUso(chamadas).filter((e) => e.acao === 'atlas_medicao')).toEqual([
-      { acao: 'atlas_medicao', entidade: 'rota', entidade_id: '/area/atlas', detalhes: { classe: 'desktop', webgl: '2' } },
+      { acao: 'atlas_medicao', entidade: 'rota', entidade_id: '/area/atlas', detalhes: { classe: 'desktop', webgl: '2', corpo: 'm' } },
     ]);
   });
 
@@ -796,9 +803,10 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     const envio = chamadas.find((c) => c.url === '/api/v1/atlas/apontamentos');
     expect(JSON.parse(String(envio?.init?.body))).toEqual({
       estrutura: 'FMA24475',
+      corpo: 'm',
       tipo: 'texto',
       comentario: 'O texto fala do quadril.',
-      versao: ativos.manifesto.descricoes.sha,
+      versao: ativos.corpo.descricoes.sha,
     });
     expect(envio?.init?.headers).toMatchObject({ 'X-CSRF-Token': 'token-csrf-teste' });
   });
@@ -818,8 +826,9 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     const envio = chamadas.find((c) => c.url === '/api/v1/atlas/apontamentos');
     expect(JSON.parse(String(envio?.init?.body))).toEqual({
       estrutura: 'FMA24475',
+      corpo: 'm',
       tipo: 'modelo',
-      versao: ativos.manifesto.sistemas[1]?.arquivos.detalhado.sha,
+      versao: ativos.corpo.sistemas[1]?.arquivos.detalhado.sha,
     });
   });
 
@@ -884,5 +893,179 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     }
     // O endereço dos termos do BodyParts3D segue como texto: o host não está na allowlist.
     expect(dialogo.getByText('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html').tagName).toBe('SPAN');
+  });
+
+  // ---------------------------------------------------------------- corpo feminino (ADR-0031)
+  it('dois corpos: abre no masculino, com o seletor e sem o aviso do corpo parcial', async () => {
+    const { chamadas } = await abrirAtlas(await fabricarAtivos({ feminino: true }));
+    await esperarSistema('esqueleto');
+    const seletor = within(screen.getByRole('group', { name: 'Corpo' }));
+    expect(seletor.getByRole('radio', { name: 'Masculino (corpo inteiro)' })).toBeChecked();
+    expect(seletor.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' })).not.toBeChecked();
+    expect(screen.queryByText(/A fonte aberta do corpo feminino/)).toBeNull();
+    // Nada do corpo feminino é baixado enquanto ele não é escolhido.
+    expect(chamadas.some((c) => c.url.includes('-fem') || c.url.includes('fem-'))).toBe(false);
+    expect(eventosDoAtlas(chamadas, 'atlas_corpo_trocar')).toEqual([]);
+  });
+
+  it('trocar para o feminino: desmonta a cena, abre os sistemas padrão dele, avisa o que falta e registra só o corpo', async () => {
+    const usuario = userEvent.setup();
+    const ativos = await fabricarAtivos({ feminino: true });
+    const { chamadas } = await abrirAtlas(ativos);
+    await esperarSistema('esqueleto');
+    await buscarEEscolher(usuario, 'femur', /Fêmur \(lado esquerdo\)/);
+    const masculina = cenaAtual();
+
+    const feminino = screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' });
+    await usuario.click(feminino);
+    await waitFor(() => expect(simulacao.cenas).toHaveLength(2));
+    expect(masculina.destruida).toBe(true);
+    await esperarSistema('reprodutor');
+    await esperarSistema('esqueleto');
+    // O seletor não é remontado: o foco fica onde a pessoa estava (teclado e leitor de tela).
+    expect(feminino).toBeChecked();
+    expect(feminino).toHaveFocus();
+    expect(screen.getByText('Corpo feminino aberto: órgãos, mama, pelve e coluna.').closest('[role="status"]')).not.toBeNull();
+    expect(
+      screen.getByText(
+        'A fonte aberta do corpo feminino não tem crânio, costelas, membros nem músculos. Para o corpo inteiro, use o masculino.',
+      ),
+    ).toBeInTheDocument();
+    // Sistemas e arquivos são os do corpo feminino; a seleção do masculino não vem junto.
+    expect(screen.getByRole('checkbox', { name: /Ossos e articulações/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Sistema genital/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Placenta e cordão/ })).not.toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: /Artérias/ })).toBeNull();
+    expect(ficha().queryByRole('heading', { level: 3 })).toBeNull();
+    expect(pedidosDe(chamadas, 'indice-fem.json')).toHaveLength(1);
+    expect(pedidosDe(chamadas, 'termos-pt-fem.json')).toHaveLength(1);
+    expect(pedidosDe(chamadas, 'descricoes-pt-fem.json')).toHaveLength(1);
+    const genital = ativos.feminino?.sistemas[1]?.arquivos;
+    expect(pedidosDe(chamadas, 'fem-reprodutor-leve.glb').map((c) => c.url)).toEqual([
+      `${BASE_ATLAS}fem-reprodutor-leve.glb?v=${genital?.leve.sha}`,
+    ]);
+    expect(pedidosDe(chamadas, 'fem-placenta-')).toHaveLength(0);
+    expect(screen.getByRole('combobox', { name: 'Buscar estrutura' })).toHaveAttribute('placeholder', 'Ex.: útero, ovário, mama');
+    // A placenta fica ao lado do corpo no conjunto de origem: o aviso acompanha a caixa do sistema.
+    expect(screen.getByRole('checkbox', { name: /Placenta e cordão/ })).toHaveAccessibleDescription(
+      /ficam ao lado do corpo, não dentro do útero/,
+    );
+
+    // A troca registra só o corpo de destino; a medição do masculino sai ao desmontar, com o corpo dele.
+    expect(eventosDoAtlas(chamadas, 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }]);
+    const medicoes = eventosDoAtlas(chamadas, 'atlas_medicao').map((e) => e.detalhes as Record<string, unknown>);
+    expect(medicoes.map((m) => m.corpo)).toEqual(['m']);
+    expect(JSON.stringify(eventosDoAtlas(chamadas, 'atlas_corpo_trocar'))).not.toMatch(/FMA|UBERON|esqueleto/);
+  });
+
+  it('corpo feminino: busca, ficha com identificador UBERON, nome traduzido dito como tal e eventos com o corpo', async () => {
+    const usuario = userEvent.setup();
+    const { chamadas } = await abrirAtlas(await fabricarAtivos({ feminino: true }), undefined, `${ROTA}#c=f`);
+    await esperarSistema('reprodutor');
+    expect(screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' })).toBeChecked();
+    // Chegou pelo endereço: não é uma troca, nada é anunciado nem registrado como troca.
+    expect(screen.queryByText(/Corpo feminino aberto/)).toBeNull();
+    await buscarEEscolher(usuario, 'utero', /^Útero/);
+    expect(ficha().getByRole('heading', { level: 3, name: 'Útero' })).toBeInTheDocument();
+    expect(ficha().getByText('Sistema genital')).toBeInTheDocument();
+    expect(await ficha().findByText('O útero é um órgão muscular oco.')).toBeInTheDocument();
+    await waitFor(() => expect(cenaAtual().enquadres.at(-1)?.ids).toEqual(['UBERON0000995']));
+    await usuario.click(ficha().getByRole('button', { name: 'Sistema genital feminino' }));
+    expect(ficha().getByRole('heading', { level: 3, name: 'Sistema genital feminino' })).toBeInTheDocument();
+    expect(ficha().getByText(/Tradução do nome em inglês da fonte, em revisão\./)).toBeInTheDocument();
+    expect(cenaAtual().destacadas).toEqual(['FMA7214', 'UBERON0000995']);
+    await usuario.click(screen.getByRole('checkbox', { name: /Placenta e cordão/ }));
+    await esperarSistema('placenta');
+
+    const eventos = (acao: string) => eventosDoAtlas(chamadas, acao).map((e) => e.detalhes);
+    expect(eventos('atlas_estrutura_ver')).toEqual([
+      { sistema: 'reprodutor', origem: 'busca', corpo: 'f' },
+      { sistema: 'conceito', origem: 'trilha', corpo: 'f' },
+    ]);
+    expect(eventos('atlas_buscar')).toEqual([{ resultados: 1, corpo: 'f' }]);
+    expect(eventos('atlas_sistema_alternar')).toEqual([{ sistema: 'placenta', estado: 'ligado', corpo: 'f' }]);
+    expect(eventos('atlas_corpo_trocar')).toEqual([]);
+    expect(JSON.stringify(eventosDeUso(chamadas))).not.toMatch(/UBERON|FMA\d|utero|Útero/i);
+  });
+
+  it('endereço com o corpo feminino e uma estrutura: abre no mesmo ponto; apontar erro leva o corpo', async () => {
+    const usuario = userEvent.setup();
+    const ativos = await fabricarAtivos({ feminino: true });
+    const { chamadas } = await abrirAtlas(
+      ativos,
+      (url) => (url === '/api/v1/atlas/apontamentos' ? respostaJson({ id: 9 }, 201) : undefined),
+      `${ROTA}#c=f&e=UBERON0000995&s=reprodutor`,
+    );
+    await esperarSistema('reprodutor');
+    expect(ficha().getByRole('heading', { level: 3, name: 'Útero' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Ossos e articulações/ })).not.toBeChecked();
+    expect(pedidosDe(chamadas, 'indice.json')).toHaveLength(0);
+    await usuario.click(ficha().getByRole('button', { name: 'Apontar erro' }));
+    const dialogo = within(await screen.findByRole('dialog', { name: 'Apontar erro' }));
+    await usuario.click(dialogo.getByRole('button', { name: 'Enviar aviso' }));
+    await waitFor(() => expect(chamadas.some((c) => c.url === '/api/v1/atlas/apontamentos')).toBe(true));
+    const envio = chamadas.find((c) => c.url === '/api/v1/atlas/apontamentos');
+    expect(JSON.parse(String(envio?.init?.body))).toEqual({
+      estrutura: 'UBERON0000995',
+      corpo: 'f',
+      tipo: 'nome',
+      versao: ativos.feminino?.termos.sha,
+    });
+  });
+
+  it('estrutura do masculino no endereço do feminino: não existe naquele corpo, avisa e segue', async () => {
+    await abrirAtlas(await fabricarAtivos({ feminino: true }), undefined, `${ROTA}#c=f&e=FMA24475`);
+    expect(await screen.findByText(/aponta para uma estrutura que não está no atlas/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' })).toBeChecked();
+  });
+
+  it('corpo adulterado no endereço, ou corpo que o manifesto não tem: vale o masculino', async () => {
+    const { chamadas, unmount } = await abrirAtlas(await fabricarAtivos({ feminino: true }), undefined, `${ROTA}#c=x&s=esqueleto`);
+    await esperarSistema('esqueleto');
+    expect(screen.getByRole('radio', { name: 'Masculino (corpo inteiro)' })).toBeChecked();
+    expect(chamadas.some((c) => c.url.includes('-fem'))).toBe(false);
+    unmount();
+    simulacao.cenas.length = 0;
+    // Publicação só com o masculino: `c=f` não quebra nem mostra seletor.
+    const so = await abrirAtlas(undefined, undefined, `${ROTA}#c=f`);
+    await esperarSistema('esqueleto');
+    expect(screen.queryByRole('group', { name: 'Corpo' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked();
+    expect(so.chamadas.some((c) => c.url.includes('-fem'))).toBe(false);
+  });
+
+  it('voltar ao masculino: não baixa nem confere de novo o que já veio nesta visita', async () => {
+    const usuario = userEvent.setup();
+    const { chamadas } = await abrirAtlas(await fabricarAtivos({ feminino: true }));
+    await esperarSistema('esqueleto');
+    await usuario.click(screen.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' }));
+    await esperarSistema('reprodutor');
+    await usuario.click(screen.getByRole('radio', { name: 'Masculino (corpo inteiro)' }));
+    await waitFor(() => expect(simulacao.cenas).toHaveLength(3));
+    await esperarSistema('esqueleto');
+    expect(screen.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked();
+    expect(screen.queryByText(/A fonte aberta do corpo feminino/)).toBeNull();
+    expect(screen.getByText('Corpo masculino aberto: corpo inteiro.')).toBeInTheDocument();
+    for (const arquivo of ['manifesto.json', 'indice.json', 'termos-pt.json', 'descricoes-pt.json', 'indice-fem.json']) {
+      expect(pedidosDe(chamadas, arquivo)).toHaveLength(1);
+    }
+    expect(eventosDoAtlas(chamadas, 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }, { corpo: 'm' }]);
+    expect(eventosDoAtlas(chamadas, 'atlas_medicao').map((e) => (e.detalhes as Record<string, unknown>).corpo)).toEqual(['m', 'f']);
+  });
+
+  it('créditos do corpo feminino: HuBMAP e Visible Human, com a licença das malhas por link seguro', async () => {
+    const usuario = userEvent.setup();
+    await abrirAtlas(await fabricarAtivos({ feminino: true }), undefined, `${ROTA}#c=f`);
+    await esperarSistema('reprodutor');
+    await usuario.click(screen.getByRole('button', { name: 'Créditos e licenças' }));
+    const dialogo = within(await screen.findByRole('dialog', { name: 'Créditos e licenças' }));
+    expect(dialogo.getByText(/3D Reference Organ Set for Female, v1\.10\. HuBMAP/)).toBeInTheDocument();
+    expect(dialogo.getByText(/Visible Human Female \(U\.S\. National Library of Medicine\)/)).toBeInTheDocument();
+    expect(dialogo.getByText(/o cérebro e o linfonodo do conjunto ficaram fora/)).toBeInTheDocument();
+    const licenca = dialogo.getByRole('link', { name: /^CC BY 4\.0/ });
+    expect(licenca).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+    expect(licenca).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(dialogo.queryByText(/BodyParts3D, ©/)).toBeNull();
+    expect(dialogo.queryByText('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html')).toBeNull();
   });
 });

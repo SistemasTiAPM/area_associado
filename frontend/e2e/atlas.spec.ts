@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { auditarAxe, entrar, semRolagemHorizontal, vigiarCsp } from './apoio';
 
 /**
- * Atlas de anatomia 3D (ADR-0028, ADR-0029) contra o container real (AUTH_MODE=stub, migrações
- * 000–020), com os ativos gerados por `ferramentas/atlas` dentro da imagem (`docs/ATLAS.md`).
+ * Atlas de anatomia 3D (ADR-0028, ADR-0029, ADR-0031) contra o container real (AUTH_MODE=stub,
+ * migrações 000–021), com os ativos gerados por `ferramentas/atlas` dentro da imagem (`docs/ATLAS.md`).
  * Precisa da flag ligada no banco de TESTE:
  *   UPDATE feature_flag SET ligada = 1 WHERE chave = 'atlas_anatomia';
  * Sem ela os cenários "ligada" são pulados e o cenário "desligada" roda (regra 19).
@@ -11,7 +11,8 @@ import { auditarAxe, entrar, semRolagemHorizontal, vigiarCsp } from './apoio';
  * O que só o navegador de verdade prova: a CSP inalterada aceita o three, a luz de ambiente gerada
  * na placa de vídeo e os GLB (sem WASM, sem `blob:`, sem inline); o modelo desenha; o voo da câmera
  * não quebra nada; o endereço com a estrutura no fragmento reabre no mesmo ponto; os links de
- * atribuição saem pela allowlist; o aviso de erro grava no banco; os ativos têm cache imutável.
+ * atribuição saem pela allowlist; o aviso de erro grava no banco; os ativos têm cache imutável; o
+ * segundo corpo (feminino, de outra fonte, com identificadores UBERON) passa pelo mesmo caminho.
  */
 
 const ROTA = '/area/atlas';
@@ -49,7 +50,38 @@ function vigiarUsoRecusado(page: Page): string[] {
   return recusas;
 }
 
+/**
+ * Auditoria axe com a página no topo. Abaixo de 900 px o botão do menu acompanha a rolagem
+ * (ADR-0030) e, conforme onde a rolagem parou, cobre metade de uma caixa de sistema: o axe então
+ * mede só o pedaço descoberto e acusa `target-size`, num corpo como no outro. O resultado dependia
+ * de onde o passo anterior deixou a página; no topo o botão está no cabeçalho e nada fica sob ele.
+ */
+async function auditarNoTopo(page: Page): Promise<string[]> {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  return auditarAxe(page);
+}
+
 const fragmento = (page: Page) => new URL(page.url()).hash;
+/** Identificador de estrutura (FMA nos dois corpos, UBERON só no feminino). */
+const ID_ESTRUTURA = /(?:FMA|UBERON)\d/;
+const AVISO_FEMININO = 'A fonte aberta do corpo feminino não tem crânio, costelas, membros nem músculos. Para o corpo inteiro, use o masculino.';
+
+interface EventoDeUso {
+  acao: string;
+  detalhes?: Record<string, unknown>;
+}
+
+/** Eventos de uso que a página mandou (o envio é em lote e silencioso). */
+function vigiarUso(page: Page): EventoDeUso[] {
+  const eventos: EventoDeUso[] = [];
+  page.on('request', (pedido) => {
+    if (!pedido.url().endsWith('/api/v1/uso')) return;
+    const corpo = JSON.parse(pedido.postData() ?? '{}') as { eventos?: EventoDeUso[] };
+    eventos.push(...(corpo.eventos ?? []));
+  });
+  return eventos;
+}
 
 test('flag desligada: a rota não existe, não aparece no menu e nenhum ativo do atlas é pedido', async ({ page }) => {
   const pedidos = vigiarAtivos(page);
@@ -71,7 +103,7 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   const pedidosComEstrutura: string[] = [];
   page.on('request', (pedido) => {
     const url = new URL(pedido.url());
-    if (url.origin === new URL(page.url()).origin && /FMA\d/.test(`${url.pathname}${url.search}`)) pedidosComEstrutura.push(pedido.url());
+    if (url.origin === new URL(page.url()).origin && ID_ESTRUTURA.test(`${url.pathname}${url.search}`)) pedidosComEstrutura.push(pedido.url());
   });
 
   await entrar(page, 'Efetivo', ROTA);
@@ -163,7 +195,7 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   ]);
   expect([201, 429]).toContain(primeira.status());
   const corpoEnviado = JSON.parse(primeira.request().postData() ?? '{}') as Record<string, unknown>;
-  expect(corpoEnviado).toMatchObject({ estrutura: 'FMA24475', tipo: 'texto' });
+  expect(corpoEnviado).toMatchObject({ estrutura: 'FMA24475', corpo: 'm', tipo: 'texto' });
   expect(String(corpoEnviado.versao)).toMatch(/^[0-9a-f]{16}$/);
   if (primeira.status() === 201) {
     await expect(apontar).toHaveCount(0);
@@ -177,7 +209,7 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
     expect(segunda.status()).toBe(429);
   }
   await expect(apontar.getByRole('alert')).toBeVisible();
-  expect(await auditarAxe(page)).toEqual([]);
+  expect(await auditarNoTopo(page)).toEqual([]);
   await apontar.getByRole('button', { name: 'Cancelar' }).click();
   await expect(apontar).toHaveCount(0);
 
@@ -203,7 +235,7 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   await expect(creditos).toHaveCount(0);
 
   await semRolagemHorizontal(page);
-  expect(await auditarAxe(page)).toEqual([]);
+  expect(await auditarNoTopo(page)).toEqual([]);
 
   // Gestos da câmera: a roda aproxima e o arrasto com Command (ou Shift) desloca a vista. Os dois
   // reancoram o ponto de giro na superfície sob o cursor (`atlas/pivo.ts`); sem isso, depois de
@@ -278,11 +310,11 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
     eventos: { acao: string; detalhes?: Record<string, unknown> }[];
   };
   const detalhes = enviado.eventos.find((e) => e.acao === 'atlas_medicao')?.detalhes ?? {};
-  expect(detalhes).toMatchObject({ webgl: '2', nivel: 'detalhado', sistemas: 2 });
+  expect(detalhes).toMatchObject({ webgl: '2', nivel: 'detalhado', sistemas: 2, corpo: 'm' });
   expect(['fisico', 'simples']).toContain(detalhes.acabamento);
   expect(Number(detalhes.ms_primeiro_quadro)).toBeGreaterThan(0);
   expect(Number(detalhes.qps), 'a medição depois do arrasto leva os quadros por segundo').toBeGreaterThan(0);
-  expect(Object.keys(detalhes).length).toBeGreaterThanOrEqual(9);
+  expect(Object.keys(detalhes).length).toBeGreaterThanOrEqual(10);
 
   // Medição de saída: o que é ligado depois da primeira medição fica registrado quando a página sai
   // da tela (em 18/12/2026 a medição do iPhone saiu com 2 sistemas e os outros foram ligados depois).
@@ -337,5 +369,187 @@ test('flag ligada: endereço com a estrutura no fragmento reabre no mesmo ponto'
   await page.reload();
   await expect(page.getByText(/aponta para uma estrutura que não está no atlas/)).toBeVisible({ timeout: 30_000 });
   expect(usoRecusado).toEqual([]);
+  expect(violacoes).toEqual([]);
+});
+
+test('flag ligada: corpo feminino, do seletor ao aviso de erro, com endereço próprio', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const violacoes = await vigiarCsp(page);
+  const pedidos = vigiarAtivos(page);
+  const usoRecusado = vigiarUsoRecusado(page);
+  const uso = vigiarUso(page);
+  const errosDePagina: string[] = [];
+  page.on('pageerror', (erro) => errosDePagina.push(erro.message));
+  const pedidosComEstrutura: string[] = [];
+  page.on('request', (pedido) => {
+    const url = new URL(pedido.url());
+    if (url.origin === new URL(page.url()).origin && ID_ESTRUTURA.test(`${url.pathname}${url.search}`)) pedidosComEstrutura.push(pedido.url());
+  });
+
+  await entrar(page, 'Efetivo', ROTA);
+  test.skip(!(await flagLigada(page)), 'ligue atlas_anatomia no banco de teste');
+
+  // Abre no masculino, sem o aviso do feminino e sem pedir nada do outro corpo.
+  const masculino = page.getByRole('radio', { name: 'Masculino (corpo inteiro)' });
+  const feminino = page.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' });
+  await expect(masculino).toBeChecked({ timeout: 30_000 });
+  await expect(page.getByText(AVISO_FEMININO)).toHaveCount(0);
+  await expect.poll(() => pedidos.some((p) => p.includes('esqueleto-leve.glb')), { timeout: 60_000 }).toBe(true);
+  expect(pedidos.some((p) => p.includes('-fem.json') || p.includes('/fem-'))).toBe(false);
+
+  // Troca pelo seletor: aviso fixo, anúncio, endereço com o corpo e os três sistemas iniciais.
+  // `click`, não `check`: o rádio reflete o endereço, que muda pela navegação logo depois do clique.
+  await feminino.click();
+  await expect(page.getByText(AVISO_FEMININO)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('status').filter({ hasText: 'Corpo feminino aberto: órgãos, mama, pelve e coluna.' })).toBeVisible();
+  await expect(feminino).toBeChecked();
+  expect(fragmento(page)).toBe('#c=f');
+  await expect(page.getByRole('checkbox', { name: /Ossos e articulações/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Sistema genital/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Mamas/ })).toBeChecked();
+  const placenta = page.getByRole('checkbox', { name: /Placenta e cordão/ });
+  await expect(placenta).not.toBeChecked();
+  await expect(placenta).toHaveAccessibleDescription(/ficam ao lado do corpo, não dentro do útero/);
+  await expect(page.getByRole('checkbox', { name: /Ossos e cartilagens|Músculos/ })).toHaveCount(0);
+  for (const arquivo of ['indice-fem.json', 'termos-pt-fem.json']) {
+    expect(pedidos.some((p) => new RegExp(`/${arquivo.replace('.', '\\.')}\\?v=[0-9a-f]{16}$`).test(p)), arquivo).toBe(true);
+  }
+  await expect
+    .poll(() => new Set(pedidos.filter((p) => /\/fem-(?:esqueleto|reprodutor|mama)-leve\.glb\?v=[0-9a-f]{16}$/.test(p))).size, { timeout: 60_000 })
+    .toBe(3);
+  await expect(page.getByText('Baixando…')).toHaveCount(0, { timeout: 90_000 });
+  const modelo = page.getByRole('img', { name: /Modelo 3D do corpo humano/ });
+  await page.waitForTimeout(1500);
+  const captura = await modelo.screenshot({ path: info.outputPath('atlas-feminino.png') });
+  expect(captura.length, 'o canvas deveria ter o corpo feminino desenhado').toBeGreaterThan(MINIMO_CAPTURA_COM_MODELO);
+
+  // Busca sem acento por uma estrutura do sistema genital: identificador UBERON no endereço.
+  const busca = page.getByRole('combobox', { name: 'Buscar estrutura' });
+  await expect(busca).toHaveAttribute('placeholder', 'Ex.: útero, ovário, mama');
+  await busca.fill('utero');
+  await page.getByRole('option', { name: /^Útero/ }).first().click();
+  const ficha = page.locator('.atlas__ficha');
+  await expect(ficha.getByRole('heading', { level: 3, name: 'Útero' })).toBeFocused();
+  await expect(ficha.locator('.atlas__texto p').nth(0)).toContainText(/útero/i);
+  await expect(ficha.getByRole('link', { name: /«Útero»/ })).toHaveAttribute('href', /^https:\/\/pt\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/);
+  expect(fragmento(page)).toBe('#c=f&e=UBERON0000995&s=esqueleto,reprodutor,mama');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: info.outputPath('atlas-feminino-utero.png') });
+
+  // Trilha "Parte de": o grupo que contém o útero; isolado, o modelo mostra só o sistema genital.
+  await ficha.getByRole('button', { name: 'Genitália interna feminina' }).click();
+  await expect(ficha.getByRole('heading', { level: 3, name: 'Genitália interna feminina' })).toBeFocused();
+  expect(fragmento(page)).toBe('#c=f&e=UBERON0000474&s=esqueleto,reprodutor,mama');
+  await ficha.getByRole('button', { name: 'Isolar' }).click();
+  await expect(page.getByText(/Mostrando só:/)).toContainText('Genitália interna feminina');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: info.outputPath('atlas-feminino-genital-isolado.png') });
+
+  // Toque no modelo: com o grupo isolado e enquadrado, algum ponto do palco acerta uma estrutura
+  // dele, e a ficha passa a ser a dela (identificador FMA ou UBERON, sempre no corpo feminino).
+  await modelo.scrollIntoViewIfNeeded();
+  const caixa = await modelo.boundingBox();
+  if (!caixa) throw new Error('o palco do modelo deveria estar na tela');
+  let tocou = false;
+  for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.42], [0.5, 0.58], [0.42, 0.5], [0.58, 0.5], [0.45, 0.45], [0.55, 0.55]] as const) {
+    await page.mouse.click(caixa.x + caixa.width * fx, caixa.y + caixa.height * fy);
+    await page.waitForTimeout(400);
+    if (!fragmento(page).includes('e=UBERON0000474')) {
+      tocou = true;
+      break;
+    }
+  }
+  expect(tocou, 'um toque no modelo isolado deveria abrir a ficha de uma estrutura').toBe(true);
+  expect(fragmento(page)).toMatch(/^#c=f&e=(?:FMA\d{1,7}|UBERON\d{7})&s=esqueleto,reprodutor,mama$/);
+  await expect(ficha.getByRole('heading', { level: 3 })).toBeVisible();
+  await page.getByRole('button', { name: 'Mostrar tudo' }).first().click();
+  await expect(page.getByText(/Mostrando só:/)).toHaveCount(0);
+
+  // Aviso de erro numa estrutura de identificador UBERON: vai com o corpo. Num banco em que o aviso
+  // já existe (segunda rodada no mesmo dia) a resposta é 429; os dois caminhos são válidos.
+  await busca.fill('utero');
+  await page.getByRole('option', { name: /^Útero/ }).first().click();
+  await expect(ficha.getByRole('heading', { level: 3, name: 'Útero' })).toBeFocused();
+  await ficha.getByRole('button', { name: 'Apontar erro' }).click();
+  const apontar = page.getByRole('dialog', { name: 'Apontar erro' });
+  await apontar.getByRole('radio', { name: 'Texto descritivo' }).check();
+  await apontar.getByRole('textbox', { name: /O que está errado/ }).fill(`Conferência automática do corpo feminino (${info.project.name}).`);
+  const [aviso] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith('/api/v1/atlas/apontamentos')),
+    apontar.getByRole('button', { name: 'Enviar aviso' }).click(),
+  ]);
+  expect([201, 429]).toContain(aviso.status());
+  expect(JSON.parse(aviso.request().postData() ?? '{}')).toMatchObject({ estrutura: 'UBERON0000995', corpo: 'f', tipo: 'texto' });
+  if (aviso.status() === 201) {
+    await expect(apontar).toHaveCount(0);
+    await expect(page.getByText('Aviso registrado. Obrigado por ajudar na revisão.')).toBeVisible();
+  } else {
+    await apontar.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(apontar).toHaveCount(0);
+  }
+
+  // Créditos do corpo feminino: a fonte como texto, a licença por link seguro (allowlist).
+  await page.getByRole('button', { name: 'Créditos e licenças' }).click();
+  const creditos = page.getByRole('dialog', { name: 'Créditos e licenças' });
+  await expect(creditos.getByText(/HuBMAP Human Reference Atlas/).first()).toBeVisible();
+  await expect(creditos.getByText(/Visible Human Female/).first()).toBeVisible();
+  await expect(creditos.getByText(/BodyParts3D/)).toHaveCount(0);
+  await expect(creditos.getByRole('link', { name: /CC BY 4\.0/ })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  await page.keyboard.press('Escape');
+  await expect(creditos).toHaveCount(0);
+
+  await semRolagemHorizontal(page);
+  expect(await auditarNoTopo(page)).toEqual([]);
+
+  // Volta ao masculino pelo seletor: o endereço passa a dizer o corpo e a seleção não vai junto.
+  await masculino.click();
+  await expect(page.getByText(AVISO_FEMININO)).toHaveCount(0);
+  await expect(masculino).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked({ timeout: 30_000 });
+  expect(fragmento(page)).toBe('#c=m');
+  await expect(page.locator('.atlas__ficha')).toHaveCount(0);
+
+  // Uso: a troca de corpo só diz o corpo de destino, e nada do atlas leva estrutura nem termo buscado.
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await expect.poll(() => uso.filter((e) => e.acao === 'atlas_corpo_trocar').length, { timeout: 30_000 }).toBe(2);
+  expect(uso.filter((e) => e.acao === 'atlas_corpo_trocar').map((e) => e.detalhes)).toEqual([{ corpo: 'f' }, { corpo: 'm' }]);
+  const doAtlas = uso.filter((e) => e.acao.startsWith('atlas_'));
+  expect(doAtlas.every((e) => e.detalhes?.corpo === 'm' || e.detalhes?.corpo === 'f')).toBe(true);
+  expect(doAtlas.some((e) => e.acao === 'atlas_estrutura_ver' && e.detalhes?.corpo === 'f' && e.detalhes.sistema === 'reprodutor')).toBe(true);
+  expect(JSON.stringify(doAtlas)).not.toMatch(/FMA|UBERON|utero|útero/i);
+  expect(pedidosComEstrutura).toEqual([]);
+  expect(usoRecusado).toEqual([]);
+  expect(errosDePagina).toEqual([]);
+  expect(violacoes).toEqual([]);
+});
+
+test('flag ligada: endereço com o corpo feminino reabre no mesmo ponto e não confia em corpo desconhecido', async ({ page }) => {
+  const violacoes = await vigiarCsp(page);
+  const pedidos = vigiarAtivos(page);
+  await entrar(page, 'Efetivo', '/area');
+  test.skip(!(await flagLigada(page)), 'ligue atlas_anatomia no banco de teste');
+
+  await page.goto(`${ROTA}#c=f&e=UBERON0000995&s=reprodutor`);
+  const ficha = page.locator('.atlas__ficha');
+  await expect(ficha.getByRole('heading', { level: 3, name: 'Útero' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('radio', { name: 'Feminino (órgãos, mama, pelve e coluna)' })).toBeChecked();
+  await expect(page.getByText(AVISO_FEMININO)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /Sistema genital/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Ossos e articulações/ })).not.toBeChecked();
+  await expect.poll(() => pedidos.some((p) => p.includes('/fem-reprodutor-leve.glb')), { timeout: 60_000 }).toBe(true);
+  // O endereço manda no que é carregado: nada do masculino, nem os outros sistemas do feminino.
+  expect(pedidos.some((p) => /\/(?:indice|termos-pt)\.json/.test(p) || p.includes('/esqueleto-') || p.includes('/fem-esqueleto-'))).toBe(false);
+
+  // Identificador UBERON não existe no masculino: o endereço não é confiado e a página avisa.
+  await page.goto(`${ROTA}#e=UBERON0000995&s=reprodutor`);
+  await page.reload();
+  await expect(page.getByText(/aponta para uma estrutura que não está no atlas/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('radio', { name: 'Masculino (corpo inteiro)' })).toBeChecked();
+
+  // Corpo desconhecido no endereço cai no masculino.
+  await page.goto(`${ROTA}#c=x`);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Masculino (corpo inteiro)' })).toBeChecked({ timeout: 30_000 });
+  await expect(page.getByText(AVISO_FEMININO)).toHaveCount(0);
   expect(violacoes).toEqual([]);
 });

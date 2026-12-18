@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Atlas de anatomia (ADR-0028, ADR-0029). Carregado só com a página (pedaço lazy).
+   Atlas de anatomia (ADR-0028, ADR-0029, ADR-0031). Carregado só com a página (pedaço lazy).
    Só tokens: nenhum hex aqui. Tamanhos de texto em rem.
    ========================================================================== */
 .atlas {
@@ -9,6 +9,13 @@
 
 .atlas__aviso {
   margin: 0;
+}
+
+/* Seletor de corpo (ADR-0031): as opções lado a lado quando cabem, uma por linha no celular. */
+.atlas__opcoes-corpo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
 }
 
 .atlas__grade {
@@ -370,6 +377,14 @@
 .atlas__cor--sentidos { background: var(--atlas-sentidos); }
 .atlas__cor--glandulas { background: var(--atlas-glandulas); }
 .atlas__cor--pele { background: var(--atlas-pele); }
+/* Sistemas que só o corpo feminino tem (ADR-0031). */
+.atlas__cor--reprodutor { background: var(--atlas-reprodutor); }
+.atlas__cor--mama { background: var(--atlas-mama); }
+.atlas__cor--urinario { background: var(--atlas-urinario); }
+.atlas__cor--vasos { background: var(--atlas-vasos); }
+.atlas__cor--linfatico { background: var(--atlas-linfatico); }
+.atlas__cor--joelho { background: var(--atlas-joelho); }
+.atlas__cor--placenta { background: var(--atlas-placenta); }
 
 .atlas__estado {
   margin: 0;

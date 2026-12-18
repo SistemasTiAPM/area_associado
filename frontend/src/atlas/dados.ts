@@ -1,6 +1,6 @@
 /**
- * Ativos do atlas de anatomia (ADR-0028, ADR-0029): manifesto, índice de estruturas, termos,
- * textos descritivos e malhas.
+ * Ativos do atlas de anatomia (ADR-0028, ADR-0029, ADR-0031): manifesto, índice de estruturas,
+ * termos, textos descritivos e malhas, por corpo (masculino e feminino).
  *
  * São arquivos estáticos e públicos, gerados fora da aplicação (`ferramentas/atlas/`) e
  * servidos da própria origem em `/static/spa/atlas/`. Nada aqui passa pela API nem carrega
@@ -29,12 +29,24 @@ export interface SistemaAtlas {
   arquivos: Record<NivelAtlas, MalhaAtlas>;
 }
 
-export interface Manifesto {
+/** Corpo do atlas: `m` é o masculino (corpo inteiro), `f` o feminino (parcial; ADR-0031). */
+export const CORPOS = ['m', 'f'] as const;
+export type IdCorpo = (typeof CORPOS)[number];
+
+/** Tudo o que pertence a um corpo: cada um tem índice, termos, textos e malhas próprios. */
+export interface CorpoAtlas {
+  id: IdCorpo;
   indice: ArquivoAtlas;
   termos: ArquivoAtlas;
   /** Textos descritivos (Wikipédia, CC BY-SA 4.0): baixados depois do índice, sem travar a tela. */
   descricoes: ArquivoAtlas;
+  /** Sistemas ligados ao abrir o corpo, na ordem do manifesto. */
+  padrao: readonly string[];
   sistemas: readonly SistemaAtlas[];
+}
+
+export interface Manifesto {
+  corpos: readonly CorpoAtlas[];
 }
 
 export type CodigoErroAtlas = 'ausente' | 'rede' | 'dados_invalidos' | 'integridade';
@@ -51,13 +63,15 @@ export class ErroAtlas extends Error {
 
 const BASE = `${import.meta.env.BASE_URL}atlas/`;
 const NOME_JSON = /^[a-z][a-z0-9-]{0,31}\.json$/;
-const NOME_GLB = /^[a-z]{3,16}-(leve|detalhado)\.glb$/;
+const NOME_GLB = /^(?:fem-)?[a-z]{3,16}-(leve|detalhado)\.glb$/;
+/** Prefixo dos arquivos de malha de cada corpo (os do masculino não têm). */
+const PREFIXO_GLB: Record<IdCorpo, string> = { m: '', f: 'fem-' };
 const SHA = /^[0-9a-f]{16}$/;
 export const ID_SISTEMA = /^[a-z]{3,16}$/;
 const TETO_JSON = 4 * 1024 * 1024;
 const TETO_GLB = 64 * 1024 * 1024;
 const TETO_SISTEMAS = 32;
-const VERSAO_MANIFESTO = 2;
+const VERSAO_MANIFESTO = 3;
 
 export function ehObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
@@ -76,17 +90,23 @@ function lerArquivo(bruto: unknown, nome: RegExp, teto: number): ArquivoAtlas {
   return { arquivo, sha, bytes };
 }
 
-function lerMalha(bruto: unknown, sistema: string, nivel: NivelAtlas): MalhaAtlas {
+function lerMalha(bruto: unknown, corpo: IdCorpo, sistema: string, nivel: NivelAtlas): MalhaAtlas {
   const arquivo = lerArquivo(bruto, NOME_GLB, TETO_GLB);
-  if (arquivo.arquivo !== `${sistema}-${nivel}.glb`) throw new ErroAtlas('dados_invalidos');
+  if (arquivo.arquivo !== `${PREFIXO_GLB[corpo]}${sistema}-${nivel}.glb`) throw new ErroAtlas('dados_invalidos');
   const triangulos = ehObjeto(bruto) ? bruto.triangulos : undefined;
   if (!inteiroAte(triangulos, 50_000_000)) throw new ErroAtlas('dados_invalidos');
   return { ...arquivo, triangulos };
 }
 
-/** Valida o manifesto inteiro; qualquer campo fora do esperado recusa o conjunto. */
-export function lerManifesto(bruto: unknown): Manifesto {
-  if (!ehObjeto(bruto) || bruto.versao !== VERSAO_MANIFESTO || !Array.isArray(bruto.sistemas)) throw new ErroAtlas('dados_invalidos');
+function ehIdCorpo(valor: unknown): valor is IdCorpo {
+  return typeof valor === 'string' && (CORPOS as readonly string[]).includes(valor);
+}
+
+function lerCorpo(bruto: unknown): CorpoAtlas {
+  if (!ehObjeto(bruto) || !ehIdCorpo(bruto.id) || !Array.isArray(bruto.sistemas) || !Array.isArray(bruto.padrao)) {
+    throw new ErroAtlas('dados_invalidos');
+  }
+  const corpo = bruto.id;
   if (bruto.sistemas.length === 0 || bruto.sistemas.length > TETO_SISTEMAS) throw new ErroAtlas('dados_invalidos');
   const vistos = new Set<string>();
   const sistemas = bruto.sistemas.map((item: unknown): SistemaAtlas => {
@@ -101,17 +121,51 @@ export function lerManifesto(bruto: unknown): Manifesto {
       nome,
       estruturas,
       arquivos: {
-        leve: lerMalha(item.arquivos.leve, id, 'leve'),
-        detalhado: lerMalha(item.arquivos.detalhado, id, 'detalhado'),
+        leve: lerMalha(item.arquivos.leve, corpo, id, 'leve'),
+        detalhado: lerMalha(item.arquivos.detalhado, corpo, id, 'detalhado'),
       },
     };
   });
+  const padrao = bruto.padrao.map((id: unknown): string => {
+    if (typeof id !== 'string' || !vistos.has(id)) throw new ErroAtlas('dados_invalidos');
+    return id;
+  });
+  if (padrao.length === 0 || new Set(padrao).size !== padrao.length) throw new ErroAtlas('dados_invalidos');
   return {
+    id: corpo,
     indice: lerArquivo(bruto.indice, NOME_JSON, TETO_JSON),
     termos: lerArquivo(bruto.termos, NOME_JSON, TETO_JSON),
     descricoes: lerArquivo(bruto.descricoes, NOME_JSON, TETO_JSON),
+    padrao,
     sistemas,
   };
+}
+
+/** Valida o manifesto inteiro; qualquer campo fora do esperado recusa o conjunto. */
+export function lerManifesto(bruto: unknown): Manifesto {
+  if (!ehObjeto(bruto) || bruto.versao !== VERSAO_MANIFESTO || !Array.isArray(bruto.corpos)) throw new ErroAtlas('dados_invalidos');
+  if (bruto.corpos.length === 0 || bruto.corpos.length > CORPOS.length) throw new ErroAtlas('dados_invalidos');
+  const corpos = bruto.corpos.map(lerCorpo);
+  const arquivos = corpos.flatMap((corpo) => [
+    corpo.indice.arquivo,
+    corpo.termos.arquivo,
+    corpo.descricoes.arquivo,
+    ...corpo.sistemas.flatMap((sistema) => [sistema.arquivos.leve.arquivo, sistema.arquivos.detalhado.arquivo]),
+  ]);
+  // Cada corpo aparece uma vez e nenhum arquivo serve a dois corpos (nem a dois papéis).
+  if (new Set(corpos.map((corpo) => corpo.id)).size !== corpos.length || new Set(arquivos).size !== arquivos.length) {
+    throw new ErroAtlas('dados_invalidos');
+  }
+  // O masculino é o corpo com que o atlas abre: sem ele não há atlas.
+  if (!corpos.some((corpo) => corpo.id === 'm')) throw new ErroAtlas('dados_invalidos');
+  return { corpos };
+}
+
+/** Corpo pedido ou, se o manifesto não o tiver, o masculino (que `lerManifesto` garante). */
+export function corpoDoManifesto(manifesto: Manifesto, id: IdCorpo): CorpoAtlas {
+  const corpo = manifesto.corpos.find((item) => item.id === id) ?? manifesto.corpos.find((item) => item.id === 'm');
+  if (!corpo) throw new ErroAtlas('dados_invalidos');
+  return corpo;
 }
 
 /** URL do ativo com a versão na query: o servidor responde `immutable` para `?v=` (ADR-0028). */

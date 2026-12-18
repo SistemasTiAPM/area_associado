@@ -1,22 +1,29 @@
 import { ErroAtlas, ID_SISTEMA, ehObjeto } from './dados';
 
 /**
- * Índice do atlas (ADR-0028, ADR-0029): junta `indice.json` (BodyParts3D, CC BY 4.0) e
- * `termos-pt.json` (nomes em português e latim, CC BY-SA 4.0), monta a busca, a navegação
+ * Índice do atlas (ADR-0028, ADR-0029, ADR-0031): junta o índice de um corpo (`indice.json`, do
+ * BodyParts3D, ou `indice-fem.json`, do HuBMAP; os dois CC BY 4.0) e os termos dele
+ * (`termos-pt*.json`, nomes em português e latim, CC BY-SA 4.0), monta a busca, a navegação
  * ("parte de", "tipo", "contém") e decide o que está visível. Lógica pura, sem tela e sem 3D:
  * é o que os testes unitários cobrem.
+ *
+ * O identificador de cada nó é o da ontologia de origem: FMA nos dois corpos, UBERON só no
+ * feminino (a fonte dele usa as duas).
  *
  * Há dois tipos de nó: a **estrutura**, que tem malha no modelo, e o **conceito**, que só
  * agrupa (uma região como "coxa", uma classe como "osso longo"). Os dois têm endereço e ficha.
  */
 
 export type Lado = 'D' | 'E';
-/** De onde veio o nome em português: terminologia (ponte ou nome), Wikidata, ou revisão da APM. */
-export type FonteNome = 'ponte' | 'nome' | 'wikidata' | 'apm';
+/**
+ * De onde veio o nome em português: terminologia (ponte ou nome), Wikidata, tradução do rótulo
+ * em inglês da fonte (corpo feminino, em revisão) ou revisão da APM.
+ */
+export type FonteNome = 'ponte' | 'nome' | 'wikidata' | 'traducao' | 'apm';
 
 interface NoBase {
   id: string;
-  /** Nome em inglês do BodyParts3D; é o exibido quando não há nome em português. */
+  /** Nome em inglês da fonte das malhas; é o exibido quando não há nome em português. */
   en: string;
   pt: string | null;
   la: string | null;
@@ -25,6 +32,8 @@ interface NoBase {
   parte: string | null;
   /** Classe a que pertence ("tipo"). */
   tipo: string | null;
+  /** Lado, quando o nome em português não o diz (o inglês da fonte já traz "left"/"right"). */
+  lado: Lado | null;
   /** Texto normalizado em que a busca procura. */
   chave: string;
 }
@@ -32,7 +41,6 @@ interface NoBase {
 export interface Estrutura extends NoBase {
   especie: 'estrutura';
   sistema: string;
-  lado: Lado | null;
   /** Nome em português do grupo a que pertence, quando a própria estrutura não tem. */
   grupo: string | null;
   /** Outros nomes em português (só para a busca e para a ficha). */
@@ -63,14 +71,14 @@ export interface IndiceAtlas {
   alcance: Map<string, ReadonlySet<string>>;
 }
 
-export const ID_NO = /^FMA\d{1,7}$/;
+export const ID_NO = /^(?:FMA\d{1,7}|UBERON\d{7})$/;
 const VERSAO = 2;
 const TETO_ESTRUTURAS = 20_000;
 const TETO_CONCEITOS = 20_000;
 const TAMANHO_NOME = 160;
 const TETO_APELIDOS = 8;
 const TETO_PASSOS = 64;
-const FONTES: readonly string[] = ['ponte', 'nome', 'wikidata', 'apm'];
+const FONTES: readonly string[] = ['ponte', 'nome', 'wikidata', 'traducao', 'apm'];
 const ROTULO_LADO: Record<Lado, string> = { D: 'lado direito', E: 'lado esquerdo' };
 const PALAVRAS_LADO: Record<Lado, string> = { D: 'direito direita', E: 'esquerdo esquerda' };
 
@@ -118,6 +126,13 @@ function lerCreditos(indice: Record<string, unknown>, termos: Record<string, unk
   };
 }
 
+/** Lado do nó no arquivo: ausente = sem lado; valor fora de "D"/"E" recusa o conjunto. */
+function ladoDe(valor: unknown): Lado | null {
+  if (valor === undefined) return null;
+  if (valor !== 'D' && valor !== 'E') throw new ErroAtlas('dados_invalidos');
+  return valor;
+}
+
 function nomesDoTermo(termo: unknown): Pick<NoBase, 'pt' | 'la' | 'fonte'> {
   const pt = ehObjeto(termo) ? texto(termo.pt) : null;
   const fonte = ehObjeto(termo) && typeof termo.f === 'string' && FONTES.includes(termo.f) ? (termo.f as FonteNome) : null;
@@ -162,8 +177,7 @@ export function montarIndice(indiceBruto: unknown, termosBruto: unknown, sistema
     if (typeof sistema !== 'string' || !ID_SISTEMA.test(sistema) || !sistemas.has(sistema)) {
       throw new ErroAtlas('dados_invalidos');
     }
-    const lado: Lado | null = item.l === 'D' || item.l === 'E' ? item.l : null;
-    if (item.l !== undefined && lado === null) throw new ErroAtlas('dados_invalidos');
+    const lado = ladoDe(item.l);
     const termo = termos[id];
     const nomes = nomesDoTermo(termo);
     const apelidos = apelidosDoTermo(termo);
@@ -191,16 +205,18 @@ export function montarIndice(indiceBruto: unknown, termosBruto: unknown, sistema
     if (!ehObjeto(item)) throw new ErroAtlas('dados_invalidos');
     const { id } = item;
     if (typeof id !== 'string' || !ID_NO.test(id) || porId.has(id) || conceitos.has(id)) throw new ErroAtlas('dados_invalidos');
+    const lado = ladoDe(item.l);
     const nomes = nomesDoTermo(termos[id]);
     const en = textoObrigatorio(item.en);
     conceitos.set(id, {
       especie: 'conceito',
       id,
       en,
+      lado,
       ...nomes,
       parte: referencia(item.p),
       tipo: referencia(item.t),
-      chave: chaveDeBusca([nomes.pt, nomes.la, en]),
+      chave: chaveDeBusca([nomes.pt, nomes.la, en, lado ? PALAVRAS_LADO[lado] : null]),
     });
   }
 
@@ -249,7 +265,7 @@ export function nomePrincipal(no: No): string {
 
 /** Nome com o lado. O inglês já traz "left"/"right", então o lado só acompanha o português. */
 export function nomeCompleto(no: No): string {
-  if (no.especie === 'estrutura' && no.pt && no.lado) return `${no.pt} (${ROTULO_LADO[no.lado]})`;
+  if (no.pt && no.lado) return `${no.pt} (${ROTULO_LADO[no.lado]})`;
   return nomePrincipal(no);
 }
 

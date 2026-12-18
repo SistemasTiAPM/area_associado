@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ErroAtlas } from './dados';
-import { INDICE_BRUTO, SISTEMAS, TERMOS_BRUTO } from '../test/atlas';
+import { INDICE_BRUTO, INDICE_FEM_BRUTO, SISTEMAS, SISTEMAS_FEM, TERMOS_BRUTO, TERMOS_FEM_BRUTO } from '../test/atlas';
 import {
   alternar,
   buscar,
@@ -217,5 +217,76 @@ describe('visibilidade', () => {
     expect([...alternar(original, 'b', true)]).toEqual(['a', 'b']);
     expect([...alternar(original, 'a', false)]).toEqual([]);
     expect([...original]).toEqual(['a']);
+  });
+});
+
+describe('índice do corpo feminino (ADR-0031)', () => {
+  const feminino = () => montarIndice(INDICE_FEM_BRUTO, TERMOS_FEM_BRUTO, new Set<string>(SISTEMAS_FEM));
+
+  it('aceita identificadores FMA e UBERON, como estrutura e como conceito', () => {
+    const indice = feminino();
+    expect(indice.porId.get('UBERON0000995')).toMatchObject({ especie: 'estrutura', sistema: 'reprodutor', pt: 'Útero', fonte: 'ponte' });
+    expect(indice.porId.get('FMA16202')).toMatchObject({ especie: 'estrutura', sistema: 'esqueleto', pt: 'Sacro' });
+    expect(indice.conceitos.get('UBERON0000474')).toMatchObject({ especie: 'conceito', pt: 'Sistema genital feminino' });
+    expect(noDe(indice, 'UBERON0001987')?.id).toBe('UBERON0001987');
+  });
+
+  it('nome traduzido do inglês da fonte fica marcado como tradução', () => {
+    const ovario = feminino().porId.get('FMA7214');
+    expect(ovario).toMatchObject({ pt: 'Ovário esquerdo', fonte: 'traducao', lado: null });
+    // O nome já diz o lado: não é repetido entre parênteses.
+    expect(ovario && nomeCompleto(ovario)).toBe('Ovário esquerdo');
+  });
+
+  it('grupo com lado: o lado acompanha o nome em português e entra na busca', () => {
+    const comLado = {
+      ...INDICE_FEM_BRUTO,
+      conceitos: [...INDICE_FEM_BRUTO.conceitos, { id: 'FMA7205', en: 'Left kidney', l: 'E', p: 'FMA20394' }],
+    };
+    const termos = { ...TERMOS_FEM_BRUTO, termos: { ...TERMOS_FEM_BRUTO.termos, FMA7205: { pt: 'Rim', f: 'ponte', ta2: '3359' } } };
+    const indice = montarIndice(comLado, termos, new Set<string>(SISTEMAS_FEM));
+    const rim = indice.conceitos.get('FMA7205');
+    expect(rim).toMatchObject({ especie: 'conceito', pt: 'Rim', lado: 'E' });
+    expect(rim && nomeCompleto(rim)).toBe('Rim (lado esquerdo)');
+    expect(rim?.chave).toContain('esquerdo');
+    // Grupo sem lado no arquivo: nada entre parênteses.
+    expect(indice.conceitos.get('UBERON0000474')).toMatchObject({ lado: null });
+    // Lado fora de "D"/"E" recusa o conjunto, em grupo como em estrutura.
+    const invalido = { ...INDICE_FEM_BRUTO, conceitos: [...INDICE_FEM_BRUTO.conceitos, { id: 'FMA7205', en: 'Left kidney', l: 'X' }] };
+    expect(() => montarIndice(invalido, termos, new Set<string>(SISTEMAS_FEM))).toThrow(ErroAtlas);
+  });
+
+  it('sem "tipo" na fonte: a navegação é só por "parte de", com a raiz fora da trilha', () => {
+    const indice = feminino();
+    expect(trilhaDePartes(indice, 'UBERON0000995').map((no) => no.id)).toEqual(['UBERON0000474']);
+    expect(trilhaDePartes(indice, 'FMA16202')).toEqual([]);
+    expect(trilhaDeTipos(indice, 'UBERON0000995')).toEqual([]);
+    expect([...estruturasDe(indice, 'UBERON0000474')].sort()).toEqual(['FMA7214', 'UBERON0000995']);
+    expect(filhosDe(indice, 'UBERON0000474').partes.map((no) => no.id)).toEqual(['FMA7214', 'UBERON0000995']);
+  });
+
+  it('busca sem acento acha estrutura e grupo do corpo feminino', () => {
+    const indice = feminino();
+    expect(buscar(indice, 'utero').map((no) => no.id)).toEqual(['UBERON0000995']);
+    expect(buscar(indice, 'ovario').map((no) => no.id)).toEqual(['FMA7214']);
+    expect(buscar(indice, 'genital').map((no) => no.id)).toEqual(['UBERON0000474']);
+  });
+
+  it.each([
+    ['UBERON com menos de 7 dígitos', 'UBERON995'],
+    ['UBERON com 8 dígitos', 'UBERON00009950'],
+    ['prefixo em minúsculas', 'uberon0000995'],
+    ['outra ontologia', 'CL0000057'],
+    ['FMA com 8 dígitos', 'FMA12345678'],
+  ])('recusa o conjunto inteiro com identificador fora do padrão: %s', (_caso, id) => {
+    const adulterado = {
+      ...INDICE_FEM_BRUTO,
+      estruturas: [...INDICE_FEM_BRUTO.estruturas, { id, s: 'reprodutor', en: 'Qualquer' }],
+    };
+    expect(() => montarIndice(adulterado, TERMOS_FEM_BRUTO, new Set<string>(SISTEMAS_FEM))).toThrow(ErroAtlas);
+  });
+
+  it('estrutura de sistema que o corpo não tem é recusada (índice de um corpo não serve ao outro)', () => {
+    expect(() => montarIndice(INDICE_FEM_BRUTO, TERMOS_FEM_BRUTO, new Set<string>(SISTEMAS))).toThrow(ErroAtlas);
   });
 });

@@ -92,7 +92,62 @@ export const DESCRICOES_BRUTO = {
 
 export const SISTEMAS = ['arterias', 'esqueleto'] as const;
 
-export async function fabricarAtivos(opcoes: { textoDoFemur?: string } = {}) {
+/**
+ * Corpo feminino (ADR-0031), no formato que o pipeline grava para o conjunto do HuBMAP:
+ * identificadores FMA e UBERON, sem "tipo", nome traduzido do inglês marcado como `traducao`.
+ */
+export const INDICE_FEM_BRUTO = {
+  versao: 2,
+  licenca: 'CC BY 4.0',
+  atribuicao:
+    'Browne, K.; Schlehlein, H. 2026. 3D Reference Organ Set for Female, v1.10. HuBMAP. https://doi.org/10.48539/HBM637.DWBM.744 — CC BY 4.0',
+  sistemas: [
+    { id: 'esqueleto', nome: 'Ossos e articulações', estruturas: 1 },
+    { id: 'reprodutor', nome: 'Sistema genital', estruturas: 2 },
+    { id: 'placenta', nome: 'Placenta e cordão', estruturas: 1 },
+  ],
+  estruturas: [
+    { id: 'FMA16202', s: 'esqueleto', en: 'Sacrum', p: 'FMA20394' },
+    { id: 'UBERON0000995', s: 'reprodutor', en: 'Uterus', p: 'UBERON0000474' },
+    { id: 'FMA7214', s: 'reprodutor', en: 'Left ovary', p: 'UBERON0000474' },
+    { id: 'UBERON0001987', s: 'placenta', en: 'Placenta', p: 'FMA20394' },
+  ],
+  // A raiz é a mesma do masculino ("corpo humano"): o pipeline pendura nela o que não tem grupo acima.
+  conceitos: [
+    { id: 'FMA20394', en: 'Human body' },
+    { id: 'UBERON0000474', en: 'Female reproductive system', p: 'FMA20394' },
+  ],
+};
+
+export const TERMOS_FEM_BRUTO = {
+  versao: 2,
+  licenca: 'CC BY-SA 4.0',
+  url_licenca: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  atribuicao: ['Z-Anatomy (tabela de termos TA2) — CC BY-SA 4.0', 'Wikidata — CC0', 'Tradução da APM dos rótulos em inglês do HuBMAP'],
+  alteracoes: 'Termos selecionados e associados às estruturas do conjunto do HuBMAP.',
+  termos: {
+    FMA16202: { pt: 'Sacro', la: 'Os sacrum', f: 'nome', ta2: '1071' },
+    UBERON0000995: { pt: 'Útero', la: 'Uterus', f: 'ponte', ta2: '3500' },
+    FMA7214: { pt: 'Ovário esquerdo', f: 'traducao' },
+    UBERON0001987: { pt: 'Placenta', f: 'wikidata' },
+    UBERON0000474: { pt: 'Sistema genital feminino', f: 'traducao' },
+    FMA20394: { pt: 'Corpo humano', f: 'wikidata' },
+  },
+};
+
+export const DESCRICOES_FEM_BRUTO = {
+  ...DESCRICOES_BRUTO,
+  artigos: { 'pt:5000': { o: 'pt', ti: 'Útero', r: 60000009, t: 'O útero é um órgão muscular oco.' } },
+  conceitos: { UBERON0000995: { a: 'pt:5000' } },
+};
+
+export const SISTEMAS_FEM = ['esqueleto', 'reprodutor', 'placenta'] as const;
+
+/**
+ * `feminino: true` acrescenta o segundo corpo ao manifesto (ADR-0031). Sem a opção a fixture
+ * só tem o masculino, e a página não mostra o seletor de corpo.
+ */
+export async function fabricarAtivos(opcoes: { textoDoFemur?: string; feminino?: boolean } = {}) {
   const arquivos = new Map<string, Uint8Array>();
   const indice = bytesDe(INDICE_BRUTO);
   const termos = bytesDe(TERMOS_BRUTO);
@@ -107,8 +162,8 @@ export async function fabricarAtivos(opcoes: { textoDoFemur?: string } = {}) {
   arquivos.set('indice.json', indice);
   arquivos.set('termos-pt.json', termos);
   arquivos.set('descricoes-pt.json', descricoes);
-  const malha = async (sistema: string, nivel: 'leve' | 'detalhado') => {
-    const nome = `${sistema}-${nivel}.glb`;
+  const malha = async (sistema: string, nivel: 'leve' | 'detalhado', prefixo = '') => {
+    const nome = `${prefixo}${sistema}-${nivel}.glb`;
     const dados = codificador.encode(`glb:${nome}`);
     arquivos.set(nome, dados);
     return { ...(await descrever(nome, dados)), triangulos: nivel === 'leve' ? 1200 : 4800 };
@@ -120,16 +175,44 @@ export async function fabricarAtivos(opcoes: { textoDoFemur?: string } = {}) {
       arquivos: { leve: await malha(sistema.id, 'leve'), detalhado: await malha(sistema.id, 'detalhado') },
     });
   }
-  const manifesto = {
-    versao: 2,
-    niveis: ['leve', 'detalhado'],
+  // Manifesto versão 3 (ADR-0031): uma entrada por corpo.
+  const corpo = {
+    id: 'm',
     indice: await descrever('indice.json', indice),
     termos: await descrever('termos-pt.json', termos),
     descricoes: await descrever('descricoes-pt.json', descricoes),
+    padrao: ['esqueleto'],
     sistemas,
   };
+  const corpos = [corpo];
+  let feminino: typeof corpo | undefined;
+  if (opcoes.feminino) {
+    const indiceFem = bytesDe(INDICE_FEM_BRUTO);
+    const termosFem = bytesDe(TERMOS_FEM_BRUTO);
+    const descricoesFem = bytesDe(DESCRICOES_FEM_BRUTO);
+    arquivos.set('indice-fem.json', indiceFem);
+    arquivos.set('termos-pt-fem.json', termosFem);
+    arquivos.set('descricoes-pt-fem.json', descricoesFem);
+    const sistemasFem = [];
+    for (const sistema of INDICE_FEM_BRUTO.sistemas) {
+      sistemasFem.push({
+        ...sistema,
+        arquivos: { leve: await malha(sistema.id, 'leve', 'fem-'), detalhado: await malha(sistema.id, 'detalhado', 'fem-') },
+      });
+    }
+    feminino = {
+      id: 'f',
+      indice: await descrever('indice-fem.json', indiceFem),
+      termos: await descrever('termos-pt-fem.json', termosFem),
+      descricoes: await descrever('descricoes-pt-fem.json', descricoesFem),
+      padrao: ['esqueleto', 'reprodutor'],
+      sistemas: sistemasFem,
+    };
+    corpos.push(feminino);
+  }
+  const manifesto = { versao: 3, niveis: ['leve', 'detalhado'], corpos };
   arquivos.set('manifesto.json', bytesDe(manifesto));
-  return { manifesto, arquivos };
+  return { manifesto, corpo, feminino, arquivos };
 }
 
 /**

@@ -148,6 +148,13 @@
   --atlas-sentidos: #6eb1a9;
   --atlas-glandulas: #7e9f52;
   --atlas-pele: #e5c0a5;
+  --atlas-reprodutor: #c2607f;
+  --atlas-mama: #e8a9a0;
+  --atlas-urinario: #8b72b3;
+  --atlas-vasos: #c94f45;
+  --atlas-linfatico: #7e9f52;
+  --atlas-joelho: #cbb98f;
+  --atlas-placenta: #a05a6e;
   --atlas-outros: #9aa6ab;
   --atlas-selecao: var(--amber-500);
   --atlas-palco: radial-gradient(120% 90% at 50% 0%, #f4f8f9 0%, #dbe7ea 55%, #c3d5da 100%);

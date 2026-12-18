@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Conferência dos ativos do atlas de anatomia antes do build (ADR-0029).
+ * Conferência dos ativos do atlas de anatomia antes do build (ADR-0029, ADR-0031).
  *
  * Os ativos (`public/atlas/`) são gerados fora do git por `ferramentas/atlas` e entram na imagem
  * junto com o código. Sem esta conferência, uma imagem construída sem eles, ou com uma geração
@@ -22,8 +22,9 @@ const ESPERADO = path.join(RAIZ, 'atlas-esperado.json');
 const PASTA = path.join(RAIZ, 'public', 'atlas');
 const NOME = /^[a-z][a-z0-9-]{0,40}\.(json|glb)$/;
 const SHA = /^[0-9a-f]{16}$/;
+const CORPOS = ['m', 'f'];
 const COMO_GERAR =
-  'Gere os ativos (docs/ATLAS.md): cd ferramentas/atlas && python3 -I preparar.py && node converter.mjs';
+  'Gere os ativos dos dois corpos (docs/ATLAS.md): cd ferramentas/atlas && python3 -I preparar.py && node converter.mjs';
 
 class NaoConfere extends Error {}
 
@@ -36,10 +37,18 @@ async function ler(caminho, oQue) {
   }
 }
 
+/** Todos os arquivos que o manifesto cita, dos dois corpos (masculino e feminino). */
 function arquivosDoManifesto(manifesto) {
-  const lista = [manifesto.indice, manifesto.termos, manifesto.descricoes];
-  for (const sistema of Array.isArray(manifesto.sistemas) ? manifesto.sistemas : []) {
-    for (const malha of Object.values(sistema?.arquivos ?? {})) lista.push(malha);
+  const corpos = Array.isArray(manifesto.corpos) ? manifesto.corpos : [];
+  if (manifesto.versao !== 3 || corpos.length !== CORPOS.length || CORPOS.some((id, i) => corpos[i]?.id !== id)) {
+    throw new NaoConfere('atlas-esperado.json não tem os dois corpos do atlas: rode o pipeline de novo e versione o arquivo.');
+  }
+  const lista = [];
+  for (const corpo of corpos) {
+    lista.push(corpo.indice, corpo.termos, corpo.descricoes);
+    for (const sistema of Array.isArray(corpo.sistemas) ? corpo.sistemas : []) {
+      for (const malha of Object.values(sistema?.arquivos ?? {})) lista.push(malha);
+    }
   }
   for (const item of lista) {
     const ok =
@@ -64,6 +73,9 @@ async function conferir() {
     throw new NaoConfere('atlas-esperado.json não é JSON válido.');
   }
   const arquivos = arquivosDoManifesto(manifesto);
+  if (new Set(arquivos.map((a) => a.arquivo)).size !== arquivos.length) {
+    throw new NaoConfere('atlas-esperado.json cita o mesmo arquivo duas vezes: rode o pipeline de novo.');
+  }
   let total = 0;
   for (const { arquivo, sha, bytes } of arquivos) {
     const dados = await ler(path.join(PASTA, arquivo), 'arquivo do atlas');
