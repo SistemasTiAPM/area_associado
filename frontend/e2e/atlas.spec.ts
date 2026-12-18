@@ -34,6 +34,21 @@ function vigiarAtivos(page: Page): string[] {
   return pedidos;
 }
 
+/**
+ * Envios de uso recusados pelo servidor. O envio é silencioso para quem usa, então um 400 aqui só
+ * aparece como dado que falta depois: em 17/12/2026 a `atlas_medicao` da v1 levava mais chaves do
+ * que a rota aceitava e o lote inteiro se perdia em produção sem nenhum sinal na tela.
+ */
+function vigiarUsoRecusado(page: Page): string[] {
+  const recusas: string[] = [];
+  page.on('response', (resposta) => {
+    if (resposta.url().endsWith('/api/v1/uso') && resposta.status() >= 400) {
+      recusas.push(`${resposta.status()} ${resposta.request().postData() ?? ''}`.slice(0, 400));
+    }
+  });
+  return recusas;
+}
+
 const fragmento = (page: Page) => new URL(page.url()).hash;
 
 test('flag desligada: a rota não existe, não aparece no menu e nenhum ativo do atlas é pedido', async ({ page }) => {
@@ -49,6 +64,7 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   test.setTimeout(180_000);
   const violacoes = await vigiarCsp(page);
   const pedidos = vigiarAtivos(page);
+  const usoRecusado = vigiarUsoRecusado(page);
   const errosDePagina: string[] = [];
   page.on('pageerror', (erro) => errosDePagina.push(erro.message));
   // O servidor nunca recebe a estrutura consultada: nem no caminho, nem na consulta de pedido algum.
@@ -62,7 +78,10 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   test.skip(!(await flagLigada(page)), 'ligue atlas_anatomia no banco de teste');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Atlas de anatomia' })).toBeVisible();
-  await expect(page.getByText('Conteúdo para estudo. Não orienta conduta. Nomes e textos em revisão.')).toBeVisible();
+  // Carga a frio: o pedaço da rota, o manifesto, o índice e os nomes vêm antes do conteúdo da página.
+  await expect(page.getByText('Conteúdo para estudo. Não orienta conduta. Nomes e textos em revisão.')).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page.getByText(/Prévia em teste|Medição da prévia/)).toHaveCount(0);
   await expect(page.getByRole('checkbox', { name: /Ossos e cartilagens/ })).toBeChecked();
   if ((page.viewportSize()?.width ?? 0) >= 1024) {
@@ -187,17 +206,74 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   await semRolagemHorizontal(page);
   expect(await auditarAxe(page)).toEqual([]);
 
-  // Medição: ao fechar a aba o evento sai na hora e o servidor o recebe. O corpo da resposta de um
-  // `fetch` com `keepalive` não fica disponível ao teste; que o catálogo aceita estas chaves e
-  // valores está em `tests/test_fase1_unidades.py`.
-  const [medicaoEnviada] = await Promise.all([
-    page.waitForResponse(
-      (r) => r.url().endsWith('/api/v1/uso') && (r.request().postData() ?? '').includes('atlas_medicao'),
-    ),
-    page.evaluate(() => {
-      window.dispatchEvent(new Event('pagehide'));
-    }),
-  ]);
+  // Gestos da câmera: a roda aproxima e o arrasto com Command (ou Shift) desloca a vista. Os dois
+  // reancoram o ponto de giro na superfície sob o cursor (`atlas/pivo.ts`); sem isso, depois de
+  // algum tempo de navegação o deslocamento deixava de ter efeito (relato de 17/12/2026; a medida
+  // do efeito está na simulação descrita em `docs/CONCLUIDO.md`). Aqui: os dois gestos mudam a imagem
+  // e nenhum quebra a página.
+  await expect(page.getByText(/Para deslocar a vista, arraste segurando Shift/)).toBeVisible();
+  await modelo.scrollIntoViewIfNeeded();
+  const caixa = await modelo.boundingBox();
+  if (!caixa) throw new Error('o palco do modelo deveria estar na tela');
+  const centro = { x: caixa.x + caixa.width / 2, y: caixa.y + caixa.height / 2 };
+  const imagemMudou = async (anterior: Buffer): Promise<Buffer> => {
+    let atual = anterior;
+    await expect
+      .poll(async () => {
+        atual = await modelo.screenshot();
+        return atual.equals(anterior);
+      }, { timeout: 20_000 })
+      .toBe(false);
+    return atual;
+  };
+  // A medição sai sozinha depois de uns três segundos de arrasto acumulado. No desenho por software
+  // cada quadro demora, e os gestos abaixo já podem somar esse tempo: a espera é armada antes deles.
+  let medicaoChegou = false;
+  const esperaDaMedicao = page
+    .waitForResponse((r) => r.url().endsWith('/api/v1/uso') && (r.request().postData() ?? '').includes('atlas_medicao'), {
+      timeout: 120_000,
+    })
+    .finally(() => {
+      medicaoChegou = true;
+    });
+  // Um erro aqui é relatado no `await` lá embaixo; isto só evita o aviso de rejeição sem tratador.
+  esperaDaMedicao.catch(() => undefined);
+  await page.waitForTimeout(800);
+  const antesDosGestos = await modelo.screenshot();
+  await page.mouse.move(centro.x, centro.y);
+  for (let passo = 0; passo < 12; passo += 1) {
+    await page.mouse.wheel(0, -120);
+    await page.waitForTimeout(40);
+  }
+  await imagemMudou(antesDosGestos);
+  // Espera o desenho assentar para a comparação seguinte ser só do deslocamento.
+  await page.waitForTimeout(800);
+  const depoisDaRoda = await modelo.screenshot();
+  await page.keyboard.down('Meta');
+  await page.mouse.down();
+  await page.mouse.move(centro.x + 60, centro.y + 20, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.up('Meta');
+  await imagemMudou(depoisDaRoda);
+  // O deslocamento é um arrasto, não um toque: a ficha aberta continua a mesma.
+  await expect(ficha.getByRole('heading', { level: 3, name: 'Aorta ascendente' })).toBeVisible();
+  await page.getByRole('button', { name: 'Enquadrar tudo' }).click();
+  await page.waitForTimeout(900);
+
+  // Medição: já com os quadros por segundo, que é a forma com mais chaves (a que a rota recusava em
+  // 17/12/2026). Se os gestos acima não bastaram, o arrasto segue até o envio: o acabamento pode
+  // cair para o simples no meio, e aí a contagem da fluidez recomeça. O envio ao fechar a aba
+  // (`pagehide`) está em `pages/Atlas.test.tsx`.
+  if (!medicaoChegou) {
+    await page.mouse.move(centro.x, centro.y);
+    await page.mouse.down();
+    for (let passo = 0; !medicaoChegou && passo < 1200; passo += 1) {
+      await page.mouse.move(centro.x + 30 * Math.sin(passo / 6), centro.y + 8 * Math.cos(passo / 9));
+      await page.waitForTimeout(50);
+    }
+    await page.mouse.up();
+  }
+  const medicaoEnviada = await esperaDaMedicao;
   expect(medicaoEnviada.status()).toBe(202);
   const enviado = JSON.parse(medicaoEnviada.request().postData() ?? '{}') as {
     eventos: { acao: string; detalhes?: Record<string, unknown> }[];
@@ -206,9 +282,12 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   expect(detalhes).toMatchObject({ webgl: '2', nivel: 'detalhado', sistemas: 2 });
   expect(['fisico', 'simples']).toContain(detalhes.acabamento);
   expect(Number(detalhes.ms_primeiro_quadro)).toBeGreaterThan(0);
+  expect(Number(detalhes.qps), 'a medição depois do arrasto leva os quadros por segundo').toBeGreaterThan(0);
+  expect(Object.keys(detalhes).length).toBeGreaterThanOrEqual(9);
   // Nenhum evento de uso do atlas carrega a estrutura consultada nem o termo buscado.
   expect(JSON.stringify(enviado.eventos.filter((e) => e.acao.startsWith('atlas_')))).not.toMatch(/FMA|femur|aorta/i);
   expect(pedidosComEstrutura).toEqual([]);
+  expect(usoRecusado).toEqual([]);
   expect(errosDePagina).toEqual([]);
   expect(violacoes).toEqual([]);
 });
@@ -216,6 +295,7 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
 test('flag ligada: endereço com a estrutura no fragmento reabre no mesmo ponto', async ({ page }) => {
   const violacoes = await vigiarCsp(page);
   const pedidos = vigiarAtivos(page);
+  const usoRecusado = vigiarUsoRecusado(page);
   // Entra por outra tela: abrir o atlas sem fragmento carregaria o sistema padrão (o esqueleto),
   // e o que se prova aqui é que o endereço manda no que é carregado.
   await entrar(page, 'Efetivo', '/area');
@@ -235,5 +315,6 @@ test('flag ligada: endereço com a estrutura no fragmento reabre no mesmo ponto'
   await page.goto(`${ROTA}#e=FMA9999999&s=inventado`);
   await page.reload();
   await expect(page.getByText(/aponta para uma estrutura que não está no atlas/)).toBeVisible({ timeout: 30_000 });
+  expect(usoRecusado).toEqual([]);
   expect(violacoes).toEqual([]);
 });

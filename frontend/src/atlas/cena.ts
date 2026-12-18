@@ -3,6 +3,7 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  type Intersection,
   type Material,
   Mesh,
   MeshLambertMaterial,
@@ -20,6 +21,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { profundidadeDoPivo } from './pivo';
 
 /**
  * Cena 3D do atlas de anatomia (ADR-0028, ADR-0029). É o ÚNICO arquivo que importa `three`: a
@@ -36,6 +38,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  * - Acabamento: material com brilho e luz de ambiente; se o aparelho não sustentar a fluidez,
  *   cai sozinho para o material simples, uma vez, e avisa a página.
  * - Memória: geometrias e materiais são liberados ao desligar um sistema e ao sair da página.
+ * - Ponto de giro: reancorado a cada gesto na superfície que a pessoa está olhando (`pivo.ts`),
+ *   para girar, deslocar e aproximar não perderem o efeito conforme ela navega.
  */
 
 export type SuporteWebgl = '2' | '1' | 'ausente';
@@ -132,6 +136,20 @@ const LUZES: Record<Acabamento, { ceu: number; frontal: number; ambiente: number
   simples: { ceu: 1.25, frontal: 1.7, ambiente: 0 },
 };
 const EIXO_VERTICAL = new Vector3(0, 1, 0);
+/**
+ * Pontos da tela (frações da largura e da altura) onde se procura superfície para ancorar o ponto
+ * de giro quando o cursor está fora do modelo: o centro e o meio de cada quadrante.
+ */
+const AMOSTRAS_DO_PIVO: readonly (readonly [number, number])[] = [
+  [0.5, 0.5],
+  [0.25, 0.25],
+  [0.75, 0.25],
+  [0.25, 0.75],
+  [0.75, 0.75],
+];
+/** Rolagens a menos disto uma da outra, com o cursor quase parado, são o mesmo gesto. */
+const MS_NOVO_GESTO_DE_ROLAGEM = 250;
+const PX_NOVO_GESTO_DE_ROLAGEM = 24;
 const DIRECAO_FRENTE = new Vector3(0, 0.08, 1).normalize();
 
 function suavizar(t: number): number {
@@ -168,6 +186,7 @@ export class CenaAtlas {
   private msArrasto = 0;
   private quadrosMedidos = 0;
   private toque: { id: number; x: number; y: number } | null = null;
+  private ultimaRolagem: { quando: number; x: number; y: number } | null = null;
 
   constructor(opcoes: OpcoesCena) {
     this.opcoes = opcoes;
@@ -202,6 +221,8 @@ export class CenaAtlas {
 
     canvas.addEventListener('pointerdown', this.aoApertar);
     canvas.addEventListener('pointerup', this.aoSoltar);
+    // Na captura, para rodar antes do ouvinte do controle de órbita, que aplica a aproximação na hora.
+    canvas.addEventListener('wheel', this.aoRolar, { capture: true, passive: true });
     canvas.addEventListener('pointercancel', this.aoCancelarToque);
     canvas.addEventListener('webglcontextlost', this.aoPerderContexto);
     canvas.addEventListener('webglcontextrestored', this.pedirQuadro);
@@ -396,6 +417,7 @@ export class CenaAtlas {
     const canvas = this.canvas;
     canvas.removeEventListener('pointerdown', this.aoApertar);
     canvas.removeEventListener('pointerup', this.aoSoltar);
+    canvas.removeEventListener('wheel', this.aoRolar, { capture: true });
     canvas.removeEventListener('pointercancel', this.aoCancelarToque);
     canvas.removeEventListener('webglcontextlost', this.aoPerderContexto);
     canvas.removeEventListener('webglcontextrestored', this.pedirQuadro);
@@ -564,7 +586,85 @@ export class CenaAtlas {
 
   private readonly aoApertar = (evento: PointerEvent): void => {
     this.toque = evento.isPrimary ? { id: evento.pointerId, x: evento.clientX, y: evento.clientY } : null;
+    // O controle de órbita já tratou este evento (foi registrado antes) e só guardou onde o gesto
+    // começou: o ponto de giro pode mudar aqui, antes do primeiro movimento.
+    if (evento.isPrimary) this.ancorarPivo(evento.clientX, evento.clientY);
   };
+
+  private readonly aoRolar = (evento: WheelEvent): void => {
+    const agora = performance.now();
+    const anterior = this.ultimaRolagem;
+    this.ultimaRolagem = { quando: agora, x: evento.clientX, y: evento.clientY };
+    // Dentro do mesmo gesto a distância ao ponto de giro acompanha a câmera: basta ancorar no começo.
+    if (
+      anterior &&
+      agora - anterior.quando < MS_NOVO_GESTO_DE_ROLAGEM &&
+      Math.hypot(evento.clientX - anterior.x, evento.clientY - anterior.y) < PX_NOVO_GESTO_DE_ROLAGEM
+    ) {
+      return;
+    }
+    this.ancorarPivo(evento.clientX, evento.clientY);
+  };
+
+  /**
+   * Põe o ponto de giro na profundidade da superfície que a pessoa está olhando, sem mexer na
+   * câmera: ele só anda ao longo do eixo do olhar. O controle de órbita mede o deslocamento da
+   * vista e a aproximação pela distância até esse ponto; solto, ele se descola do modelo com o uso
+   * e os gestos perdem o efeito (`pivo.ts`). Custa o mesmo lançamento de raio de uma seleção.
+   */
+  private ancorarPivo(clienteX: number, clienteY: number): void {
+    this.concluirVoo();
+    const area = this.canvas.getBoundingClientRect();
+    if (area.width === 0 || area.height === 0) return;
+    const visiveis = [...this.malhas.values()].filter((malha) => malha.visible);
+    if (visiveis.length === 0) return;
+    this.camera.updateMatrixWorld();
+    const frente = this.camera.getWorldDirection(new Vector3());
+    const profundidadeEm = (x: number, y: number): number | null => {
+      const atingido = this.atingidoEm(x, y, area, visiveis);
+      return atingido ? atingido.point.sub(this.camera.position).dot(frente) : null;
+    };
+    const sobOCursor = profundidadeEm(clienteX, clienteY);
+    const amostras: number[] = [];
+    let aoCentroVisivel: number | null = null;
+    if (sobOCursor === null) {
+      for (const [fracaoX, fracaoY] of AMOSTRAS_DO_PIVO) {
+        const profundidade = profundidadeEm(area.left + fracaoX * area.width, area.top + fracaoY * area.height);
+        if (profundidade !== null) amostras.push(profundidade);
+      }
+      if (amostras.length === 0) {
+        const caixa = new Box3();
+        const parcial = new Box3();
+        for (const malha of visiveis) {
+          const limites = malha.geometry.boundingBox;
+          if (limites) caixa.union(parcial.copy(limites).applyMatrix4(malha.matrixWorld));
+        }
+        if (!caixa.isEmpty()) aoCentroVisivel = caixa.getCenter(new Vector3()).distanceTo(this.camera.position);
+      }
+    }
+    const profundidade = profundidadeDoPivo({
+      sobOCursor,
+      amostras,
+      aoCentroVisivel,
+      minima: this.controles.minDistance,
+      maxima: this.controles.maxDistance,
+    });
+    if (profundidade === null) return;
+    this.controles.target.copy(this.camera.position).addScaledVector(frente, profundidade);
+    this.controles.update();
+  }
+
+  /** O que o raio lançado da câmera por um ponto da tela atinge primeiro, entre as malhas dadas. */
+  private atingidoEm(clienteX: number, clienteY: number, area: DOMRect, visiveis: Mesh[]): Intersection | undefined {
+    const ponto = new Vector2(
+      ((clienteX - area.left) / area.width) * 2 - 1,
+      -((clienteY - area.top) / area.height) * 2 + 1,
+    );
+    this.raio.setFromCamera(ponto, this.camera);
+    const atingidos = this.raio.intersectObjects(visiveis, false);
+    // No raio X, o que está em destaque ganha do translúcido que estiver na frente dele.
+    return atingidos.find((a) => this.destacadas.has(a.object.name)) ?? atingidos[0];
+  }
 
   private readonly aoCancelarToque = (): void => {
     this.toque = null;
@@ -578,15 +678,8 @@ export class CenaAtlas {
     if (Math.hypot(evento.clientX - toque.x, evento.clientY - toque.y) > TOLERANCIA_CLIQUE_PX) return;
     const area = this.canvas.getBoundingClientRect();
     if (area.width === 0 || area.height === 0) return;
-    const ponto = new Vector2(
-      ((evento.clientX - area.left) / area.width) * 2 - 1,
-      -((evento.clientY - area.top) / area.height) * 2 + 1,
-    );
-    this.raio.setFromCamera(ponto, this.camera);
     const visiveis = [...this.malhas.values()].filter((malha) => malha.visible);
-    const atingidos = this.raio.intersectObjects(visiveis, false);
-    // No raio X, o que está em destaque ganha do translúcido que estiver na frente dele.
-    const atingido = atingidos.find((a) => this.destacadas.has(a.object.name)) ?? atingidos[0];
+    const atingido = this.atingidoEm(evento.clientX, evento.clientY, area, visiveis);
     this.opcoes.aoSelecionar(atingido ? atingido.object.name : null);
   };
 

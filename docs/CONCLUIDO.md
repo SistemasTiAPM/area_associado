@@ -30,6 +30,49 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Atlas v1: janela de teste de 17/12 e correção de dois defeitos (P-100)
+
+**Janela de teste de 17/12 (flag ligada pelo operador de 20:24 a 20:35 UTC, deploy `cc3e4e6c`).** Conferido em
+produção com o contato sintético: item no menu, ficha, busca e "Apontar erro". Uma linha em `atlas_apontamento`
+(`FMA7148`, tipo `nome`, versão do conteúdo = sha do arquivo de nomes no ar), `POST /api/v1/atlas/apontamentos`
+com 201, `atlas_erro_apontar` com o mesmo `request_id` e só o tipo; nenhum evento `atlas_*` com identificador de
+estrutura. A janela achou dois defeitos; ainda **sem commit** na data deste registro.
+
+- **⚙️ Maestro — medição recusada pela rota de uso (plano aprovado pelo William em 17/12).** `POST /api/v1/uso`
+  aceitava no máximo 8 chaves em `detalhes` e a `atlas_medicao` da v1 leva 9 ou 10 quando há quadros por segundo
+  (três segundos de arrasto). O servidor respondia 400 ao lote inteiro, sem sinal na tela: dois 400 em produção
+  (20:25 e 20:32 UTC) e **a medição do iPhone com tudo ligado não foi gravada** (não é recuperável). Os testes
+  não pegaram porque os de unidade validavam o catálogo direto, sem o modelo da rota, e o e2e não arrastava o
+  modelo (a medição saía sem `qps`, com 8 chaves). Correção: o teto sai do catálogo
+  (`uso.DETALHES_CHAVES_UI_MAX`, hoje 10; piso 8); `docs/api/openapi.json` regenerado (`maxProperties` 8 → 10).
+  Testes novos em `tests/test_api.py`: toda ação de UI com todas as chaves do catálogo passa pelo modelo da
+  rota, e a medição completa responde 202 com 1 gravado (os dois falham no código antigo).
+- **🎨 Vitrine — deslocar a vista perdia o efeito com o uso (fast-path).** Relato do William: Command + arrasto
+  parava de responder depois de um tempo. O controle de órbita mede o deslocamento e a aproximação pela
+  distância até o ponto de giro, e esse ponto se descolava do modelo conforme a pessoa aproximava e girava.
+  Simulação com o `OrbitControls` real (three 0.187.0, eventos sintéticos, 30 passeios de 60 ações): um arrasto
+  de 200 px movia a superfície 23 px na mediana (9 de 13 passeios abaixo de 40 px) e, com a correção, pelo menos
+  200 px em todos. Correção: `frontend/src/atlas/pivo.ts` (decisão da profundidade, sem three, com teste) e `cena.ts`
+  reancoram o ponto de giro, a cada gesto (apertar e início de rolagem), na superfície sob o cursor; fora do
+  modelo, na superfície mais próxima entre cinco pontos da tela; sem nenhuma, na distância ao centro do visível.
+  A câmera não se mexe ao reancorar. Dica de gestos abaixo do modelo. **Não reproduzido num Mac:** falta o
+  William conferir.
+- **e2e do atlas:** arrasta o modelo até a medição sair (com `qps`, 9 chaves) e falha em qualquer recusa de
+  `POST /api/v1/uso`; gestos de roda e de Command + arrasto têm de mudar a imagem sem selecionar nada.
+
+| Verificação (18/12) | Resultado |
+|---|---|
+| pytest com MySQL 8.4 descartável (`sql/000`–`020`) | 732 passaram |
+| Build `area-associado-teste:build` (Vitest, `tsc`, ESLint, ativos, OpenAPI) | ok; Vitest 370 em 35 arquivos |
+| e2e do atlas, flag ligada, 3 tamanhos de tela | passou; 13 medições gravadas no banco de teste, 6 com `qps`, nenhum 400 |
+| e2e completo, flag desligada | 52 passaram, 17 pulados |
+| e2e completo, flag ligada | 54 passaram, 14 pulados, **1 falha** fora do atlas: `socket hang up` num GET de `/api/v1/sessao` em `privacidade.spec.ts` (container sem reinício nem falta de memória); o mesmo teste passou sozinho em seguida e na rodada com a flag desligada |
+| `csp_check` no container de teste | conforme |
+
+Duas falhas do próprio e2e novo, corrigidas antes desta tabela: a espera da medição era armada depois dos gestos
+(no desenho por software a medição sai durante eles), e a primeira espera da página usava 5 s com o container
+recém-criado (carga a frio; agora 30 s, como as outras).
+
 ## 2026-12-17 — P-99 (parcial): `sql/020` aplicada em produção
 
 Feito pelo William (operador) em 17/12, depois do deploy `cc3e4e6c`. Da P-99 restam a janela de teste e a

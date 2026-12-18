@@ -71,6 +71,8 @@ const FATOR_APROXIMAR = 0.8;
 const ITENS_DA_LISTA_CURTA = 8;
 const ROTULO_CANVAS =
   'Modelo 3D do corpo humano. Arraste para girar e toque numa estrutura para abrir a ficha. A busca e a lista ao lado fazem o mesmo pelo teclado.';
+const DICA_DE_GESTOS =
+  'Arraste para girar e role para aproximar. Para deslocar a vista, arraste segurando Shift ou com o botão direito; no celular, arraste com dois dedos.';
 const AVISO_SEM_MEMORIA =
   'O modelo foi reaberto no nível leve: este aparelho ficou sem memória de vídeo para o nível detalhado.';
 
@@ -661,6 +663,7 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
               normalmente.
             </p>
           )}
+          {com3d ? <p className="atlas__dica">{DICA_DE_GESTOS}</p> : null}
           {com3d && tetoLeve ? (
             <p className="atlas__isolada" role="status">
               {AVISO_SEM_MEMORIA}
