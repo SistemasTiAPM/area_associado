@@ -30,13 +30,31 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Deploy `ab14670e`: correções da janela de teste do atlas no ar (fecha a P-100)
+
+A pedido do William. Dois commits enviados ao GitHub (`647512d..ab14670`): `6ea994a` (`fix(uso)`, teto de chaves
+de `detalhes` pelo catálogo) e `ab14670` (`fix(atlas)`, ponto de giro reancorado, dica de gestos, e2e).
+
+- **Flag `atlas_anatomia`:** relida antes e depois do deploy, `ligada = 0` (desligada pelo operador em 17/12 às
+  20:35 UTC).
+- **📦 `scripts/deploy.sh`:** build completo (Vitest 370 em 35 arquivos, `atlas: 29 arquivos conferidos`, OpenAPI
+  em dia), imagem `ab14670e`, container `healthy`, smoke `db_check`, `check_oidc`, `csp_check` e `/health`
+  público ok. Anterior: `cc3e4e6c` (rollback: `scripts/deploy.sh --rollback`).
+- **Conferência:** `/health` 200, `/` 303, `/db-health` 403, `/area/atlas` sem sessão 303, `POST /api/v1/uso` sem
+  sessão 401, manifesto do atlas 200. Dentro do container em produção: `uso.DETALHES_CHAVES_UI_MAX` = 10 e a
+  `atlas_medicao` com as 10 chaves é aceita pelo modelo da rota; o pedaço `Atlas-*.js` servido traz a dica de
+  gestos. Nenhum erro no log depois da troca.
+- **Não conferido em produção:** nenhuma medição foi gravada ainda com a correção (a flag está desligada) e o
+  deslocamento com Command + arrasto não foi testado num Mac. Os dois ficam para a próxima janela (P-99).
+- **Não feito:** o serviço de jobs segue na imagem `13f92574`; `sql/018` segue pendente (P-90).
+
 ## 2026-12-18 — Atlas v1: janela de teste de 17/12 e correção de dois defeitos (P-100)
 
 **Janela de teste de 17/12 (flag ligada pelo operador de 20:24 a 20:35 UTC, deploy `cc3e4e6c`).** Conferido em
 produção com o contato sintético: item no menu, ficha, busca e "Apontar erro". Uma linha em `atlas_apontamento`
 (`FMA7148`, tipo `nome`, versão do conteúdo = sha do arquivo de nomes no ar), `POST /api/v1/atlas/apontamentos`
 com 201, `atlas_erro_apontar` com o mesmo `request_id` e só o tipo; nenhum evento `atlas_*` com identificador de
-estrutura. A janela achou dois defeitos; ainda **sem commit** na data deste registro.
+estrutura. A janela achou dois defeitos, corrigidos e implantados em 18/12 (entrada acima).
 
 - **⚙️ Maestro — medição recusada pela rota de uso (plano aprovado pelo William em 17/12).** `POST /api/v1/uso`
   aceitava no máximo 8 chaves em `detalhes` e a `atlas_medicao` da v1 leva 9 ou 10 quando há quadros por segundo
