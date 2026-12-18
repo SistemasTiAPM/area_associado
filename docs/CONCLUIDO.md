@@ -30,12 +30,37 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Deploy `13b34bcf`: corpo feminino do atlas no ar (ADR-0031), com a `sql/021` aplicada
+
+A pedido do William. Cinco commits enviados ao GitHub (`c8c2cfb..13b34bc`): `dfe84d5` (medição de saída), `77155b6`
+(fonte e pipeline), `1702ae7` (`sql/021`, API e uso), `bba94ff` (página), `13b34bc` (documentos).
+
+- **🗄️ `sql/021_atlas_apontamento_corpo.sql` aplicada pelo operador antes do deploy.** Conferido em produção, só com
+  o usuário da aplicação: `atlas_apontamento` com 10 colunas, `estrutura_id varchar(16)`, `corpo char(1)` padrão
+  `m`; `schema_migrations` com a `021` e o sha256 `64965a9d…b80886`.
+- **📦 `scripts/deploy.sh`:** imagem `13b34bcf` (522 MB), `atlas: 60 arquivos conferidos (70.5 MB)` antes e dentro
+  do build, container `healthy`, smoke `db_check`, `check_oidc`, `csp_check` e `/health` público ok. Anterior:
+  `fbd2f7e1` (rollback: `scripts/deploy.sh --rollback`).
+- **Conferência:** `/health` 200, `/` 303, `/db-health` 403, `/area/atlas` sem sessão 303. Manifesto público na
+  versão 3, com os dois corpos (masculino 13 sistemas; feminino 14, abrindo com ossos, sistema genital e mamas);
+  `indice-fem.json` e `fem-reprodutor-leve.glb` baixados pela borda com o tamanho e o sha256 do manifesto.
+  `db_check` no container novo: conforme, 27 tabelas, migrações até a 021 (a 018 segue pendente). Nenhum erro no
+  log depois da troca.
+- **Flag `atlas_anatomia`:** relida antes e depois do deploy, **`ligada = 1` desde 12:57 UTC de 18/12** (operador;
+  janela de teste). O deploy não a altera. **Com ela ligada, o corpo feminino está no ar para todos os
+  associados**, com nomes traduzidos ainda sem revisão (P-103) e antes do parecer sobre a fonte (P-91): ela volta a
+  `0` ao fim da janela.
+- **Não conferido:** a tela em produção e em aparelho real (roteiro em `docs/ATLAS.md` §4; iPhone com todos os
+  sistemas do feminino ligados). É o que resta da P-104.
+- **Não feito:** o serviço de jobs segue na imagem `13f92574`; `sql/018` segue pendente (P-90).
+
 ## 2026-12-18 — Atlas de anatomia: corpo feminino parcial construído e testado (ADR-0031, `sql/021`; fora das ondas)
 
 Pedido do William em 18/12 ("não é possível escolher o sexo"). Levantada a fonte aberta e aprovado o plano no mesmo
 dia: **corpo feminino parcial**, com aviso do que falta, como segundo corpo no mesmo atlas. **Commitado em 18/12, a
 pedido do William, em quatro commits (fonte e pipeline; banco, API e uso; página; documentos), depois do commit da
-medição de saída (entrada abaixo). Sem push nem deploy:** a `sql/021` precisa ser aplicada antes (P-104). Abre a
+medição de saída (entrada abaixo); push e deploy feitos no mesmo dia, a pedido, depois de o operador aplicar a
+`sql/021`** (entrada acima). Abre a
 P-102, a P-103 e a P-104; atualiza P-91, P-93, P-96 e P-101.
 
 - **🔌 Integrador — fonte e pipeline (`ferramentas/atlas/`):** conjunto "3D Reference Organ Set for Female" v1.10 do
