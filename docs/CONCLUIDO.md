@@ -30,11 +30,27 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Deploy `43b687a6`: troca de corpo que mantém a seleção no ar (ADR-0032)
+
+A pedido do William. Commit `43b687a` (`feat(atlas)`) enviado ao GitHub (`214f349..43b687a`); antes dele, o
+registro do deploy anterior (`214f349`, `docs`).
+
+- **📦 `scripts/deploy.sh`:** imagem `43b687a6`, `atlas: 60 arquivos conferidos (70.5 MB)`, container `healthy`,
+  smoke `db_check`, `check_oidc`, `csp_check` e `/health` público ok. Anterior: `13b34bcf` (rollback:
+  `scripts/deploy.sh --rollback`).
+- **Conferência:** `/health` 200, `/` 303, `/db-health` 403, `/area/atlas` sem sessão 303. O pedaço do atlas
+  servido pela borda (`Atlas-DMgpq65p.js`) é o do build novo e traz o aviso da troca ("Sem correspondente no…").
+  Nenhum erro no log depois da troca.
+- **Flag `atlas_anatomia`:** relida depois do deploy, **`ligada = 1` desde 12:57 UTC de 18/12** (operador). O atlas,
+  com os dois corpos, segue no menu de todos até ela ser desligada.
+- **Não conferido:** a troca de corpo pela tela em produção e em aparelho real.
+- **Não feito:** o serviço de jobs segue na imagem `13f92574`; `sql/018` segue pendente (P-90).
+
 ## 2026-12-18 — Atlas: trocar de corpo mantém o que estava selecionado (ADR-0032)
 
 Pedido do William depois de testar o corpo feminino em produção: ter as duas opções de corpo sem retirar o que já
 está selecionado. Perguntado entre manter a seleção na troca ou mostrar os dois corpos ao mesmo tempo, escolheu a
-primeira. **Feito e testado; commit, push e deploy a pedido** (até lá, produção segue recomeçando a tela na troca).
+primeira. **Feito e testado; commit, push e deploy feitos no mesmo dia, a pedido** (entrada acima).
 
 - **🎨 Vitrine — `frontend/src/atlas/correspondencia.ts` (novo) e `pages/Atlas.tsx`:** ao trocar pelo seletor, o
   outro corpo abre com os sistemas correspondentes aos que estavam ligados (ossos → ossos e joelhos; artérias e
