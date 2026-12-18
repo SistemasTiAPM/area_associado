@@ -172,9 +172,19 @@ copiado e aberto por outro associado logado. O trecho depois de `#` não é envi
 
 ## 5. Ler a medição
 
-Cada visita grava **uma** linha `atlas_medicao` em `evento_uso`, só com números do aparelho. Ela sai
-depois de uns três segundos de arrasto do modelo ou, o que vier antes, quando a aba é ocultada ou
-fechada (ou a pessoa troca de página dentro da área):
+Cada visita grava **pelo menos uma** linha `atlas_medicao` em `evento_uso`, só com números do aparelho. A
+primeira sai depois de uns três segundos de arrasto do modelo ou, o que vier antes, quando a aba é ocultada ou
+fechada (ou a pessoa troca de página dentro da área).
+
+**Medição de saída (desde 18/12/2026).** Quando a página sai da tela e a cena tem mais triângulos do que na
+última medição enviada, ou houve uma perda do contexto de vídeo que ela ainda não contou, sai outra linha, até
+quatro por visita (`frontend/src/atlas/medicao.ts`). Sem isso, o que o associado liga depois dos primeiros
+segundos de arrasto ficava sem registro: na janela de 18/12 a medição do iPhone saiu com 2 sistemas e os outros
+10 foram ligados em seguida. Na linha de saída, `qps` é a fluidez do trecho desde a medição anterior, não a média
+da visita. Linhas da mesma visita têm o mesmo `contact_id` e o mesmo `ms_primeiro_quadro`; a que vale como
+estado final é a última.
+
+Resumo por dia e classe de aparelho (conta linhas, não visitas):
 
 ```bash
 $M -e "
@@ -183,7 +193,7 @@ SELECT DATE(CONVERT_TZ(ocorrido_em, '+00:00', '-03:00'))              AS dia,
        JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.webgl'))                AS webgl,
        JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.nivel'))                AS nivel,
        JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.acabamento'))           AS acabamento,
-       COUNT(*)                                                       AS visitas,
+       COUNT(*)                                                       AS medicoes,
        ROUND(AVG(JSON_EXTRACT(detalhes, '$.ms_primeiro_quadro')))     AS ms_primeira_imagem,
        ROUND(AVG(JSON_EXTRACT(detalhes, '$.qps')))                    AS qps_medio,
        MIN(JSON_EXTRACT(detalhes, '$.qps'))                           AS pior_qps,

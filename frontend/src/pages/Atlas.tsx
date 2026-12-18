@@ -32,6 +32,7 @@ import {
   type IndiceAtlas,
   type No,
 } from '../atlas/indice';
+import { cabeMedicao, qpsDesde, type MedicaoEnviada } from '../atlas/medicao';
 import { aparelhoAtual, orcamentoDeTriangulos, planejarNiveis, type Detalhe } from '../atlas/niveis';
 import { Combobox, type OpcaoCombobox } from '../components/Combobox';
 import { Dialogo } from '../components/Dialogo';
@@ -55,7 +56,9 @@ import '../styles/atlas.css';
  *   recarregar, voltar e compartilhar levam ao mesmo ponto, e o servidor nunca vê a estrutura.
  * - Texto de terceiros (Wikipédia) entra sempre como texto do React, com a atribuição ao lado.
  * - Analytics: o sistema e o caminho até a ficha, nunca a estrutura consultada nem o termo buscado.
- * - Uma medição por visita (`atlas_medicao`): só números do aparelho.
+ * - Medição da visita (`atlas_medicao`): só números do aparelho. Uma depois de alguns segundos de
+ *   arrasto ou ao sair, o que vier antes; ao sair, outra se houver mais carga do que na anterior
+ *   (`atlas/medicao.ts`).
  */
 
 const SISTEMA_INICIAL = 'esqueleto';
@@ -206,7 +209,8 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
   const inicio = useRef(performance.now());
   const bytesBaixados = useRef(0);
   const msPrimeiroQuadro = useRef<number | null>(null);
-  const medicaoEnviada = useRef(false);
+  const ultimaMedicao = useRef<MedicaoEnviada | null>(null);
+  const medicoesEnviadas = useRef(0);
   const acabamento = useRef<Acabamento>('fisico');
   const perdas = useRef(0);
   const recriando = useRef(false);
@@ -267,25 +271,39 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
     [manifesto, ligados, detalhe, tetoLeve, aparelho],
   );
 
-  // ------------------------------------------------------------ medição (uma por visita)
-  const enviarMedicao = useCallback(() => {
-    if (medicaoEnviada.current) return;
-    medicaoEnviada.current = true;
-    const detalhes: Record<string, ValorDetalhe> = { classe: aparelho.classe, webgl: suporte };
-    const atual = cena.current;
-    if (atual && msPrimeiroQuadro.current !== null) {
-      detalhes.nivel = [...naCena.current.values()].includes('detalhado') ? 'detalhado' : 'leve';
-      detalhes.sistemas = naCena.current.size;
-      detalhes.ms_primeiro_quadro = msPrimeiroQuadro.current;
-      detalhes.mb_baixados = Math.ceil(bytesBaixados.current / MEGABYTE);
-      detalhes.triangulos_mil = Math.round(atual.triangulos() / 1000);
-      detalhes.acabamento = atual.acabamento;
-      const { qps } = atual.fluidez();
-      if (qps !== null) detalhes.qps = qps;
-    }
-    if (perdas.current > 0) detalhes.perdas = perdas.current;
-    registrarUso({ acao: 'atlas_medicao', entidade: 'rota', entidade_id: ROTA_ANALYTICS, detalhes });
-  }, [aparelho, suporte]);
+  // ------------------------------------------------------------ medição da visita
+  // A primeira sai com o arrasto ou ao sair; `aoSair` deixa sair outra quando a cena tem mais carga
+  // (ou uma perda de contexto a mais) do que a última enviada. Devolve se enviou.
+  const enviarMedicao = useCallback(
+    (aoSair = false): boolean => {
+      const atual = cena.current;
+      const comModelo = atual !== null && msPrimeiroQuadro.current !== null;
+      const triangulosMil = comModelo ? Math.round(atual.triangulos() / 1000) : 0;
+      const anterior = ultimaMedicao.current;
+      if (!cabeMedicao(anterior, medicoesEnviadas.current, { triangulosMil, perdas: perdas.current }, aoSair)) return false;
+      const detalhes: Record<string, ValorDetalhe> = { classe: aparelho.classe, webgl: suporte };
+      let ms = 0;
+      let quadros = 0;
+      if (comModelo && msPrimeiroQuadro.current !== null) {
+        detalhes.nivel = [...naCena.current.values()].includes('detalhado') ? 'detalhado' : 'leve';
+        detalhes.sistemas = naCena.current.size;
+        detalhes.ms_primeiro_quadro = msPrimeiroQuadro.current;
+        detalhes.mb_baixados = Math.ceil(bytesBaixados.current / MEGABYTE);
+        detalhes.triangulos_mil = triangulosMil;
+        detalhes.acabamento = atual.acabamento;
+        const fluidez = atual.fluidez();
+        ({ ms, quadros } = fluidez);
+        const qps = qpsDesde(anterior, fluidez);
+        if (qps !== null) detalhes.qps = qps;
+      }
+      if (perdas.current > 0) detalhes.perdas = perdas.current;
+      ultimaMedicao.current = { triangulosMil, perdas: perdas.current, ms, quadros };
+      medicoesEnviadas.current += 1;
+      registrarUso({ acao: 'atlas_medicao', entidade: 'rota', entidade_id: ROTA_ANALYTICS, detalhes });
+      return true;
+    },
+    [aparelho, suporte],
+  );
 
   // ------------------------------------------------------------ seleção
   const selecionar = useCallback(
@@ -388,7 +406,8 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
       inicio.current = performance.now();
       msPrimeiroQuadro.current = null;
       bytesBaixados.current = 0;
-      medicaoEnviada.current = false;
+      ultimaMedicao.current = null;
+      medicoesEnviadas.current = 0;
     }
     recriando.current = false;
     enquadrouInicio.current = false;
@@ -402,9 +421,10 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
     return () => {
       if (observador) observador.disconnect();
       else window.removeEventListener('resize', aoRedimensionar);
-      // Saiu antes dos segundos de arrasto: manda o que já foi medido (sem a fluidez). Quando a
-      // cena só está sendo recriada depois de perder o contexto, a medição da visita sai depois.
-      if (msPrimeiroQuadro.current !== null && !recriando.current) enviarMedicao();
+      // Saiu da página: manda o que foi medido (a primeira medição, ou outra se a cena cresceu
+      // desde a última). Quando a cena só está sendo recriada depois de perder o contexto, a
+      // medição sai depois.
+      if (msPrimeiroQuadro.current !== null && !recriando.current) enviarMedicao(true);
       for (const carregamento of emCurso.values()) carregamento.controle.abort();
       emCurso.clear();
       carregados.clear();
@@ -414,19 +434,18 @@ function Atlas({ manifesto, indice, descricoes }: { manifesto: Manifesto; indice
     };
   }, [suporte, geracaoCena, enviarMedicao]);
 
-  // Aparelho sem modelo 3D: registra o fato uma vez.
+  // Aparelho sem modelo 3D: registra o fato (ou a perda de contexto que derrubou o modelo).
   useEffect(() => {
-    if (semModelo) enviarMedicao();
+    if (semModelo) enviarMedicao(true);
   }, [semModelo, enviarMedicao]);
 
   // Fechar ou ocultar a aba não desmonta a página: sem isto, quem abre, olha e fecha (o caso comum
-  // no celular) não deixaria medição nenhuma. O envio é imediato (`keepalive`), porque o
-  // temporizador da fila não dispara numa aba que está fechando.
+  // no celular) não deixaria medição nenhuma, e quem liga mais sistemas depois da primeira medição
+  // não deixaria o estado final. O envio é imediato (`keepalive`), porque o temporizador da fila
+  // não dispara numa aba que está fechando.
   useEffect(() => {
     const aoSair = () => {
-      if (medicaoEnviada.current) return;
-      enviarMedicao();
-      enviarFila(true);
+      if (enviarMedicao(true)) enviarFila(true);
     };
     const aoMudarVisibilidade = () => {
       if (document.visibilityState === 'hidden') aoSair();

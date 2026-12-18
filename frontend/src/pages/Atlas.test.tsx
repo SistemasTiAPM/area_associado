@@ -41,7 +41,7 @@ interface CenaFalsa {
 const simulacao = vi.hoisted(() => ({
   suporte: '2' as '2' | '1' | 'ausente',
   recusarContexto: false,
-  fluidez: { qps: null as number | null, ms: 0 },
+  fluidez: { qps: null as number | null, ms: 0, quadros: 0 },
   cenas: [] as CenaFalsa[],
   estruturas: {
     arterias: ['FMA3736', 'FMA3860'],
@@ -123,7 +123,7 @@ vi.mock('../atlas/cena', () => {
       return this.sistemas.size * 1200;
     }
 
-    fluidez(): { qps: number | null; ms: number } {
+    fluidez(): { qps: number | null; ms: number; quadros: number } {
       return simulacao.fluidez;
     }
 
@@ -200,7 +200,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     _reiniciarAnalytics();
     simulacao.suporte = '2';
     simulacao.recusarContexto = false;
-    simulacao.fluidez = { qps: null, ms: 0 };
+    simulacao.fluidez = { qps: null, ms: 0, quadros: 0 };
     simulacao.cenas.length = 0;
   });
 
@@ -627,7 +627,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(medicoes[0]).toMatchObject({ detalhes: { webgl: '2', perdas: 2, acabamento: 'simples', nivel: 'leve' } });
   });
 
-  it('medição: um evento por visita, só com números do aparelho', async () => {
+  it('medição: sem mudança na cena, um evento por visita, só com números do aparelho', async () => {
     const usuario = userEvent.setup();
     const { chamadas, unmount } = await abrirAtlas();
     await esperarSistema('esqueleto');
@@ -635,7 +635,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     await buscarEEscolher(usuario, 'femur', /Fêmur \(lado esquerdo\)/);
     await waitFor(() => expect(cenaAtual().enquadres.at(-1)?.ids).toEqual(['FMA24475']));
     const cena = cenaAtual();
-    simulacao.fluidez = { qps: 48, ms: 1200 };
+    simulacao.fluidez = { qps: 48, ms: 1200, quadros: 58 };
     unmount();
     expect(cena.destruida).toBe(true);
     const medicoes = eventosDoAtlas(chamadas, 'atlas_medicao');
@@ -695,6 +695,71 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     unmount();
     enviarFila(true);
     expect(enviadas()).toHaveLength(1);
+  });
+
+  it('medição de saída: o que foi ligado depois da primeira medição também fica registrado, uma vez', async () => {
+    const usuario = userEvent.setup();
+    const { chamadas, unmount } = await abrirAtlas();
+    await esperarSistema('esqueleto');
+    await esperarDetalhado(chamadas, 'esqueleto');
+    const enviadas = () => {
+      enviarFila(true);
+      return eventosDeUso(chamadas).filter((e) => e.acao === 'atlas_medicao');
+    };
+    const ocultar = () =>
+      act(() => {
+        window.dispatchEvent(new Event('pagehide'));
+      });
+
+    // Primeira medição: 3 s de arrasto a 60 quadros/s, só com o esqueleto.
+    simulacao.fluidez = { qps: 60, ms: 3000, quadros: 180 };
+    ocultar();
+    expect(enviadas()).toHaveLength(1);
+    expect(enviadas()[0]).toMatchObject({ detalhes: { sistemas: 1, triangulos_mil: 1, qps: 60 } });
+
+    // Nada mudou: ocultar de novo não repete.
+    ocultar();
+    expect(enviadas()).toHaveLength(1);
+
+    // Liga as artérias e arrasta mais 4 s, agora a 25 quadros/s.
+    await usuario.click(screen.getByRole('checkbox', { name: /Artérias/ }));
+    await esperarSistema('arterias');
+    simulacao.fluidez = { qps: 40, ms: 7000, quadros: 280 };
+    ocultar();
+    expect(enviadas()).toHaveLength(2);
+    const segunda = enviadas()[1]?.detalhes as Record<string, unknown>;
+    // A fluidez é a do trecho novo, não a média da visita; o resto segue o catálogo de sempre.
+    expect(segunda).toMatchObject({ sistemas: 2, triangulos_mil: 2, qps: 25, webgl: '2' });
+    expect(segunda.ms_primeiro_quadro).toBe((enviadas()[0]?.detalhes as Record<string, unknown>).ms_primeiro_quadro);
+    expect(chamadas.filter((c) => c.url === '/api/v1/uso').at(-1)?.init).toMatchObject({ keepalive: true });
+
+    // Sair da rota sem nada novo não manda a terceira.
+    unmount();
+    expect(enviadas()).toHaveLength(2);
+  });
+
+  it('medição de saída: perda do contexto depois da primeira medição é contada ao sair', async () => {
+    const { chamadas } = await abrirAtlas();
+    await esperarSistema('esqueleto');
+    await esperarDetalhado(chamadas, 'esqueleto');
+    const enviadas = () => {
+      enviarFila(true);
+      return eventosDeUso(chamadas).filter((e) => e.acao === 'atlas_medicao');
+    };
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(enviadas()).toHaveLength(1);
+    expect((enviadas()[0]?.detalhes as Record<string, unknown>).perdas).toBeUndefined();
+
+    act(() => cenaAtual().opcoes.aoPerderContexto());
+    await waitFor(() => expect(simulacao.cenas).toHaveLength(2));
+    await esperarSistema('esqueleto');
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(enviadas()).toHaveLength(2);
+    expect(enviadas()[1]).toMatchObject({ detalhes: { perdas: 1, nivel: 'leve', acabamento: 'simples' } });
   });
 
   it('saiu antes da primeira imagem: registra só a classe e o suporte', async () => {

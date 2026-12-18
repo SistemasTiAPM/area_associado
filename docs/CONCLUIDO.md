@@ -30,6 +30,51 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Atlas: janela de teste de 18/12 e medição de saída (P-99)
+
+**Janela de teste (flag ligada pelo operador às 12:57 UTC; deploys `ab14670e` e, a partir de 13:54 UTC,
+`fbd2f7e1`).** Lido em produção, só com o usuário da aplicação:
+
+- **A gravação funciona:** 6 linhas `atlas_medicao` de um contato, nenhuma recusa de `POST /api/v1/uso` no log
+  desde o deploy. É a confirmação em produção da correção de `6ea994a`.
+- **Computador (12:58 UTC):** 1 sistema no detalhado, 317 mil triângulos, 60 quadros/s, primeira imagem em 204 ms.
+- **Celular, quatro visitas sem fluidez (13:11 a 13:58 UTC):** 1 sistema, 317 mil triângulos; a medição saiu com
+  menos de 1 s de arrasto (página fora da tela).
+- **iPhone (14:06 UTC):** 2 sistemas no detalhado, 757 mil triângulos, **60 quadros/s**, primeira imagem em 272 ms,
+  acabamento com brilho, nenhuma perda de contexto. A medição saiu **antes** de os outros 10 sistemas serem ligados
+  (14:06:55 a 14:07:26). Com os 12 ligados houve uma seleção pelo modelo às 14:07:41 e nenhuma recarga de página
+  registrada, mas não há número de fluidez nem de memória para esse estado.
+
+**Causa de o número com tudo ligado não ter saído (defeito de desenho meu, da prova de conceito):** uma única
+medição por visita, enviada nos primeiros 3 s de arrasto. No uso natural isso acontece antes de ligar os outros
+sistemas.
+
+**Correção (fast-path da Vitrine; só `frontend/src/atlas` e a página, sem tocar `frontend/src/api/`, catálogo de
+uso, backend ou CSP). Feita e testada; o deploy tem entrada própria.**
+
+- `frontend/src/atlas/medicao.ts` (novo, com `medicao.test.ts`): `cabeMedicao` e `qpsDesde`. Ao sair da página
+  (aba oculta ou fechada, troca de rota), sai outra `atlas_medicao` quando a cena tem mais triângulos do que na
+  última enviada, ou uma perda de contexto que ela ainda não contou; até 4 por visita. Na linha de saída, `qps` é a
+  fluidez do trecho desde a medição anterior.
+- `frontend/src/atlas/cena.ts`: `fluidez()` devolve também os quadros contados.
+- `frontend/src/pages/Atlas.tsx`: `enviarMedicao(aoSair)` no lugar do sinal de "já enviada".
+- Mesmas chaves do catálogo (`app/uso.py` inalterado). Linhas da mesma visita: mesmo `contact_id` e mesmo
+  `ms_primeiro_quadro`; a última é o estado final. `docs/ATLAS.md` §5 e a linha 50 da tabela de eventos do
+  `REQUISITOS` atualizadas. A ADR-0028 falava em "uma ação por visita"; o que ela protege (só números do aparelho,
+  nada do que foi consultado) não muda.
+
+| Verificação | Resultado |
+|---|---|
+| `tsc -b`, ESLint | sem erro |
+| Vitest | 380 passaram (36 arquivos); novos: 8 de `medicao.test.ts` e 2 da página (o que é ligado depois da primeira medição fica registrado uma vez, com a fluidez do trecho; perda de contexto depois da primeira medição é contada ao sair) |
+| Build `area-associado-teste:build` | ok (`atlas: 29 arquivos conferidos`) |
+| e2e do atlas (1440 / 390 / 360), flag ligada | 6 passaram, 3 pulados; o cenário liga mais um sistema depois da primeira medição, tira a página da tela e exige a segunda linha com 3 sistemas, mais triângulos e o mesmo `ms_primeiro_quadro`; no banco de teste, pares 2 sistemas/734 mil → 3 sistemas/782 mil; nenhuma recusa da rota de uso, nenhuma violação de CSP |
+
+- **Não conferido:** o envio de saída num iPhone real (o Safari pode encerrar a aba sem avisar a página quando falta
+  memória; nesse caso nenhuma linha sai, e o sinal é a recarga). Fica para a janela depois do deploy (P-99).
+- **Correção de registro:** a entrada "Celular sem barra inferior", abaixo, dizia que o e2e roda em 1440 / 768 / 390;
+  os tamanhos são 1440, 390 e 360.
+
 ## 2026-12-18 — Deploy `fbd2f7e1`: celular sem barra inferior no ar (ADR-0030)
 
 A pedido do William. Commit `fbd2f7e` (`feat(shell)`) enviado ao GitHub (`f4662d3..fbd2f7e`).
@@ -75,7 +120,7 @@ mesmo tempo; fica só o menu lateral. **Feito e testado; o deploy tem entrada pr
 | `tsc -b`, ESLint | sem erro |
 | Vitest | 370 passaram (35 arquivos); `shell.test.tsx` confere: só as navegações "Menu principal" e "Menu principal (mobile)", nenhum `.nav-inferior`, botão do menu fora do `<header>` com `aria-controls="menu-mobile"` |
 | Build `area-associado-teste:build` | ok (`npm run check`, `atlas: 29 arquivos conferidos`, OpenAPI em dia) |
-| e2e completo (Playwright + axe, stub, 1440 / 768 / 390), flag `atlas_anatomia` ligada | 55 passaram, 14 pulados, nenhuma falha |
+| e2e completo (Playwright + axe, stub, 1440 / 390 / 360), flag `atlas_anatomia` ligada | 55 passaram, 14 pulados, nenhuma falha |
 | e2e completo, flag desligada | 52 passaram, 17 pulados, nenhuma falha |
 | e2e do shell no celular | botão 44×44 sem cobrir o título nem o chip do perfil; com a página rolada o botão fica a 12 px do topo; abrir e fechar o menu não altera a rolagem; navegação pelo drawer; foco nunca sob o botão do menu nem sob o da Central (WCAG 2.2, 2.4.11); alvos de 44 px no drawer; nenhuma `securitypolicyviolation` |
 

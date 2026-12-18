@@ -21,6 +21,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MS_MINIMO_FLUIDEZ, type FluidezMedida } from './medicao';
 import { profundidadeDoPivo } from './pivo';
 
 /**
@@ -80,12 +81,7 @@ export interface OpcoesCena {
   aoMudarAcabamento: (acabamento: Acabamento) => void;
 }
 
-export interface Fluidez {
-  /** Quadros por segundo durante o arrasto; `null` enquanto houver pouco tempo medido. */
-  qps: number | null;
-  /** Tempo de arrasto já medido, em milissegundos. */
-  ms: number;
-}
+export type Fluidez = FluidezMedida;
 
 export interface OpcoesEnquadre {
   /** Volta à vista de frente em vez de manter a direção do olhar. */
@@ -125,7 +121,6 @@ const CAMPO_DE_VISAO = 35;
 const RAZAO_PIXEL_MAXIMA = 2;
 const FOLGA_ENQUADRE = 1.2;
 const TOLERANCIA_CLIQUE_PX = 6;
-const MS_MINIMO_FLUIDEZ = 1000;
 const MS_VOO = 450;
 const OPACIDADE_FANTASMA = 0.14;
 /** Abaixo disto, medido em pelo menos dois segundos de arrasto, o brilho sai. */
@@ -406,7 +401,7 @@ export class CenaAtlas {
     const emCurso = this.interagindo ? performance.now() - this.inicioArrasto : 0;
     const ms = this.msArrasto + emCurso;
     const quadros = this.quadrosMedidos + (this.interagindo ? this.quadrosArrasto : 0);
-    return { qps: ms >= MS_MINIMO_FLUIDEZ ? Math.round((quadros * 1000) / ms) : null, ms: Math.round(ms) };
+    return { qps: ms >= MS_MINIMO_FLUIDEZ ? Math.round((quadros * 1000) / ms) : null, ms: Math.round(ms), quadros };
   }
 
   destruir(): void {

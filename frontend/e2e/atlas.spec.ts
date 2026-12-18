@@ -283,8 +283,30 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
   expect(Number(detalhes.ms_primeiro_quadro)).toBeGreaterThan(0);
   expect(Number(detalhes.qps), 'a medição depois do arrasto leva os quadros por segundo').toBeGreaterThan(0);
   expect(Object.keys(detalhes).length).toBeGreaterThanOrEqual(9);
+
+  // Medição de saída: o que é ligado depois da primeira medição fica registrado quando a página sai
+  // da tela (em 18/12/2026 a medição do iPhone saiu com 2 sistemas e os outros foram ligados depois).
+  // `click()` e não `check()`: a caixa reflete o endereço, e a navegação entra como transição; com a
+  // cena desenhando, o `check()` lê o estado antes de ela assentar e acusa que nada mudou.
+  const coracao = page.getByRole('checkbox', { name: /Coração/ });
+  await coracao.click();
+  await expect(coracao).toBeChecked();
+  await expect(page.getByText('Baixando…')).toHaveCount(0, { timeout: 30_000 });
+  const esperaDaSaida = page.waitForResponse(
+    (r) => r.url().endsWith('/api/v1/uso') && (r.request().postData() ?? '').includes('atlas_medicao'),
+    { timeout: 30_000 },
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const saida = await esperaDaSaida;
+  expect(saida.status()).toBe(202);
+  const enviadoNaSaida = JSON.parse(saida.request().postData() ?? '{}') as typeof enviado;
+  const detalhesDaSaida = enviadoNaSaida.eventos.find((e) => e.acao === 'atlas_medicao')?.detalhes ?? {};
+  expect(detalhesDaSaida).toMatchObject({ webgl: '2', sistemas: 3, ms_primeiro_quadro: detalhes.ms_primeiro_quadro });
+  expect(Number(detalhesDaSaida.triangulos_mil)).toBeGreaterThan(Number(detalhes.triangulos_mil));
   // Nenhum evento de uso do atlas carrega a estrutura consultada nem o termo buscado.
-  expect(JSON.stringify(enviado.eventos.filter((e) => e.acao.startsWith('atlas_')))).not.toMatch(/FMA|femur|aorta/i);
+  expect(JSON.stringify([...enviado.eventos, ...enviadoNaSaida.eventos].filter((e) => e.acao.startsWith('atlas_')))).not.toMatch(
+    /FMA|femur|aorta/i,
+  );
   expect(pedidosComEstrutura).toEqual([]);
   expect(usoRecusado).toEqual([]);
   expect(errosDePagina).toEqual([]);
