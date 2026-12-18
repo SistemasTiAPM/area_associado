@@ -27,14 +27,15 @@
 - `docs/REQUISITOS-minha-apm.md` — requisitos RF/RNF, integrações, modelo de dados, máquina de
   estados das solicitações, eventos de uso, perfil editável, flags, lacunas (v0.1, anterior à
   spec v2; o delta está no levantamento).
-- `docs/adr/` — decisões de arquitetura (ADR-0001..0030; 0018 solicitações v2 com 8 status, 0019 serviço
+- `docs/adr/` — decisões de arquitetura (ADR-0001..0031; 0018 solicitações v2 com 8 status, 0019 serviço
   de jobs, 0020 limites por contagem no banco, 0021 flags v2, 0022 usuário de banco do backoffice, 0023 espelho
   no CRM por incident/opportunity, 0024 paridade com o App APM: web lê o CRM, job escreve, conversa,
   0025 direitos do titular por anonimização feita pelo operador, 0026 consentimento versionado e perfil
   declarado no servidor, 0027 RD Station em simulação e fila de ligações, 0028 atlas de anatomia 3D
   próprio com dados abertos, fora da spec v2, em prova de conceito, 0029 v1 do atlas: texto descritivo da
   Wikipédia, endereço da estrutura no fragmento, apontamento de erro, ativos conferidos no build, 0030 celular sem barra inferior: abaixo de 900 px a navegação
-  é só o menu lateral, com o botão do menu acompanhando a rolagem).
+  é só o menu lateral, com o botão do menu acompanhando a rolagem, 0031 corpo feminino parcial no atlas: segundo corpo,
+  do conjunto aberto do HuBMAP, com índice, nomes, textos e malhas próprios).
   Mudança de decisão = ADR nova.
 - `docs/PENDENCIAS.md` e `docs/CONCLUIDO.md` — **toda entrega atualiza os dois**: item resolvido
   sai de PENDENCIAS e entra em CONCLUIDO com data e evidência; descoberta nova entra em PENDENCIAS.
@@ -49,7 +50,7 @@ Legenda: **[atual]** já implementado · **[alvo Fase N]** decidido e planejado,
 |--------|-----------|-------------|
 | **Linguagem** | Python 3.12 (`python:3.12-slim`) | Mesma base do `login_associado` e do `mcp_hub`. [atual] |
 | **Backend** | FastAPI 0.115 + Gunicorn 23 / workers Uvicorn | 2 workers, bind `0.0.0.0:8000`, `--timeout 60`. [atual] API JSON em `/api/v1` [atual: `sessao`, `uso`; demais recursos nas fases 2–8]. |
-| **Frontend** | **React 18 + Vite 8 + TypeScript 5.9** em `frontend/`, build em estágio Node (`node:24-bookworm-slim`, npm 11) do Dockerfile, saída em `app/static/spa/` | [atual] **Sem Node em runtime.** O estágio Node roda `npm run check` (typecheck, ESLint com as regras de CSP, Vitest) antes do build. Sem biblioteca de UI e sem Tailwind: componentes próprios + `tokens.css`. Todo `font-size` em `rem`; tamanho do texto em 3 passos por `data-fonte` no `<html>`, guardado no servidor (ADR-0026). Visual dos mockups da agência (ADR-0017): fontes Sora e JetBrains Mono self-hosted (OFL), cards de vidro, trilho em pílula; no celular **não há barra inferior** (ADR-0030): a navegação é o drawer, aberto pelo botão do menu que acompanha a rolagem. Ícones SVG próprios. React Router **7** (`react-router`), `basename="/area"` com URLs reais (sem `localStorage` de rota); navegação com destino dinâmico só por `lib/navegacao.ts` (ESLint). Modais em portal (`document.body`) com a raiz `inert`. ADR-0001. **Atlas de anatomia (ADR-0028, v1 na ADR-0029):** `three` 0.187.0 (versão exata), importado só por `src/atlas/cena.ts` no pedaço lazy da rota `/area/atlas`; GLB sem textura nem compressão (só `KHR_mesh_quantization`), para a CSP não mudar; ativos estáticos em `/static/spa/atlas/` (malhas, índice, nomes e textos) conferidos por tamanho e sha256 na página e, no build, contra `frontend/atlas-esperado.json` (`npm run conferir-atlas`); a estrutura escolhida vai no **fragmento** do endereço (`#e=FMA…&s=…`), nunca no caminho nem em evento de uso; texto de terceiros sempre como texto e links só pela allowlist (`pt.wikipedia.org`, `en.wikipedia.org`, `creativecommons.org`); flag `atlas_anatomia`, item no menu lateral. |
+| **Frontend** | **React 18 + Vite 8 + TypeScript 5.9** em `frontend/`, build em estágio Node (`node:24-bookworm-slim`, npm 11) do Dockerfile, saída em `app/static/spa/` | [atual] **Sem Node em runtime.** O estágio Node roda `npm run check` (typecheck, ESLint com as regras de CSP, Vitest) antes do build. Sem biblioteca de UI e sem Tailwind: componentes próprios + `tokens.css`. Todo `font-size` em `rem`; tamanho do texto em 3 passos por `data-fonte` no `<html>`, guardado no servidor (ADR-0026). Visual dos mockups da agência (ADR-0017): fontes Sora e JetBrains Mono self-hosted (OFL), cards de vidro, trilho em pílula; no celular **não há barra inferior** (ADR-0030): a navegação é o drawer, aberto pelo botão do menu que acompanha a rolagem. Ícones SVG próprios. React Router **7** (`react-router`), `basename="/area"` com URLs reais (sem `localStorage` de rota); navegação com destino dinâmico só por `lib/navegacao.ts` (ESLint). Modais em portal (`document.body`) com a raiz `inert`. ADR-0001. **Atlas de anatomia (ADR-0028, v1 na ADR-0029):** `three` 0.187.0 (versão exata), importado só por `src/atlas/cena.ts` no pedaço lazy da rota `/area/atlas`; GLB sem textura nem compressão (só `KHR_mesh_quantization`), para a CSP não mudar; ativos estáticos em `/static/spa/atlas/` (malhas, índice, nomes e textos) conferidos por tamanho e sha256 na página e, no build, contra `frontend/atlas-esperado.json` (`npm run conferir-atlas`); a estrutura escolhida vai no **fragmento** do endereço (`#e=FMA…&s=…`), nunca no caminho nem em evento de uso; **dois corpos (ADR-0031):** masculino inteiro (BodyParts3D) e feminino parcial (HuBMAP, CC BY 4.0; identificador FMA ou UBERON), manifesto v3 com `corpos`, arquivos do feminino com `-fem`/`fem-`, corpo no fragmento (`#c=f`; sem `c` = masculino), aviso fixo do que falta no feminino; texto de terceiros sempre como texto e links só pela allowlist (`pt.wikipedia.org`, `en.wikipedia.org`, `creativecommons.org`); flag `atlas_anatomia`, item no menu lateral. |
 | **Páginas Jinja2** | `/auth/*`, `stub_login` (só testes), `erro`, `/verificar/{token}` | [atual] Só as páginas fora da SPA; `/` não tem página (redireciona ao Login APM ou a `/area`). `/verificar/{token}` usa o visual do mockup (`entrada.css`, Sora). A página de entrada (`entrada.html`) fica **guardada sem rota** desde 2026-10-20, por decisão do usuário. `boot.js` removido. Stub e erro no visual antigo (Neo Sans) até P-24. |
 | **Autenticação** | OIDC Authorization Code + PKCE S256, client **confidencial** (`client_secret_basic`) | [atual] `app/oidc.py` com `httpx` + `pyjwt` (RS256 fixo, `iss`/`aud`/`nonce`/`exp`/`auth_time` obrigatórios). **Sem refresh token**: sessão própria; expirou → SSO silencioso no IdP. [atual] Escopo `carteirinha` (tipo, situação, CRM, UF, filiação); sem tipo ou situação o login é recusado (ADR-0016). O client do IdP precisa permitir o escopo (P-09). |
 | **Back-channel IdP** | `http://login_associado:8000` na `rede_publica`, header `Host: login.apm.org.br` | [atual] Evita hairpin via Cloudflare e a zona `oauth_token` (3 r/s) do edge. `iss` continua `https://login.apm.org.br`. |
@@ -107,8 +108,11 @@ frontend/          # Vite + React + TS: src/{styles,api,shell,components,pages,s
                    # public/atlas/ = ativos do atlas gerados pelo pipeline (gitignored); atlas-esperado.json =
                    # manifesto que o build exige (versionado); scripts/conferir-atlas.mjs
 ferramentas/atlas/ # pipeline OFFLINE do atlas (fora da imagem): fontes/ (terceiros + licenças + sha256), preparar.py,
-                   # converter.mjs, sistemas.json, relatórios; capturar_wikipedia.py (só por decisão de recaptura);
-                   # conteudo/ (traduções versionadas e camada de correções da APM); operação em docs/ATLAS.md
+                   # converter.mjs, sistemas.json e sistemas-feminino.json, relatórios; capturar_wikipedia.py (só por
+                   # decisão de recaptura; `--corpo f` para o feminino); conteudo/ (traduções versionadas, camada de
+                   # correções da APM, nomes-en-pt.json = nomes do feminino traduzidos e substituídos, correcoes-hra.json =
+                   # identificadores corrigidos do HuBMAP); o GLB do HuBMAP (375 MB) fica em .cache/, fora do git;
+                   # operação em docs/ATLAS.md
 scripts/           # db_check.py (TLS, grants, allowlist de UPDATE), check_oidc.py, csp_check.py, check_hub.py, check_rd.py;
                    # do OPERADOR (credencial administrativa): anonimizar_titular.sql, retencao.sql (docs/RETENCAO.md),
                    # atlas_apontamentos.sql (lista de erros apontados no atlas, só leitura)
@@ -120,8 +124,9 @@ sql/               # 000–002 base; 003 feature_flag, 004 evento_uso, 005 assoc
                    # pergunta_perfil, titular_pedido, associado.anonimizado_em, flag perfil_preferencias),
                    # 018 RD Station (rd_contato_sync, motivo de supressão `preferencia`),
                    # 019 flag atlas_anatomia (só a linha em feature_flag; sem tabela nem GRANT),
-                   # 020 atlas_apontamento (só INSERT; nenhum GRANT)
-                   # (UPDATE por tabela ou por coluna; allowlist em scripts/db_check.py; 021+ reservadas)
+                   # 020 atlas_apontamento (só INSERT; nenhum GRANT),
+                   # 021 atlas_apontamento com corpo e identificador UBERON (só INSERT; nenhum GRANT)
+                   # (UPDATE por tabela ou por coluna; allowlist em scripts/db_check.py; 022+ reservadas)
 tests/             # unidades sem rede/banco + integração com MySQL real (marcador `mysql`, TESTE_DB_*)
 deploy/nginx_porteiro/
 docs/              # SPEC, REQUISITOS, PENDENCIAS, CONCLUIDO, adr/, PROVISIONAMENTO, CUTOVER, ACESSO-CONSTRUCAO
@@ -155,7 +160,7 @@ e `/perfil/email/confirmar`, `GET|POST|DELETE /api/v1/perfil/foto`, `GET /api/v1
 `perfil_preferencias`: `GET|PUT /api/v1/perfil/preferencias`, `GET /perfil/pergunta`, `POST /perfil/pergunta/{chave}`; com a flag
 `lgpd_consentimentos`: `GET|PUT /perfil/consentimentos`, `GET /perfil/dados/pedidos`, `POST /perfil/dados/exportar` e
 `/perfil/dados/exclusao` (step-up); com a flag `atlas_anatomia` (ADR-0029): `POST /api/v1/atlas/apontamentos` (CSRF; 10 por
-associado e 1 por estrutura e tipo em 24 h); `GET /verificar/{token}`
+associado e 1 por corpo, estrutura e tipo em 24 h; campo `corpo` `m`/`f`, padrão `m`, ADR-0031, exige a `sql/021`); `GET /verificar/{token}`
 (público: só nome, situação e "verificado em"), `POST /auth/logout` (CSRF → `/oauth/logout` do IdP), `GET /health`;
 internos (403 no edge): `GET /db-health` (inclui `uso_falhas` e presença da SPA), `GET /auth-health`.
 Erro único da API `{"erro", "mensagem", "request_id", "detalhes"?}`; sem sessão em `/api/` → 401
@@ -270,5 +275,5 @@ Invariantes: código pronto para produção (erros, bordas, segurança, desempen
 **Sentinela tem precedência**; mudança fora do escopo aprovado exige novo plano.
 
 ---
-*Criado em 2026-10-01. Revisado em 2026-12-18 (celular sem barra inferior — ADR-0030). Revisado em 2026-12-17 (v1 do atlas de anatomia — ADR-0029, `sql/020`, `POST /api/v1/atlas/apontamentos`, ativos conferidos no build). Revisado em 2026-12-16 (atlas de anatomia 3D em prova de conceito, fora das ondas — ADR-0028, `sql/019`, `docs/ATLAS.md`, `ferramentas/atlas/`). Revisado em 2026-11-27 (Onda 3, rodada 2: RD Station em simulação e fila de ligações — ADR-0027, `sql/018`, `docs/CONTRATO-RD.md`). Revisado em 2026-11-19 (Onda 3, rodada 1: P13 Perfil e privacidade — ADR-0025 e ADR-0026, `sql/017`, tipografia em `rem`). Revisado em 2026-11-13 (ADR-0024: solicitações em paridade com o App APM — web lê o CRM, job escreve, conversa; `sql/016`). Revisado em 2026-10-30 (plano de execução em 7 ondas; ADR-0018..0022; Ondas 1 e 2 executadas: solicitações, Ajuda, carteirinha com revogação, jobs, React Router 7). Revisado em 2026-10-29 (spec v2 da agência e levantamento técnico como documentos que governam; skills de prontidão em `.claude/skills/`). Revisado em 2026-10-17 (Fase 0 da Minha APM: stack SPA, mcp_hub, jobs,
+*Criado em 2026-10-01. Revisado em 2026-12-18 (corpo feminino parcial no atlas — ADR-0031, `sql/021`, manifesto v3). Revisado em 2026-12-18 (celular sem barra inferior — ADR-0030). Revisado em 2026-12-17 (v1 do atlas de anatomia — ADR-0029, `sql/020`, `POST /api/v1/atlas/apontamentos`, ativos conferidos no build). Revisado em 2026-12-16 (atlas de anatomia 3D em prova de conceito, fora das ondas — ADR-0028, `sql/019`, `docs/ATLAS.md`, `ferramentas/atlas/`). Revisado em 2026-11-27 (Onda 3, rodada 2: RD Station em simulação e fila de ligações — ADR-0027, `sql/018`, `docs/CONTRATO-RD.md`). Revisado em 2026-11-19 (Onda 3, rodada 1: P13 Perfil e privacidade — ADR-0025 e ADR-0026, `sql/017`, tipografia em `rem`). Revisado em 2026-11-13 (ADR-0024: solicitações em paridade com o App APM — web lê o CRM, job escreve, conversa; `sql/016`). Revisado em 2026-10-30 (plano de execução em 7 ondas; ADR-0018..0022; Ondas 1 e 2 executadas: solicitações, Ajuda, carteirinha com revogação, jobs, React Router 7). Revisado em 2026-10-29 (spec v2 da agência e levantamento técnico como documentos que governam; skills de prontidão em `.claude/skills/`). Revisado em 2026-10-17 (Fase 0 da Minha APM: stack SPA, mcp_hub, jobs,
 regras 13–21, Integrador; Fase 1: fundação implementada, marcadores [atual]; Fase 2a: perfil, carteirinha, regras 22–23). Revisado em 2026-10-19 (Fase 2b: hub implementado, regra 21 com o endereço e a escrita incerta). Revisado em 2026-10-20 (landing de entrada; visual dos mockups da agência, ADR-0017, regra 13). Atualizar ao mudar stack, fronteiras de módulo ou regras de segurança.*

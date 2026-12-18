@@ -40,6 +40,9 @@ Pendências referenciadas (P-xx) estão no plano de implementação; as regras c
 | [ADR-0026](0026-consentimento-versionado-e-perfil-declarado.md) | Consentimento versionado append-only e perfil declarado no servidor: tratamento e tamanho de fonte (DEC-26, DEC-27) | Aceita | 2026-11-19 |
 | [ADR-0027](0027-outbox-de-comunicacao-e-rd-station.md) | RD Station em simulação: conversões pela outbox, sincronia de estado por campos (DEC-18) e fila de ligações por e-mail | Aceita | 2026-11-27 |
 | [ADR-0028](0028-atlas-de-anatomia.md) | Atlas de anatomia 3D próprio (fora da spec v2): dados abertos (BodyParts3D, tabela de termos do Z-Anatomy, Wikidata), ativos estáticos, CSP inalterada; prova de conceito | Aceita (prova de conceito) | 2026-12-16 |
+| [ADR-0029](0029-atlas-v1.md) | Atlas de anatomia, v1: texto descritivo da Wikipédia, navegação entre estruturas, endereço da estrutura no fragmento, apontamento de erro e item de menu | Aceita (abertura a todos depende da P-91) | 2026-12-17 |
+| [ADR-0030](0030-celular-sem-barra-inferior.md) | No celular, a navegação é só o menu lateral (sem barra inferior) | Aceita | 2026-12-18 |
+| [ADR-0031](0031-atlas-corpo-feminino-parcial.md) | Atlas de anatomia: corpo feminino parcial, de fonte aberta (HuBMAP), como segundo corpo no mesmo atlas | Aceita | 2026-12-18 |
 
 ## Mapa de dependências
 

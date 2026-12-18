@@ -30,6 +30,80 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Atlas de anatomia: corpo feminino parcial construído e testado (ADR-0031, `sql/021`; fora das ondas)
+
+Pedido do William em 18/12 ("não é possível escolher o sexo"). Levantada a fonte aberta e aprovado o plano no mesmo
+dia: **corpo feminino parcial**, com aviso do que falta, como segundo corpo no mesmo atlas. **Commitado em 18/12, a
+pedido do William, em quatro commits (fonte e pipeline; banco, API e uso; página; documentos), depois do commit da
+medição de saída (entrada abaixo). Sem push nem deploy:** a `sql/021` precisa ser aplicada antes (P-104). Abre a
+P-102, a P-103 e a P-104; atualiza P-91, P-93, P-96 e P-101.
+
+- **🔌 Integrador — fonte e pipeline (`ferramentas/atlas/`):** conjunto "3D Reference Organ Set for Female" v1.10 do
+  HuBMAP (CC BY 4.0, DOI `10.48539/HBM637.DWBM.744`, feito a partir do Visible Human Female). O GLB de 375 MB fica
+  fora do git (sha256 fixado, baixado por `preparar.py`); `crosswalk.csv` e a árvore de nós são versionados.
+  `preparar.py --corpo f` monta **528 estruturas (666 peças) em 14 sistemas** e 91 grupos de navegação; ficam fora o
+  cérebro (de outro atlas) e o linfonodo genérico. Identificador FMA ou UBERON, com 10 correções conferidas no
+  Wikidata e no OLS (`conteudo/correcoes-hra.json`). **Nome em português em 100 %:** 129 da tabela de termos, 134
+  pela ponte, 8 do Wikidata e **257 traduzidos por nós** e marcados "em revisão" (`conteudo/nomes-en-pt.json`: 236
+  traduções e 44 substituições de nome errado da fonte). **Texto em 94,3 %** (166 em português, 50 traduzidos do
+  inglês, 282 pelo grupo; 30 sem texto). `capturar_wikipedia.py --corpo f` aceita UBERON; a captura de 18/12 trouxe
+  207 introduções em português e 93 em inglês, com 27 traduções novas versionadas. `converter.mjs --corpo f` gera
+  28 malhas `fem-<sistema>-<nível>.glb` (leve 0,77 milhão de triângulos e 7,7 MB; detalhado 2,56 milhões e 24,9 MB),
+  com teto por estrutura (36 mil no leve, 120 mil no detalhado; 2 estruturas no teto). Manifesto v3 com `corpos`.
+  Os arquivos do masculino saíram **com os mesmos sha256** de antes. Relatórios: `relatorio-feminino.json` (fila da
+  área científica) e `relatorio-malhas-fem.json`.
+- **🗄️ Atlas — `sql/021_atlas_apontamento_corpo.sql`** (sha256 `64965a9d…b80886`): `estrutura_id` passa a aceitar
+  UBERON, entra `corpo CHAR(1) NOT NULL DEFAULT 'm'` com CHECK; continua só INSERT, nenhum GRANT. Ensaiada em MySQL
+  8.4 descartável com 000–021; reaplicar falha com 3821, sem dano. Comando do operador em
+  `docs/PROVISIONAMENTO.md` §2.12.
+- **⚙️ Maestro — API e uso:** `POST /api/v1/atlas/apontamentos` com `corpo` (padrão `m`); o limite de 1 por estrutura
+  e tipo em 24 h passa a considerar o corpo; sem a `sql/021` a rota responde 503 `recurso_indisponivel` e nada é
+  gravado. `app/uso.py`: `corpo` nas ações do atlas e ação nova `atlas_corpo_trocar` (só o corpo de destino).
+  Exportação do titular e `scripts/atlas_apontamentos.sql` com o corpo. OpenAPI regenerado.
+- **🎨 Vitrine — página:** seletor "Corpo" no alto ("Masculino (corpo inteiro)" / "Feminino (órgãos, mama, pelve e
+  coluna)"), aviso fixo do que falta no feminino, troca anunciada a leitor de tela, atlas remontado por corpo, corpo
+  no fragmento (`#c=f&e=…&s=…`; sem `c` = masculino), créditos por corpo, nota da placenta (fica ao lado do corpo na
+  fonte), lado dito também nos grupos, cores dos sistemas novos em `tokens.css`. Índice e textos já baixados ficam
+  guardados durante a visita.
+- **🛡️ Sentinela — revisão:** CSP inalterada (`csp_check` conforme; e2e sem violação); nenhum host novo (HuBMAP e
+  Visible Human como texto, licença por `creativecommons.org`, já na allowlist); corpo desconhecido no endereço cai
+  no masculino; nenhum evento leva a estrutura consultada (o e2e confere FMA, UBERON e o termo buscado); `db_check`
+  conforme com 28 tabelas, sem UPDATE novo.
+- **📦 Estivador — empacotamento:** `conferir-atlas` e o build exigem os dois corpos (`atlas-esperado.json` v3,
+  60 arquivos, 70,5 MB); a imagem de conferência tem 522 MB (a de produção, só com o masculino, 461 MB).
+
+**Desvios do plano aprovado** (ADR-0031, seção própria): 14 sistemas, não 13 (joelho e vasos próprios); a tabela de
+termos entra antes do Wikidata na ordem dos nomes; `corpo` em todas as ações de uso do atlas, não só na medição;
+árvore de nós do GLB versionada (`fontes/malhas-fem.json`), para o pipeline de dados rodar sem o arquivo de 375 MB;
+CHECK a mais na `sql/021`; seletor no alto da página e troca por remontagem; raiz comum "corpo humano"; lado também
+em grupos; substituição de nomes errados da fonte, além da tradução; `atlas-esperado.json`, `conferir-atlas.mjs` e
+`ativos.test.ts` entraram no commit da página, não no do pipeline, para cada commit construir sozinho.
+
+| Verificação | Resultado |
+|---|---|
+| `sha256sum -c fontes/SHA256SUMS`; duas execuções do pipeline | sem divergência; mesmos sha256 nas duas |
+| pytest completo com MySQL 8.4 (000–021) | **822 passaram** (50 do pipeline em `tests/test_atlas_pipeline.py`) |
+| `tsc -b`, ESLint | sem erro |
+| Vitest | **423 passaram**; `ativos.test.ts` passou a rodar os validadores da página contra os ativos dos **dois** corpos |
+| Build `area-associado-teste:build` (roda `npm run check` e `conferir-atlas`) | ok, `atlas: 60 arquivos conferidos (70.5 MB)`; pedaço do atlas 698,97 kB (177,47 kB comprimido) |
+| `scripts.csp_check`, `scripts.db_check` no container de teste | conformes |
+| e2e do atlas (Playwright + axe, stub, 1440 / 390 / 360), flag ligada | **12 passaram**, 3 pulados: troca de corpo, busca "utero", trilha, isolar, toque no modelo, "Apontar erro" com `corpo: 'f'` gravado, créditos, endereço `#c=f…` reabrindo no mesmo ponto, volta ao masculino, sem violação de CSP nem do axe |
+| e2e completo, flag desligada | **52 passaram**, 23 pulados, nenhuma falha |
+
+- **Defeito achado pelo e2e e corrigido antes da entrega:** a linha de crédito de `termos-pt-fem.json` tinha 162
+  caracteres e a página aceita 160; a página recusava o corpo feminino inteiro. Texto encurtado, tetos de crédito
+  conferidos pelo pipeline (`conferir_creditos`) e `ativos.test.ts` estendido aos dois corpos (só cobria o masculino).
+- **Duas falhas que eram do teste, não da tela:** (1) nos celulares o axe acusava `target-size` numa caixa de sistema
+  porque o botão do menu que acompanha a rolagem (ADR-0030) a cobria pela metade na posição em que a auditoria caía;
+  acontece nos dois corpos; a auditoria do atlas passou a rodar com a página no topo e o achado foi para a P-101.
+  (2) `check()` na caixa de um sistema lia o estado antes de a navegação assentar (a caixa reflete o endereço);
+  trocado por `click()` e espera do estado.
+- **Não conferido:** aparelho real (iPhone com todos os sistemas do feminino ligados) e a tela em produção; ficam
+  para a janela de teste da P-104. As traduções de nomes não passaram por revisão da área científica (P-103).
+- **Achado que fica para depois (P-102):** 22 nomes errados da tabela de termos e marcas de edição da Wikipédia
+  ("[carece de fontes]?") estão também no corpo masculino em produção; não foram mexidos para os arquivos dele não
+  mudarem nesta entrega.
+
 ## 2026-12-18 — Atlas: janela de teste de 18/12 e medição de saída (P-99)
 
 **Janela de teste (flag ligada pelo operador às 12:57 UTC; deploys `ab14670e` e, a partir de 13:54 UTC,
