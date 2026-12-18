@@ -1,6 +1,7 @@
 /* Shell no visual do mockup da agência (ADR-0017): trilho de vidro com ícone +
    nome, cabeçalho em degradê que se dissolve sobre o conteúdo. Abaixo de
-   900 px: drawer + bottom-nav (RF-SH-05/06), com a mesma linguagem. */
+   900 px: só o drawer, aberto pelo botão do menu que acompanha a rolagem (RF-SH-05,
+   ADR-0030: sem barra inferior), com a mesma linguagem. */
 
 .faixa-stub {
   position: relative;
@@ -247,19 +248,6 @@
   padding: 30px 32px 118px;
 }
 
-.topo__menu {
-  display: none;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  color: var(--branco);
-}
-
-.topo__menu:focus-visible,
 .topo__perfil:focus-visible {
   outline-color: var(--foco-sobre-escuro);
 }
@@ -514,8 +502,8 @@
   overflow: hidden;
 }
 
-/* -------------------------------------------------------- Bottom-nav */
-.nav-inferior {
+/* ------------------------------------------------ Botão do menu (celular) */
+.menu-movel {
   display: none;
 }
 
@@ -613,11 +601,18 @@
 
 /* ============================================================ < 900 px */
 @media (max-width: 899.98px) {
-  /* WCAG 2.2 2.4.11 (foco não obscurecido): barra inferior (52 + 12 + 6·2 px) e FAB da
-     Central (48 px em bottom 92 px) cobrem o fim da página. O scroll-padding faz o
-     navegador rolar o elemento focado para cima dessa faixa (TI-62). */
+  /* WCAG 2.2 2.4.11 (foco não obscurecido): o botão do menu (44 px em top 12 px) e o FAB da
+     Central (48 px em bottom 16 px) ficam sobre a página. Embaixo, o scroll-padding faz o
+     navegador rolar o elemento focado para cima do FAB (TI-62). */
   html {
-    scroll-padding-bottom: calc(156px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  /* Em cima a reserva é margem dos controles do conteúdo, e não scroll-padding do documento: com
+     scroll-padding no topo, focar o próprio botão do menu ou o que está no drawer (os dois presos
+     ao topo da janela) fazia a página rolar sozinha ao abrir e ao fechar o menu. */
+  .conteudo :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: calc(68px + env(safe-area-inset-top));
   }
 
   .shell {
@@ -628,8 +623,39 @@
     display: none;
   }
 
+  /* O fim da página guarda lugar para o FAB da Central. */
   .principal {
-    padding: 12px 10px 150px;
+    padding: 12px 10px 96px;
+  }
+
+  /* Único caminho até o menu abaixo de 900 px (ADR-0030), por isso acompanha a rolagem. Fica
+     fora do cabeçalho, que corta o que passa da própria caixa; a margem negativa o tira do
+     fluxo e o põe onde o mockup o desenha, no canto do cabeçalho. Fundo opaco o bastante para
+     o ícone ler sobre o degradê e sobre os cards claros. */
+  .menu-movel {
+    position: sticky;
+    top: calc(12px + env(safe-area-inset-top));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 16px 0 -60px 12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--menu-movel-fundo);
+    -webkit-backdrop-filter: blur(8px) saturate(150%);
+    backdrop-filter: blur(8px) saturate(150%);
+    box-shadow: var(--menu-movel-sombra);
+    color: var(--branco);
+  }
+
+  /* Anel duplo: lê sobre o degradê escuro e sobre o conteúdo claro. */
+  .menu-movel:focus-visible {
+    border-radius: 50%;
+    outline: 3px solid var(--foco);
+    box-shadow: 0 0 0 2px var(--branco), var(--menu-movel-sombra);
   }
 
   .topo {
@@ -639,11 +665,6 @@
   .topo__interno {
     gap: 14px 12px;
     padding: 16px 12px 100px;
-  }
-
-  .topo__menu {
-    display: inline-flex;
-    order: 0;
   }
 
   .topo__titulos {
@@ -678,51 +699,15 @@
     padding: 0 4px;
   }
 
-  .nav-inferior {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    z-index: 30;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px;
-    border-radius: var(--raio-pill);
-    background: var(--vidro-fundo-forte);
-    -webkit-backdrop-filter: var(--vidro-desfoque);
-    backdrop-filter: var(--vidro-desfoque);
-    box-shadow: var(--vidro-sombra), 0 16px 40px rgba(0, 30, 50, 0.12);
-  }
-
-  .nav-inferior__aba {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 52px;
-    border-radius: var(--raio-pill);
-    color: var(--ink-500);
-    font-size: 0.65625rem;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .nav-inferior__aba[aria-current='page'] {
-    background: var(--grad-ativo);
-    color: var(--branco);
-    font-weight: 600;
-  }
-
   .fab-whatsapp {
     right: 16px;
-    bottom: calc(92px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 
   .toast-regiao {
     left: 16px;
     right: 16px;
-    bottom: calc(156px + env(safe-area-inset-bottom));
+    bottom: calc(80px + env(safe-area-inset-bottom));
     width: auto;
     max-width: none;
   }

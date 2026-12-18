@@ -40,16 +40,18 @@ describe('shell da Minha APM', () => {
     expect(within(menu2).getByRole('link', { name: /Onboarding acadêmico/ })).toBeInTheDocument();
   });
 
-  it('bottom-nav tem as 5 abas da spec', async () => {
+  it('sem barra inferior (ADR-0030): a navegação é só o menu, no trilho e no drawer', async () => {
     montarApp('/');
-    const nav = await screen.findByRole('navigation', { name: 'Atalhos' });
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([
-      'Início',
-      'Benefícios',
-      'Clube',
-      'Notícias',
-      'Carteirinha',
+    await screen.findByRole('navigation', { name: 'Menu principal' });
+    expect(screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual([
+      'Menu principal',
+      'Menu principal (mobile)',
     ]);
+    expect(document.querySelector('.nav-inferior')).toBeNull();
+    // O botão do menu fica fora do cabeçalho, para acompanhar a rolagem no celular.
+    const hamburguer = screen.getByRole('button', { name: 'Abrir menu' });
+    expect(hamburguer.closest('header')).toBeNull();
+    expect(hamburguer).toHaveAttribute('aria-controls', 'menu-mobile');
   });
 
   it('botão da Central abre wa.me em nova aba com noopener', async () => {

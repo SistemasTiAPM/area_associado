@@ -90,7 +90,6 @@ test('flag ligada: modelo, ficha com texto e fonte, navegação, endereço e avi
     const nomes = itens.map((texto) => texto.trim());
     expect(nomes.indexOf('Atlas de anatomia')).toBe(nomes.indexOf('Notícias e ciência') + 1);
   }
-  await expect(page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: /Atlas/ })).toHaveCount(0);
 
   // O Chromium do e2e desenha WebGL 2 por software: o modelo tem de aparecer de verdade. O sistema
   // inicial entra no nível leve e sobe sozinho para o detalhado, os dois com a versão na URL.

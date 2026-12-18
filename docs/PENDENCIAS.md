@@ -8,7 +8,7 @@ resolvido, ele **sai daqui e entra em [CONCLUIDO.md](CONCLUIDO.md)** com data e 
 - **Referências:** decisões em [docs/adr/](adr/), requisitos em [REQUISITOS-minha-apm.md](REQUISITOS-minha-apm.md),
   plano por fases em [REQUISITOS-minha-apm.md §12](REQUISITOS-minha-apm.md) e no roteiro abaixo.
 
-## 📍 Onde paramos — 2026-12-18 (atlas de anatomia: **v1 no ar desde 17/12, com a flag `atlas_anatomia` desligada e a `sql/020` aplicada; desde 18/12 no deploy `ab14670e`, que corrige os dois defeitos achados na janela de teste de 17/12**; falta nova janela de teste, P-99; Onda 3: rodada 1 no ar com as flags desligadas; rodada 2 no ar no web, jobs ainda na imagem anterior)
+## 📍 Onde paramos — 2026-12-18 (atlas de anatomia: **v1 no ar desde 17/12, com a flag `atlas_anatomia` desligada e a `sql/020` aplicada; desde 18/12 no deploy `ab14670e`, que corrige os dois defeitos achados na janela de teste de 17/12**; falta nova janela de teste, P-99; Onda 3: rodada 1 no ar com as flags desligadas; rodada 2 no ar no web, jobs ainda na imagem anterior; **celular sem barra inferior (ADR-0030) feito e testado em 18/12, deploy registrado no CONCLUIDO**)
 
 **Últimos commits:** área na `main` (`SistemasTiAPM/area_associado`, ver [CONCLUIDO.md](CONCLUIDO.md));
 hub `8bb3c43` na `main` de `SistemasTiAPM/mcp_hub`. Ambos no GitHub.
@@ -40,7 +40,7 @@ demonstração". Fases 1, 2a e 2b implantadas; RDS com `sql/001`–`007`.
 - **mcp_hub:** P-75 (consulta por cursor), P-76 (`detalhes` no 404). P-74 fechada em 13/11 (sem ferramenta de status, por desenho).
 - **Negócio:** P-31 (confirmar os campos do endereço), P-32 (formato de telefone), P-10 e P-22; P-92 e P-96 (atlas: nomes e textos em rascunho, quem lê os erros apontados, limites do conteúdo).
 - **Jurídico:** P-91 (conteúdo CC BY-SA do atlas: nomes, textos da Wikipédia e tradução) e P-98 (prazo de guarda dos erros apontados no atlas), além de P-54.
-- **Agência:** P-93 (mockup do atlas, agora com ficha, trilha e item de menu).
+- **Agência:** P-93 (mockup do atlas, agora com ficha, trilha e item de menu). **P-101** (avisar que o celular ficou sem barra inferior, ADR-0030).
 
 **2026-12-17 — atlas de anatomia, v1 (ADR-0029).** Depois da medição de 16/12, o William decidiu a v1: qualidade antes
 de critério técnico, texto da Wikipédia em português com o que só existe em inglês traduzido, item no menu para
@@ -145,6 +145,7 @@ Cada onda começa com plano (`docs/PLANO-EXECUCAO.md`) e aprovação (CLAUDE.md 
 | P-13 | P2 | Wallet Apple/Google: conta developer, certificado de assinatura `.pkpass`, service account do Google Wallet. | TI | Fase 8 | aberta | 2026-10-16 |
 | P-38 | P2 | **Imagens e números dos mockups.** A área (e a página de entrada, hoje guardada sem rota) usam gradientes e formas em CSS no lugar das fotos, e só o número "95 anos". Falta a Comunicação/agência enviar, com direito de uso e em resolução de produção, a foto do hero da entrada (`0ebf4ef7.png`), o selo "95 anos" (`c2cd4d74.png`) e as fotos dos cards (Painel `0ebf4ef7.png`, avatares e capas do banco de imagens). Também falta aprovar com fonte, ou retirar, "+40 benefícios" e "60 regionais" (REQUISITOS LA-14). As imagens entram em `app/static/` (CSP `img-src 'self'`). Os arquivos já existem no pacote dos mockups (artifact `KvCeCEoD531nxQ1GyaVjMo`: logos oficiais, foto do hero aparentemente gerada por IA e fotos de banco); em 2026-10-20 o usuário optou por publicar sem eles até a confirmação do direito de uso. | Comunicação / agência | cutover | aberta | 2026-10-20 |
 | P-39 | P2 | **Mockups da agência no repositório.** Os 12 `*.dc.html` que definem o visual (ADR-0017) só existem colados na conversa de 2026-10-20, sem `support.js` e sem `assets/`. Pedir à agência o pacote completo e versionar em `docs/mockups/` (sem executar o `support.js`; só referência), para que as fases 3 a 8 sigam a mesma fonte. | Agência / Vitrine | Fase 3 (telas novas) | aberta | 2026-10-20 |
+| P-101 | P1 | **Celular sem barra inferior: avisar a agência e decidir o atalho da carteirinha.** Por decisão do William em 18/12 (ADR-0030, DIV-50), abaixo de 900 px a área deixou de ter a barra inferior da spec v2 §3.1 e do mockup; a navegação é só o menu lateral, aberto pelo botão do menu, que acompanha a rolagem. (1) Avisar a agência, para os próximos mockups de celular não contarem com a barra nem com a reserva de 150 px na base. (2) Decidir se a carteirinha ganha um atalho no cabeçalho do celular: a spec pede "carteirinha e busca a um toque de qualquer tela" e ela passou a dois toques (menu → Carteirinha digital), além do atalho da Início. (3) Depois de alguns dias de uso, dizer se o botão do menu flutuando sobre o conteúdo incomoda; a alternativa registrada na ADR é um cabeçalho compacto fixo. | William + agência | — | aberta | 2026-12-18 |
 
 ## Técnicas e operação
 

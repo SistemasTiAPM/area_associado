@@ -49,14 +49,13 @@ describe('Ajuda e atendimento (P14; RF-AJ-01..05)', () => {
   beforeEach(() => _reiniciarAnalytics());
   afterEach(() => vi.useRealTimers());
 
-  it('recurso indisponível: "em construção" sem chamar a API; item no rodapé do menu e fora da barra inferior', async () => {
+  it('recurso indisponível: "em construção" sem chamar a API; item no rodapé do menu', async () => {
     const { chamadas } = montarApp('/ajuda', fabricarSessao());
     expect(await screen.findByText(/está em construção/)).toBeInTheDocument();
     expect(chamadas.some((c) => c.url.startsWith('/api/v1/ajuda'))).toBe(false);
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
     const links = within(menu).getAllByRole('link').map((l) => l.textContent);
     expect(links.indexOf('Ajuda')).toBe(links.findIndex((t) => t?.includes('Meu perfil')) - 1);
-    expect(within(screen.getByRole('navigation', { name: 'Atalhos' })).queryByRole('link', { name: 'Ajuda' })).toBeNull();
   });
 
   it('carregando: FAQ e canais anunciam o carregamento', async () => {

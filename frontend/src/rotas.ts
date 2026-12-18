@@ -13,8 +13,6 @@ export interface Rota {
   /** Linha editorial sob o título no cabeçalho (texto do mockup da agência, ADR-0017). */
   chamada?: string;
   icone: NomeIcone;
-  /** Rótulo na bottom-nav mobile; ausente = não aparece lá. */
-  rotuloInferior?: string;
   /** Rota inteira some (menu e URL) com a flag desligada (RF-SH-11). */
   flag?: ChaveFlag;
   /**
@@ -27,7 +25,7 @@ export interface Rota {
   /** Separada visualmente na sidebar (spec: "Onboarding acadêmico"). */
   separada?: boolean;
   /**
-   * Fora do menu lateral e da barra inferior: a rota existe e abre pela URL, mas não é
+   * Fora do menu lateral: a rota existe e abre pela URL, mas não é
    * anunciada. Para prova de conceito (foi assim que o atlas de anatomia nasceu, ADR-0028).
    */
   foraDoMenu?: boolean;
@@ -41,12 +39,12 @@ export interface Rota {
 }
 
 export const ROTAS: readonly Rota[] = [
-  { id: 'home', caminho: '', titulo: 'Início', chamada: 'O que faz sentido para você hoje?', icone: 'inicio', rotuloInferior: 'Início' },
-  { id: 'ben', caminho: 'beneficios', titulo: 'Meus benefícios', chamada: 'Valor que acompanha sua vida dentro e fora do consultório.', icone: 'sacola', rotuloInferior: 'Benefícios', subRota: 'publica' },
-  { id: 'clube', caminho: 'clube', titulo: 'Clube de vantagens', chamada: 'Descontos e vantagens para usar toda semana.', icone: 'presente', rotuloInferior: 'Clube' },
-  { id: 'news', caminho: 'noticias', titulo: 'Notícias e ciência', chamada: 'Conhecimento que conversa com a sua prática.', icone: 'jornal', rotuloInferior: 'Notícias' },
-  // Atlas de anatomia (ADR-0029): no menu lateral, depois de "Notícias e ciência"; fora da barra
-  // inferior. A flag é a chave de abertura. A estrutura escolhida fica no fragmento da URL
+  { id: 'home', caminho: '', titulo: 'Início', chamada: 'O que faz sentido para você hoje?', icone: 'inicio' },
+  { id: 'ben', caminho: 'beneficios', titulo: 'Meus benefícios', chamada: 'Valor que acompanha sua vida dentro e fora do consultório.', icone: 'sacola', subRota: 'publica' },
+  { id: 'clube', caminho: 'clube', titulo: 'Clube de vantagens', chamada: 'Descontos e vantagens para usar toda semana.', icone: 'presente' },
+  { id: 'news', caminho: 'noticias', titulo: 'Notícias e ciência', chamada: 'Conhecimento que conversa com a sua prática.', icone: 'jornal' },
+  // Atlas de anatomia (ADR-0029): no menu lateral, depois de "Notícias e ciência". A flag é a
+  // chave de abertura. A estrutura escolhida fica no fragmento da URL
   // (`atlas/endereco.ts`), não no caminho: por isso não há `subRota`.
   {
     id: 'atlas',
@@ -60,10 +58,10 @@ export const ROTAS: readonly Rota[] = [
   { id: 'fatura', caminho: 'fatura', titulo: 'Meu valor', chamada: 'O valor que a sua associação devolve para você.', icone: 'recibo', flag: 'fatura_valor' },
   { id: 'com', caminho: 'comunidade', titulo: 'Comunidade', chamada: 'Sua comunidade profissional, com propósito.', icone: 'pessoas' },
   { id: 'evt', caminho: 'eventos', titulo: 'Congresso e eventos', chamada: 'Onde a profissão se encontra, aprende e avança junto.', icone: 'calendario', subRota: 'publica' },
-  { id: 'card', caminho: 'carteirinha', titulo: 'Carteirinha digital', chamada: 'Sua identificação APM, sempre no bolso.', icone: 'cartao', rotuloInferior: 'Carteirinha' },
+  { id: 'card', caminho: 'carteirinha', titulo: 'Carteirinha digital', chamada: 'Sua identificação APM, sempre no bolso.', icone: 'cartao' },
   { id: 'perfil', caminho: 'perfil', titulo: 'Meu perfil', chamada: 'Seus dados de contato e de cadastro na APM.', icone: 'usuario' },
   { id: 'solicitacoes', caminho: 'solicitacoes', titulo: 'Minhas solicitações', chamada: 'Acompanhe cada protocolo em um só lugar.', icone: 'caixa', subRota: 'pessoal', recurso: 'solicitacoes' },
-  // P14 (TI-22): no rodapé do menu, junto de "Meu perfil"; fora da barra inferior.
+  // P14 (TI-22): no rodapé do menu, junto de "Meu perfil".
   { id: 'ajuda', caminho: 'ajuda', titulo: 'Ajuda', chamada: 'Perguntas frequentes, canais da Central e pedidos comuns.', icone: 'ajuda', recurso: 'ajuda' },
   {
     id: 'onb',
@@ -75,8 +73,6 @@ export const ROTAS: readonly Rota[] = [
     separada: true,
   },
 ];
-
-export const ORDEM_INFERIOR: readonly string[] = ['home', 'ben', 'clube', 'news', 'card'];
 
 export const TITULO_NAO_ENCONTRADA = 'Página não encontrada';
 

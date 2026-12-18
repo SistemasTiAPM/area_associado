@@ -30,6 +30,40 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Celular sem barra inferior: a navegação é só o menu lateral (ADR-0030)
+
+Pedido do William em 18/12: no celular a área tinha a barra inferior (estilo aplicativo) e o menu lateral ao
+mesmo tempo; fica só o menu lateral. **Feito e testado; o deploy tem entrada própria.** Fast-path da Vitrine: só `frontend/src/{shell,styles,rotas.ts}`, testes e documentos; nada em
+`frontend/src/api/`, sessão, CSRF, dependências, backend, banco ou CSP.
+
+- **🎨 O que mudou (< 900 px):** `NavInferior.tsx` removido, com `rotuloInferior` e `ORDEM_INFERIOR` de
+  `rotas.ts` e o CSS `.nav-inferior*`. O botão do menu saiu do `Cabecalho` para o `AppShell` (`.menu-movel`,
+  44×44 px, `position: sticky` a 12 px do topo, fundo próprio em `tokens.css`): fica no canto onde o mockup o
+  desenha e acompanha a rolagem, porque o cabeçalho não é fixo (DIV-43) e ele passou a ser o único caminho até o
+  menu. Reservas da base: fim da página 150 → 96 px, botão da Central 92 → 16 px, toast 156 → 80 px,
+  `scroll-padding-bottom` 156 → 80 px. Acima de 900 px nada muda.
+- **Defeito achado e corrigido antes de fechar:** a primeira versão reservava o topo com `scroll-padding-top` no
+  documento; com a página rolada, abrir o menu levava a página ao topo (o foco ia para um elemento preso ao topo
+  da janela). Trocado por `scroll-margin-top` nos controles de `.conteudo`; o e2e passou a exigir `scrollY`
+  inalterado ao abrir e ao fechar o menu.
+- **Documentos:** ADR-0030 (nova); DIV-50 no levantamento (spec v2 §3.1 × área sem barra) e TI-60 anotada;
+  `REQUISITOS` (RF-SH-06 retirado, RF-SH-13, RF-SH-16, RNF-10, mapa de rotas); nota em `SPEC-minha-apm.md`;
+  `CLAUDE.md`; **P-101** aberta (avisar a agência, decidir o atalho da carteirinha, avaliar o botão flutuante).
+
+| Verificação | Resultado |
+|---|---|
+| `tsc -b`, ESLint | sem erro |
+| Vitest | 370 passaram (35 arquivos); `shell.test.tsx` confere: só as navegações "Menu principal" e "Menu principal (mobile)", nenhum `.nav-inferior`, botão do menu fora do `<header>` com `aria-controls="menu-mobile"` |
+| Build `area-associado-teste:build` | ok (`npm run check`, `atlas: 29 arquivos conferidos`, OpenAPI em dia) |
+| e2e completo (Playwright + axe, stub, 1440 / 768 / 390), flag `atlas_anatomia` ligada | 55 passaram, 14 pulados, nenhuma falha |
+| e2e completo, flag desligada | 52 passaram, 17 pulados, nenhuma falha |
+| e2e do shell no celular | botão 44×44 sem cobrir o título nem o chip do perfil; com a página rolada o botão fica a 12 px do topo; abrir e fechar o menu não altera a rolagem; navegação pelo drawer; foco nunca sob o botão do menu nem sob o da Central (WCAG 2.2, 2.4.11); alvos de 44 px no drawer; nenhuma `securitypolicyviolation` |
+
+- **Não conferido:** em aparelho real (só Chromium do Playwright em 390 px); o `position: sticky` e o
+  `env(safe-area-inset-top)` no Safari do iPhone ficam para depois do deploy.
+- **Consequências registradas na ADR-0030:** a carteirinha passa de um para dois toques no celular (a spec pede
+  um); o botão do menu cobre um círculo de 44 px do conteúdo ao rolar; diverge do mockup da agência.
+
 ## 2026-12-18 — Deploy `ab14670e`: correções da janela de teste do atlas no ar (fecha a P-100)
 
 A pedido do William. Dois commits enviados ao GitHub (`647512d..ab14670`): `6ea994a` (`fix(uso)`, teto de chaves

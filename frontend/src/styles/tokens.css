@@ -72,6 +72,9 @@
     0 12px 32px rgba(0, 30, 50, 0.08), 0 1px 2px rgba(0, 30, 50, 0.04);
   --vidro-escuro-fundo: rgba(255, 255, 255, 0.14);
   --vidro-escuro-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 0, 0, 0.14);
+  /* Botão do menu do celular: acompanha a rolagem e passa sobre o degradê e sobre os cards claros. */
+  --menu-movel-fundo: rgba(0, 65, 101, 0.88);
+  --menu-movel-sombra: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 6px 18px rgba(0, 30, 50, 0.22);
 
   /* ---- Gradientes do mockup ---- */
   --grad-cabecalho: radial-gradient(700px 260px at 85% -10%, rgba(65, 128, 145, 0.75), transparent 70%),

@@ -7,10 +7,11 @@ import { useSessao } from '../state/SessaoContext';
 import { FormularioSair } from './FormularioSair';
 
 /**
- * Trilho lateral (desktop) e drawer (mobile) — RF-SH-02 e RF-SH-05, no visual
+ * Trilho lateral (desktop) e drawer (mobile, a única navegação abaixo de 900 px: ADR-0030) —
+ * RF-SH-02 e RF-SH-05, no visual
  * do mockup (ADR-0017): pílula de vidro, ícone + nome, ativo em gradiente.
  * "Meu perfil" fica no rodapé, com o avatar, como no mockup; "Ajuda" (P14)
- * fica no rodapé logo acima dele (fora da barra inferior).
+ * fica no rodapé logo acima dele.
  */
 interface Props {
   rotuloNav: string;

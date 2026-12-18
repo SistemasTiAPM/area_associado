@@ -213,7 +213,7 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
     expect(simulacao.cenas).toHaveLength(0);
   });
 
-  it('flag ligada: entra no menu lateral, depois de "Notícias e ciência", e fica fora da barra inferior', async () => {
+  it('flag ligada: entra no menu lateral, depois de "Notícias e ciência"', async () => {
     await abrirAtlas();
     expect(await screen.findByRole('heading', { level: 1, name: 'Atlas de anatomia' })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
@@ -221,7 +221,6 @@ describe('Atlas de anatomia (ADR-0028, ADR-0029)', () => {
       .getAllByRole('link')
       .map((link) => link.textContent?.trim());
     expect(itens.indexOf('Atlas de anatomia')).toBe(itens.indexOf('Notícias e ciência') + 1);
-    expect(within(screen.getByRole('navigation', { name: 'Atalhos' })).queryByRole('link', { name: /Atlas/ })).toBeNull();
   });
 
   it('carregando: anuncia o estado enquanto o manifesto não chega', async () => {

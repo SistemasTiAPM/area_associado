@@ -112,6 +112,11 @@ A aplicação é um SPA com shell fixo (sidebar + header sticky) e nove rotas re
 
 **Shell mobile (< 900 px)**
 
+> **Revisto em 2026-12-18 pela ADR-0030.** A área não tem barra inferior: no celular a navegação é
+> só o drawer, aberto pelo botão do menu, que acompanha a rolagem. As linhas "Bottom-nav" e
+> "Conteúdo" da tabela abaixo, a coluna "Bottom-nav" do mapa de rotas e os critérios de aceite que
+> citam o bottom-nav ficam como registro do protótipo (DIV-50 do levantamento).
+
 | Região | Especificação |
 | --- | --- |
 | Header | Padding `10px 16px`; botão hambúrguer 44×44 (fundo `--gray-100`, raio 12) à esquerda do h1; busca vai para a última posição (`order:9`) ocupando a linha inteira |

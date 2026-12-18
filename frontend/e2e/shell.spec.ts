@@ -56,7 +56,7 @@ test('Acadêmico vê o Onboarding acadêmico', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Onboarding acadêmico' })).toBeVisible();
 });
 
-test('navegação pelo menu (desktop) ou drawer + bottom-nav (mobile)', async ({ page }, info) => {
+test('navegação pelo menu lateral (desktop) ou pelo drawer (mobile), sem barra inferior', async ({ page }, info) => {
   await entrar(page);
   if (info.project.name === 'desktop-1440') {
     const sidebar = page.getByRole('navigation', { name: 'Menu principal', exact: true });
@@ -65,19 +65,55 @@ test('navegação pelo menu (desktop) ou drawer + bottom-nav (mobile)', async ({
     await sidebar.getByRole('link', { name: 'Comunidade' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Comunidade' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeHidden();
-    await expect(page.getByRole('navigation', { name: 'Atalhos' })).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Atalhos' })).toHaveCount(0);
   } else {
+    // ADR-0030: no celular a navegação é só o menu lateral (drawer); não há barra inferior.
     await expect(page.locator('aside.sidebar')).toBeHidden();
-    const abas = page.getByRole('navigation', { name: 'Atalhos' });
-    await expect(abas.getByRole('link')).toHaveCount(5);
-    await abas.getByRole('link', { name: 'Clube' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Clube de vantagens' })).toBeVisible();
-    await expect(abas.getByRole('link', { name: 'Clube' })).toHaveAttribute('aria-current', 'page');
-
+    await expect(page.getByRole('navigation', { name: 'Atalhos' })).toHaveCount(0);
+    await expect(page.locator('.nav-inferior')).toHaveCount(0);
     const hamburguer = page.getByRole('button', { name: 'Abrir menu' });
-    await hamburguer.click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
+
+    // No início da página o botão fica no canto do cabeçalho, sem cobrir o chip do perfil nem o título.
+    const noTopo = await hamburguer.boundingBox();
+    const perfil = await page.locator('.topo__perfil').boundingBox();
+    const titulo = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(noTopo?.width).toBe(44);
+    expect(noTopo?.height).toBe(44);
+    expect((noTopo?.x ?? 0) + 44).toBeLessThanOrEqual(perfil?.x ?? 0);
+    expect((noTopo?.y ?? 0) + 44).toBeLessThanOrEqual(titulo?.y ?? 0);
+    await page.screenshot({ path: info.outputPath('celular-topo.png') });
+
+    // O cabeçalho não é fixo: o botão acompanha a rolagem e continua abrindo o menu no fim da página.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    const rolado = await hamburguer.boundingBox();
+    expect(rolado?.y).toBeCloseTo(12, 0);
+    await page.screenshot({ path: info.outputPath('celular-rolado.png') });
+    // Abrir e fechar o menu não mexe na rolagem: quem só consultou o menu continua onde estava.
+    const assentar = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'));
+    const rolagem = await page.evaluate(() => window.scrollY);
+    await hamburguer.click();
     await expect(drawer).toBeVisible();
+    await assentar();
+    expect(await page.evaluate(() => window.scrollY)).toBe(rolagem);
+    await page.screenshot({ path: info.outputPath('celular-menu.png') });
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(hamburguer).toBeFocused();
+    await assentar();
+    expect(await page.evaluate(() => window.scrollY)).toBe(rolagem);
+    await hamburguer.click();
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('link', { name: 'Clube de vantagens' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1, name: 'Clube de vantagens' })).toBeVisible();
+    // Trocar de rota volta ao topo, com o botão de novo no canto do cabeçalho.
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+    await hamburguer.click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('link', { name: 'Clube de vantagens' })).toHaveAttribute('aria-current', 'page');
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
     await expect(hamburguer).toBeFocused();
@@ -102,16 +138,18 @@ test('acessibilidade (axe, WCAG 2.2 AA) sem violações em todas as rotas, inclu
   }
 });
 
-test('mobile: Tab chega ao último controle do conteúdo sem ficar sob a barra inferior (WCAG 2.2 2.4.11)', async ({ page }, info) => {
-  test.skip(!ehMobile(info.project.name), 'barra inferior só existe abaixo de 900 px');
+test('mobile: Tab chega ao último controle do conteúdo sem ficar sob o botão do menu nem sob o da Central (WCAG 2.2 2.4.11)', async ({ page }, info) => {
+  test.skip(!ehMobile(info.project.name), 'os dois botões só ficam sobre a página abaixo de 900 px');
   await entrar(page, 'Efetivo', '/area/perfil');
   await expect(page.getByText(/Carregando/)).toHaveCount(0);
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'));
-  const barra = await page.getByRole('navigation', { name: 'Atalhos' }).boundingBox();
-  expect(barra).not.toBeNull();
+  const central = await page.getByRole('link', { name: /Central APM/ }).boundingBox();
+  expect(central).not.toBeNull();
+  const altoDoMenu = 12 + 44;
 
-  // Tab a partir do h1 até o foco sair do <main>; em cada passo o elemento focado
-  // precisa estar inteiro acima da barra inferior fixa (scroll-padding-bottom).
+  // Tab a partir do h1 até o foco sair do <main>; em cada passo o elemento focado precisa estar
+  // inteiro acima do botão fixo da Central e abaixo de onde o botão do menu para ao rolar
+  // (scroll-padding-top e scroll-padding-bottom).
   // Os controles do cabeçalho (busca, perfil) vêm antes do <main> na ordem do DOM: o laço
   // ignora o foco fora do conteúdo até entrar nele e só para quando sai depois de ter entrado.
   await page.getByRole('heading', { level: 1 }).focus();
@@ -131,8 +169,8 @@ test('mobile: Tab chega ao último controle do conteúdo sem ficar sob a barra i
     }
     entrou = true;
     dentro += 1;
-    expect(foco.bottom, `${foco.tag} "${foco.texto}" ficou sob a barra inferior`).toBeLessThanOrEqual((barra?.y ?? 0) + 1);
-    expect(foco.top).toBeGreaterThanOrEqual(0);
+    expect(foco.bottom, `${foco.tag} "${foco.texto}" ficou sob o botão da Central`).toBeLessThanOrEqual((central?.y ?? 0) + 1);
+    expect(foco.top, `${foco.tag} "${foco.texto}" ficou sob o botão do menu`).toBeGreaterThanOrEqual(altoDoMenu - 1);
   }
   expect(dentro, 'o Tab precisa percorrer controles dentro do conteúdo').toBeGreaterThan(3);
 });
@@ -148,9 +186,9 @@ test('reflow em celular: nenhuma rota rola na horizontal, nem com o drawer abert
   await page.getByRole('button', { name: 'Abrir menu' }).click();
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
   await semRolagemHorizontal(page);
-  // Alvos mínimos de 44 px nos controles da barra inferior e nos botões (spec v2 §14).
-  for (const aba of await page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link').all()) {
-    const caixa = await aba.boundingBox();
+  // Alvos mínimos de 44 px nos itens do menu (spec v2 §14).
+  for (const item of await page.getByRole('dialog', { name: 'Menu' }).getByRole('link').all()) {
+    const caixa = await item.boundingBox();
     expect(caixa?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
 });

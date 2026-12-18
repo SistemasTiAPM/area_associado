@@ -1,10 +1,8 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import { ConteudoAvatar } from '../components/Avatar';
-import { Icon } from '../components/Icon';
 import { useSessao } from '../state/SessaoContext';
 import { CampoBusca } from './CampoBusca';
-import { ID_DRAWER } from './Drawer';
 
 interface Props {
   titulo: string;
@@ -12,8 +10,6 @@ interface Props {
   chamada?: string | undefined;
   /** Na Início, o sobretítulo é a data de hoje (como no mockup). */
   inicio: boolean;
-  drawerAberto: boolean;
-  aoAbrirMenu: () => void;
 }
 
 const FORMATO_DATA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -22,10 +18,11 @@ const FORMATO_DATA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'n
  * Cabeçalho do mockup (ADR-0017): bloco em degradê navy que se dissolve sobre o
  * conteúdo, sobretítulo + título + chamada, busca e chip do perfil. O h1 é
  * sempre o título da rota e recebe o foco na troca de rota (RF-SH-03).
- * Sem sino de notificações: não há fonte de dados (regra 19).
+ * Sem sino de notificações: não há fonte de dados (regra 19). O botão do menu do celular fica no
+ * `AppShell`, fora deste bloco, para acompanhar a rolagem (ADR-0030).
  */
 export const Cabecalho = forwardRef<HTMLHeadingElement, Props>(function Cabecalho(
-  { titulo, chamada, inicio, drawerAberto, aoAbrirMenu },
+  { titulo, chamada, inicio },
   refTitulo,
 ) {
   const { sessao } = useSessao();
@@ -35,16 +32,6 @@ export const Cabecalho = forwardRef<HTMLHeadingElement, Props>(function Cabecalh
   return (
     <header className="topo">
       <div className="topo__interno">
-        <button
-          type="button"
-          className="topo__menu vidro--escuro"
-          aria-label="Abrir menu"
-          aria-expanded={drawerAberto}
-          aria-controls={ID_DRAWER}
-          onClick={aoAbrirMenu}
-        >
-          <Icon nome="menu" tamanho={20} />
-        </button>
         <div className="topo__titulos">
           <p className="topo__sobretitulo">{sobretitulo}</p>
           <h1 ref={refTitulo} className="topo__titulo" tabIndex={-1}>

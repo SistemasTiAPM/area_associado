@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { Icon } from '../components/Icon';
 import { registrarUso } from '../lib/analytics';
 import { TITULO_NAO_ENCONTRADA, caminhoParaAnalytics, resolverCaminho, rotaVisivel } from '../rotas';
 import { useSessao } from '../state/SessaoContext';
 import { BotaoWhatsapp } from './BotaoWhatsapp';
 import { Cabecalho } from './Cabecalho';
-import { Drawer } from './Drawer';
+import { Drawer, ID_DRAWER } from './Drawer';
 import { MenuLateral } from './MenuLateral';
-import { NavInferior } from './NavInferior';
 import { ContextoTituloPagina } from './TituloPagina';
 
 /**
@@ -17,6 +17,10 @@ import { ContextoTituloPagina } from './TituloPagina';
  * animação de entrada (RF-SH-10). Em sub-rota (`/beneficios/{slug}`), a página
  * pode informar o `h1` por `useDefinirTituloPagina`; o analytics recebe o
  * identificador truncado (catálogo) ou omitido (dado do associado).
+ *
+ * Abaixo de 900 px a navegação é só o menu lateral, aberto pelo botão do menu (ADR-0030: sem
+ * barra inferior). O botão fica fora do cabeçalho e acompanha a rolagem, porque o cabeçalho
+ * não é fixo e o botão é o único caminho até o menu.
  */
 export function AppShell() {
   const { sessao } = useSessao();
@@ -30,6 +34,7 @@ export function AppShell() {
   const rota = resolvido?.rota;
   const visivel = rota !== undefined && rotaVisivel(rota, sessao);
   const titulo = visivel ? (tituloPagina ?? rota.titulo) : TITULO_NAO_ENCONTRADA;
+  const abrirDrawer = useCallback(() => setDrawerAberto(true), []);
   const fecharDrawer = useCallback(() => setDrawerAberto(false), []);
 
   useEffect(() => {
@@ -67,14 +72,17 @@ export function AppShell() {
           <MenuLateral rotuloNav="Menu principal" />
         </aside>
         <div className="principal">
-          <Cabecalho
-            ref={refTitulo}
-            titulo={titulo}
-            chamada={visivel ? rota.chamada : undefined}
-            inicio={visivel && rota.id === 'home'}
-            drawerAberto={drawerAberto}
-            aoAbrirMenu={() => setDrawerAberto(true)}
-          />
+          <button
+            type="button"
+            className="menu-movel"
+            aria-label="Abrir menu"
+            aria-expanded={drawerAberto}
+            aria-controls={ID_DRAWER}
+            onClick={abrirDrawer}
+          >
+            <Icon nome="menu" tamanho={20} />
+          </button>
+          <Cabecalho ref={refTitulo} titulo={titulo} chamada={visivel ? rota.chamada : undefined} inicio={visivel && rota.id === 'home'} />
           <main id="conteudo" key={pathname} className="conteudo pagina-entrada" tabIndex={-1}>
             <ContextoTituloPagina.Provider value={setTituloPagina}>
               <Outlet />
@@ -83,7 +91,6 @@ export function AppShell() {
         </div>
       </div>
       <Drawer aberto={drawerAberto} aoFechar={fecharDrawer} />
-      <NavInferior />
       <BotaoWhatsapp />
     </>
   );

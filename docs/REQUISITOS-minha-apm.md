@@ -267,10 +267,10 @@ que a spec v2 altera em RFs da v0.1; o RF original fica como histórico e descri
 | `/area/onboarding` | P12 | Trilha de ativação | não | 4 (bloco na home) / 6 (completa) | deixa de ser rota inicial; conteúdo vira bloco 3 da home (RF-ON-12); rota fora do menu até a trilha completa |
 | — | — | Sair | item do "Mais" / sidebar | 1 ✅ | RF-AU-07 |
 
-Barra inferior (< 900 px): **Início, Benefícios, Carteirinha, Meu valor, Mais** (spec:§3.1);
-enquanto `fatura_valor` estiver desligada a barra tem **4 abas** (DEC-24) e "Mais" abre o drawer
-com Financeiro, Minhas solicitações, Clube, Eventos, Notícias e ciência, Perfil e privacidade,
-Ajuda e Sair. Rota sem página implementada **some do menu** no cutover (DEC-24; a tela
+**Sem barra inferior desde 18/12/2026 (ADR-0030, DIV-50):** abaixo de 900 px a navegação é só o
+menu lateral (drawer), com todos os itens na ordem do trilho; a coluna "Bottom-nav" da tabela
+acima fica como registro do que a spec v2 §3.1 pede (Início, Benefícios, Carteirinha, Meu valor,
+Mais) e não é implementada. Rota sem página implementada **some do menu** no cutover (DEC-24; a tela
 `EmConstrucao` é aceita só durante a construção, ADR-0017 §3). Reordenação do shell = TI-60.
 
 **Contrato de erro da API** (todas as rotas `/api/`): corpo `{"erro", "mensagem", "request_id",
@@ -297,7 +297,7 @@ memória por processo (`app/limites.py`). Sem Redis. Notação nos RFs: `[L:n/ja
 - **Descrição:** SPA com React Router; 11 rotas da tabela 3.0 em `/area/*`. `GET /area/{path:path}` serve `index.html` (`app/spa.py`) com `require_associado` e `Cache-Control: no-store`. Troca de rota rola para o topo. Rota desconhecida em `/area/*` → tela "não encontrada" dentro do shell. Rodapé "Rascunho de interface (wireframe navegável) · Comunicação Encantada para a APM · fotos e dados ilustrativos" **não** é implementado.
 - **Fonte:** — · **Endpoint:** `GET /area/{path}` (HTML) · **Evento:** `pagina_ver` (ui, `entidade=rota`) · **Flag:** rota `/area/fatura` sob `fatura_valor` · **Fase:** 1
 - **UI:** `<title>` = título da rota + " · Minha APM"; foco movido para o h1 na troca de rota (a11y).
-- **Aceite:** todas as rotas abrem pelo menu, pelo bottom-nav e por recarga (substitui o critério "rota persistida" da spec); nenhum uso de `localStorage`; voltar/avançar do navegador funcionam.
+- **Aceite:** todas as rotas abrem pelo menu (trilho no computador, drawer no celular; sem bottom-nav desde a ADR-0030) e por recarga (substitui o critério "rota persistida" da spec); nenhum uso de `localStorage`; voltar/avançar do navegador funcionam.
 
 **RF-SH-02 — Sidebar desktop**
 - **Descrição:** sidebar 248 px sticky, navy, logotipo "APM" + legenda, "Minha APM / área do associado", nav vertical na ordem do mapa de rotas (Início … Carteirinha), seguida de **Meu perfil** e **Minhas solicitações** (proposta), e por último "Onboarding acadêmico" separado (`margin-top:14px`, `#7fdcc4` inativo). Rodapé: bloco "Mensalidade Zero / patrocínio ativo · 2026" e botão "Sair" (RF-AU-07).
@@ -324,8 +324,9 @@ memória por processo (`app/limites.py`). Sem Redis. Notação nos RFs: `[L:n/ja
 - **UI:** `role="dialog"`, `aria-modal="true"`, foco preso, Esc fecha, foco devolvido ao hambúrguer; fecha ao navegar.
 - **Aceite:** em 390 px o hambúrguer abre o drawer com scrim; Esc e toque no scrim fecham; axe-core sem violações.
 
-**RF-SH-06 — Bottom-nav**
-- **Descrição:** < 900 px, fixo na base, 5 abas: Início, Benefícios, Clube, Notícias, Carteirinha; ícone 21 px + label; ativo `--green-600`, inativo `--ink-400`. Conteúdo com padding inferior 150 px; FAB em `bottom 84px`; toast em `bottom 140px`.
+**RF-SH-06 — Bottom-nav** — **retirado em 18/12/2026 (ADR-0030, DIV-50)**
+- **Vigente:** abaixo de 900 px não há barra inferior. A navegação é o drawer (RF-SH-05), aberto pelo botão do menu, de 44×44 px, que fica no canto superior esquerdo e acompanha a rolagem (`position: sticky`, a 12 px do topo); abrir e fechar o menu não altera a rolagem. Conteúdo com padding inferior 96 px; FAB a 16 px da base; toast a 80 px. e2e: sem navegação "Atalhos", botão visível com a página rolada, foco nunca sob o botão do menu nem sob o da Central.
+- **Descrição (histórico, não implementado):** < 900 px, fixo na base, 5 abas: Início, Benefícios, Clube, Notícias, Carteirinha; ícone 21 px + label; ativo `--green-600`, inativo `--ink-400`. Conteúdo com padding inferior 150 px; FAB em `bottom 84px`; toast em `bottom 140px`.
 - **Fonte:** — · **Endpoint:** — · **Evento:** — · **Flag:** — · **Fase:** 1
 - **UI:** `aria-current="page"` na aba ativa; alvos ≥ 44 px.
 - **Aceite:** critério da spec para 390 px (5 abas, busca em linha inteira, padding inferior).
@@ -367,7 +368,7 @@ memória por processo (`app/limites.py`). Sem Redis. Notação nos RFs: `[L:n/ja
 - **Aceite:** teste unitário de componente rejeita `javascript:`/`http:`; todos os `<a target=_blank>` têm `noopener`.
 
 **RF-SH-13 — Layout responsivo**
-- **Descrição:** breakpoints < 900 px (drawer + bottom-nav), ≥ 1100 px (pill no header), ≥ 1180 px (duas colunas, aside 300–330 px); conteúdo `max-width 1320px`, padding `28px 32px 40px` (desktop) e `18px 16px 150px` (mobile); grids da spec ("Grids").
+- **Descrição:** breakpoints < 900 px (drawer; sem bottom-nav, ADR-0030), ≥ 1100 px (pill no header), ≥ 1180 px (duas colunas, aside 300–330 px); conteúdo `max-width 1320px`, padding `28px 32px 40px` (desktop) e `12px 10px 96px` (mobile; a reserva de 150 px era da barra inferior, retirada pela ADR-0030); grids da spec ("Grids").
 - **Fonte:** — · **Endpoint:** — · **Evento:** — · **Flag:** — · **Fase:** 1
 - **UI:** tokens CSS da "Fundação visual"; nenhum hex solto em componente.
 - **Aceite:** sem rolagem horizontal de 390 a 1440 px (Playwright mede `scrollWidth`); critério de 1440 px da spec.
@@ -385,6 +386,7 @@ memória por processo (`app/limites.py`). Sem Redis. Notação nos RFs: `[L:n/ja
 - **Aceite:** `safe_next` continua recusando esquema, `//` e `\` mesmo com query; teste cobre `g=` inválido descartado e `utm_*` nunca persistido.
 
 **RF-SH-16 — Navegação v2 e aba "Mais"**
+- **Revisão de 18/12/2026 (ADR-0030):** a barra inferior e a aba "Mais" não existem; a ordem abaixo vale para o trilho e para o drawer, que leva todos os itens. O que este requisito diz sobre a barra (4 × 5 abas) fica sem efeito.
 - **Descrição:** sidebar e barra inferior seguem a ordem da spec (§3.1): Início, Benefícios, Carteirinha, Meu valor, **Mais** → Financeiro, Minhas solicitações, Clube de vantagens, Eventos, Notícias e ciência, Perfil e privacidade, Ajuda, Sair. "Mais" abre o drawer existente (RF-SH-05). Rota cuja página não existe some do menu (`rotaVisivel` por implementação); Comunidade e Trilha ficam fora do menu antes da fase. Com `fatura_valor` desligada a barra tem 4 abas (DEC-24).
 - **Fonte:** `GET /sessao` (flags) · **Endpoint:** — · **Evento:** `pagina_ver` · **Flag:** item "Meu valor" sob `fatura_valor`; "Financeiro" sob `erp_financeiro`; "Notificações" sob `notificacoes` · **Fase:** 3 (TI-60)
 - **UI:** visual do trilho em pílula e do drawer do mockup (ADR-0017) mantidos; marca no topo fixo da spec **não** é adotada (DIV-43).
@@ -1534,7 +1536,7 @@ expõe** por módulo, no namespace `/api/interno/v1`, autenticado por **token de
 | RNF-07 | Segurança · segredos e modos | Segredos (`HUB_CLIENT_SECRET`, `CARTEIRINHA_HMAC_KEY`, `SESSION_ENC_KEYS`, credencial RO do WordPress, credencial SMTP, OAuth2 do RD Station, token de serviço da API interna, VAPID se houver push) só em `Settings`/`.env`/Secrets Manager, com runbook de rotação (TI-12; `SESSION_ENC_KEYS` MultiFernet; rotação de `CARTEIRINHA_HMAC_KEY` regenera tokens); modos `AUTH_MODE`, `HUB_MODE`, `SMTP_MODE`, `WP_MODE`, `RD_MODE` = `stub` proibidos com `APP_ENV=production` (validador derruba o boot); `JOBS_APLICAR` em dry-run por padrão fora de produção. | testes de `config` |
 | RNF-08 | Banco | TLS verificado (regra 9); grants da seção 6 **por usuário** (`apm_area`, `apm_area_bo`, `apm_area_painel`); `scripts/db_check.py` falha com `UPDATE` fora da allowlist do usuário, tabela da allowlist sem o grant, qualquer `DELETE`/DDL ou partição ausente em `evento_uso`/`evento_log`; migrações `sql/008..022` com sha256 em `schema_migrations`, aplicadas pelo operador com snapshot manual antes (RNF-26). | `db_check.py` |
 | RNF-09 | Upload | RF-PE-05: magic bytes, 25 MP, EXIF transpose, sem metadados, processamento em memória e em threadpool, nada em disco além de `/tmp` tmpfs. | testes com arquivos maliciosos |
-| RNF-10 | Acessibilidade | **WCAG 2.2 AA** (spec:§14; v0.1: 2.1): contraste em todos os pares de cor (variantes `-texto`, P-22); foco visível e **não obscurecido** pela barra inferior, FAB ou toast (2.4.11; `scroll-padding-bottom`); alvos de toque ≥ 44 px (2.5.8; `.botao`, `.busca__limpar`); autenticação acessível (3.3.8: OTP colável — IdP); texto ampliável sem quebrar a tela (tokens tipográficos em `rem`, `ControleFonte` em 3 passos, persistência no perfil declarado — DEC-27); nenhum estado comunicado só por cor (selos sempre com texto); `aria-pressed` em chips e marcadores, `aria-live="polite"` no toast, `role="dialog"` com foco preso e Esc, navegação completa por teclado, leitor de tela; testes com associadas e associados de faixas etárias diferentes (P-45). Público: 58% dos efetivos têm 51 anos ou mais (spec:§3 item 10). | axe-core `wcag22aa` em **todas** as rotas no e2e (TI-63); teste de Tab até o rodapé; reflow 320 px |
+| RNF-10 | Acessibilidade | **WCAG 2.2 AA** (spec:§14; v0.1: 2.1): contraste em todos os pares de cor (variantes `-texto`, P-22); foco visível e **não obscurecido** pelo botão do menu do celular, FAB ou toast (2.4.11; `scroll-padding-bottom` e `scroll-margin-top`; a barra inferior saiu, ADR-0030); alvos de toque ≥ 44 px (2.5.8; `.botao`, `.busca__limpar`); autenticação acessível (3.3.8: OTP colável — IdP); texto ampliável sem quebrar a tela (tokens tipográficos em `rem`, `ControleFonte` em 3 passos, persistência no perfil declarado — DEC-27); nenhum estado comunicado só por cor (selos sempre com texto); `aria-pressed` em chips e marcadores, `aria-live="polite"` no toast, `role="dialog"` com foco preso e Esc, navegação completa por teclado, leitor de tela; testes com associadas e associados de faixas etárias diferentes (P-45). Público: 58% dos efetivos têm 51 anos ou mais (spec:§3 item 10). | axe-core `wcag22aa` em **todas** as rotas no e2e (TI-63); teste de Tab até o rodapé; reflow 320 px |
 | RNF-11 | Acessibilidade · métrica | Lighthouse acessibilidade ≥ 90 em `/area`, `/area/beneficios`, `/area/carteirinha` (e meta não bloqueante nas demais). | Lighthouse CI |
 | RNF-12 | Desempenho | **LCP < 2,5 s e INP < 200 ms no p75 do celular** (spec:§14; CLS < 0,1): orçamento no Lighthouse do e2e (`budget.json`, Moto G equivalente, 360 px), `React.lazy` por rota, bundle JS inicial ≤ 250 kB gzip, animação de entrada sem `opacity: 0` no elemento do LCP, `backdrop-filter` avaliado para INP; fontes Sora/JetBrains Mono self-hosted woff2 subset `font-display: swap`; ícones SVG inline; imagens `loading="lazy"` com proporção fixa; assets com hash `immutable`; API local p95 ≤ 300 ms, dependente de hub p95 ≤ 1,5 s (timeout 10 s). **RUM próprio** (`web-vitals` self-hosted → ações `vitais_web` e `erro_js` em `evento_uso`; indicador 14 da spec) — nenhum script de terceiro (ADR-0013, DIV-32). | `vite build --report`; Lighthouse CI com orçamento; views de `vitais_web` |
 | RNF-13 | Movimento | Tempos e easing da spec (RF-SH-10); desligados com `prefers-reduced-motion: reduce` e com `animations=false`. | E2E |
@@ -2366,7 +2368,7 @@ F2 = sem fase ainda).
 | RF-SH-03 | Estrutura · Shell desktop (Header) | `GET /sessao`, `GET /perfil/foto` | `associado_perfil` | — | 1 |
 | RF-SH-04 | Estrutura · Busca global | — | — | `busca_global` | 4/5 |
 | RF-SH-05 | Estrutura · Shell mobile (Drawer) | — | — | — | 1 |
-| RF-SH-06 | Estrutura · Shell mobile (Bottom-nav) | — | — | — | 1 |
+| RF-SH-06 | Estrutura · Shell mobile (Bottom-nav) — retirado (ADR-0030) | — | — | — | 1 |
 | RF-SH-07 | Componentes · Toast | — | — | — | 1 |
 | RF-SH-08 | Componentes · WhatsAppFab | `GET /sessao` | — | `central_whatsapp_abrir` | 1 |
 | RF-SH-09 | RNF · Observabilidade | todos | — | `erro_exibido` | 1 |

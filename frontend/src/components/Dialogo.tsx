@@ -27,9 +27,9 @@ interface Props {
  * com API; quem abre decide o conteúdo e as ações.
  *
  * Renderizado num portal em `document.body`, fora do `<main>`: o conteúdo cria
- * contexto de empilhamento próprio e, no celular, a barra inferior fixa cobria o
- * rodapé do modal e seus links continuavam clicáveis por cima dele (WCAG 2.2
- * 2.5.8, achado no e2e da Onda 2). Enquanto aberto, a raiz da SPA fica `inert`
+ * contexto de empilhamento próprio e, no celular, os elementos fixos do shell cobriam o
+ * rodapé do modal e continuavam clicáveis por cima dele (WCAG 2.2 2.5.8, achado no e2e da
+ * Onda 2 com a barra inferior que existia então). Enquanto aberto, a raiz da SPA fica `inert`
  * (fora da árvore de acessibilidade e de foco), como pede `aria-modal`.
  */
 export function Dialogo({ aberto, titulo, descricao, aoFechar, children, acoes, destrutivo = false, rotuloFechar = 'Fechar' }: Props) {
