@@ -292,6 +292,11 @@ CATALOGO: dict[str, Acao] = {
 }
 
 ACOES_UI: frozenset[str] = frozenset(nome for nome, a in CATALOGO.items() if "ui" in a.origens)
+# Teto de chaves de `detalhes` que `POST /api/v1/uso` aceita num evento. Sai do catálogo: a ação de UI
+# com mais chaves declaradas tem de caber inteira. Com um teto fixo (8) a rota recusava com 400, e com
+# ela o lote todo, a `atlas_medicao` da v1 do atlas, que leva até 10 (17/12/2026). O piso de 8 mantém o
+# contrato anterior; o que sobrevive continua decidido chave a chave por `_detalhes_tipados`.
+DETALHES_CHAVES_UI_MAX: int = max(8, *(len(CATALOGO[nome].detalhes) for nome in ACOES_UI))
 _PREFIXO_ATLAS = "atlas_"
 
 

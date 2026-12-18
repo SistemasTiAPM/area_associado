@@ -235,6 +235,54 @@ def test_uso_grava_com_identidade_da_sessao_e_sem_texto_livre(ctx):
     assert "termo" not in (linhas[1]["detalhes"] or "")
 
 
+def test_uso_aceita_a_acao_de_ui_com_todas_as_chaves_do_catalogo():
+    """O modelo da rota não pode ser mais estreito que o catálogo.
+
+    Em 17/12/2026 o teto fixo de 8 chaves em `detalhes` fazia a rota recusar com 400 (e, com o evento,
+    o lote inteiro) a `atlas_medicao` da v1 do atlas, que leva até 10. O teto agora sai do catálogo.
+    """
+    from app import uso
+    from app.api.v1.uso import EventoUi, LoteUso
+
+    maior = max(len(uso.CATALOGO[nome].detalhes) for nome in uso.ACOES_UI)
+    assert uso.DETALHES_CHAVES_UI_MAX >= maior >= 10
+    for nome in sorted(uso.ACOES_UI):
+        acao = uso.CATALOGO[nome]
+        evento = {"acao": nome, "entidade": sorted(acao.entidades)[0], "detalhes": {chave: 1 for chave in acao.detalhes}}
+        EventoUi.model_validate(evento)
+        LoteUso.model_validate({"eventos": [evento] * uso.LOTE_MAX})
+    # O teto continua existindo: um evento com mais chaves do que qualquer ação declara é recusado.
+    with pytest.raises(ValueError):
+        EventoUi.model_validate(
+            {"acao": "pagina_ver", "entidade": "rota", "detalhes": {f"k{i}": 1 for i in range(uso.DETALHES_CHAVES_UI_MAX + 1)}}
+        )
+
+
+def test_uso_grava_a_medicao_completa_do_atlas(ctx):
+    import json
+
+    c = ctx["c"]
+    entrar(c)
+    csrf = c.get("/api/v1/sessao").json()["csrf"]
+    medicao = {"classe": "celular", "webgl": "2", "nivel": "detalhado", "sistemas": 13, "ms_primeiro_quadro": 966,
+               "mb_baixados": 30, "triangulos_mil": 897, "acabamento": "fisico", "qps": 41, "perdas": 1}
+    eventos = [
+        {"acao": "atlas_sistema_alternar", "entidade": "rota", "entidade_id": "/area/atlas",
+         "detalhes": {"sistema": "musculos", "estado": "ligado"}},
+        {"acao": "atlas_medicao", "entidade": "rota", "entidade_id": "/area/atlas", "detalhes": medicao},
+    ]
+    r = c.post("/api/v1/uso", json={"eventos": eventos}, headers=_cabecalhos(csrf))
+    assert r.status_code == 202 and r.json() == {"gravados": 2, "descartados": 0}
+    gravada = next(linha for linha in ctx["gravados"] if linha["acao"] == "atlas_medicao")
+    assert json.loads(gravada["detalhes"]) == medicao and gravada["entidade_id"] == "/area/atlas"
+    # Chave a mais do que a maior ação declara: 400 sem gravar nada, como antes.
+    excesso = {**medicao, "estrutura": "FMA24475"}
+    r = c.post("/api/v1/uso", json={"eventos": [{"acao": "atlas_medicao", "entidade": "rota", "detalhes": excesso}]},
+               headers=_cabecalhos(csrf))
+    assert r.status_code == 400 and r.json()["erro"] == "entrada_invalida" and "FMA24475" not in r.text
+    assert len(ctx["gravados"]) == 2
+
+
 def test_uso_valida_corpo_sem_ecoar_valores(ctx):
     c = ctx["c"]
     entrar(c)

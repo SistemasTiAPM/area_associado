@@ -43,7 +43,11 @@ class EventoUi(BaseModel):
     acao: str = Field(min_length=1, max_length=48)
     entidade: str = Field(min_length=1, max_length=32)
     entidade_id: str | None = Field(None, max_length=64)
-    detalhes: dict[Annotated[str, StringConstraints(max_length=32)], ValorDetalhe] | None = Field(None, max_length=8)
+    # O teto de chaves acompanha o catálogo (`uso.DETALHES_CHAVES_UI_MAX`): um evento de UI com todas
+    # as chaves declaradas nunca é recusado aqui; chave fora do catálogo é descartada em `app/uso.py`.
+    detalhes: dict[Annotated[str, StringConstraints(max_length=32)], ValorDetalhe] | None = Field(
+        None, max_length=uso.DETALHES_CHAVES_UI_MAX
+    )
 
 
 class LoteUso(BaseModel):
