@@ -265,22 +265,26 @@ def test_uso_grava_a_medicao_completa_do_atlas(ctx):
     entrar(c)
     csrf = c.get("/api/v1/sessao").json()["csrf"]
     medicao = {"classe": "celular", "webgl": "2", "nivel": "detalhado", "sistemas": 13, "ms_primeiro_quadro": 966,
-               "mb_baixados": 30, "triangulos_mil": 897, "acabamento": "fisico", "qps": 41, "perdas": 1}
+               "mb_baixados": 30, "triangulos_mil": 897, "acabamento": "fisico", "qps": 41, "perdas": 1,
+               "corpo": "f"}
     eventos = [
         {"acao": "atlas_sistema_alternar", "entidade": "rota", "entidade_id": "/area/atlas",
-         "detalhes": {"sistema": "musculos", "estado": "ligado"}},
+         "detalhes": {"sistema": "musculos", "estado": "ligado", "corpo": "m"}},
+        {"acao": "atlas_corpo_trocar", "entidade": "rota", "entidade_id": "/area/atlas", "detalhes": {"corpo": "f"}},
         {"acao": "atlas_medicao", "entidade": "rota", "entidade_id": "/area/atlas", "detalhes": medicao},
     ]
     r = c.post("/api/v1/uso", json={"eventos": eventos}, headers=_cabecalhos(csrf))
-    assert r.status_code == 202 and r.json() == {"gravados": 2, "descartados": 0}
+    assert r.status_code == 202 and r.json() == {"gravados": 3, "descartados": 0}
     gravada = next(linha for linha in ctx["gravados"] if linha["acao"] == "atlas_medicao")
     assert json.loads(gravada["detalhes"]) == medicao and gravada["entidade_id"] == "/area/atlas"
+    troca = next(linha for linha in ctx["gravados"] if linha["acao"] == "atlas_corpo_trocar")
+    assert json.loads(troca["detalhes"]) == {"corpo": "f"} and troca["entidade_id"] == "/area/atlas"
     # Chave a mais do que a maior ação declara: 400 sem gravar nada, como antes.
     excesso = {**medicao, "estrutura": "FMA24475"}
     r = c.post("/api/v1/uso", json={"eventos": [{"acao": "atlas_medicao", "entidade": "rota", "detalhes": excesso}]},
                headers=_cabecalhos(csrf))
     assert r.status_code == 400 and r.json()["erro"] == "entrada_invalida" and "FMA24475" not in r.text
-    assert len(ctx["gravados"]) == 2
+    assert len(ctx["gravados"]) == 3
 
 
 def test_uso_valida_corpo_sem_ecoar_valores(ctx):

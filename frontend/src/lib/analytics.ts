@@ -39,7 +39,8 @@ export type AcaoUi =
   | 'atlas_medicao'
   | 'atlas_estrutura_ver'
   | 'atlas_buscar'
-  | 'atlas_sistema_alternar';
+  | 'atlas_sistema_alternar'
+  | 'atlas_corpo_trocar';
 
 /** Escalar, lista curta (ex.: `blocos`) ou sub-objeto raso (ex.: `campanha`). Nunca texto livre. */
 export type ValorDetalhe = string | number | string[] | Campanha;

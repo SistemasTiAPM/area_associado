@@ -1,16 +1,17 @@
-"""Atlas de anatomia — `/api/v1/atlas` (ADR-0029; `sql/020`).
+"""Atlas de anatomia — `/api/v1/atlas` (ADR-0029, ADR-0031; `sql/020`, `sql/021`).
 
 `POST /atlas/apontamentos` [C] [F:`atlas_anatomia`]: o associado aponta um erro
 numa estrutura do atlas (nome, texto, peça do modelo ou outro), com comentário
-opcional. É a única escrita do atlas: malhas, nomes e textos são arquivos
+opcional, no corpo em que ele estava (`corpo`: `m` masculino, o padrão, ou `f`
+feminino). É a única escrita do atlas: malhas, nomes e textos são arquivos
 estáticos.
 
 Ordem das dependências: sessão → CSRF → flag (404 `recurso_desligado`,
 regra 19) → vínculo com o CRM (`contexto`) → limite por minuto (memória, por
 processo: só contra rajada) → domínio em `run_in_threadpool`, que aplica o
 limite de NEGÓCIO por contagem no banco, na transação da gravação (ADR-0020):
-10 apontamentos por associado em 24 h e 1 por (estrutura, tipo) em 24 h →
-429 `limite_negocio`.
+10 apontamentos por associado em 24 h e 1 por (corpo, estrutura, tipo) em
+24 h → 429 `limite_negocio`.
 
 `evento_uso` sai depois do commit (regra 20) e leva só o `tipo`: o
 identificador da estrutura nunca vai para `evento_uso` nem para log.
@@ -46,14 +47,19 @@ MENSAGEM_ATLAS_DESLIGADO = "O atlas de anatomia ainda não está disponível por
 MENSAGEM_INDISPONIVEL = "O aviso de erro do atlas está sendo preparado. Tente de novo mais tarde."
 
 _ER_CHECK = 3819  # ER_CHECK_CONSTRAINT_VIOLATED (PyMySQL entrega como OperationalError)
+# Coluna `corpo` ausente = `sql/021` ainda não aplicada (PyMySQL entrega como OperationalError;
+# a tabela ausente, da `sql/020`, chega como ProgrammingError).
+_ER_COLUNA_AUSENTE = 1054  # ER_BAD_FIELD_ERROR
 
 
 class ApontamentoEntrada(BaseModel):
-    """Esquema fechado. `comentario` ausente, `null` ou só espaços = sem comentário."""
+    """Esquema fechado. `comentario` ausente, `null` ou só espaços = sem comentário.
+    `corpo` ausente = masculino (o cliente anterior ao corpo feminino não o envia)."""
 
     model_config = ConfigDict(extra="forbid")
 
     estrutura: Annotated[str, StringConstraints(pattern=atlas.RE_ESTRUTURA.pattern)]
+    corpo: Literal["m", "f"] = "m"
     tipo: Literal["nome", "texto", "modelo", "outro"]
     # Teto bruto generoso; o limite real (500 depois de aparar e normalizar) é do domínio.
     comentario: str | None = Field(None, max_length=2000)
@@ -90,7 +96,8 @@ async def apontar_erro_atlas(entrada: ApontamentoEntrada, request: Request,
     try:
         novo_id = await run_in_threadpool(
             atlas.apontar, contact_id=ctx.contact_id, sub_hash=sub_hash, estrutura=entrada.estrutura,
-            tipo=entrada.tipo, comentario=entrada.comentario, versao=entrada.versao, request_id=request_id)
+            corpo=entrada.corpo, tipo=entrada.tipo, comentario=entrada.comentario, versao=entrada.versao,
+            request_id=request_id)
     except atlas.ApontamentoInvalido as exc:
         raise ApiError(400, "entrada_invalida", detalhes=exc.detalhes) from exc
     except atlas.LimiteApontamentos as exc:
@@ -98,9 +105,13 @@ async def apontar_erro_atlas(entrada: ApontamentoEntrada, request: Request,
                        detalhes=[{"campo": "limite", "mensagem": exc.motivo}]) from exc
     except ProgrammingError as exc:
         # `sql/020` ainda não aplicada pelo operador: o resto do atlas segue no ar.
-        logger.error("atlas: erro de esquema (%s) — sql/020 aplicada?", type(exc).__name__)
+        logger.error("atlas: erro de esquema (%s) — sql/020 e sql/021 aplicadas?", type(exc).__name__)
         raise ApiError(503, "recurso_indisponivel", MENSAGEM_INDISPONIVEL) from exc
     except OperationalError as exc:
+        if _errno(exc) == _ER_COLUNA_AUSENTE:
+            # A `sql/021` ainda não foi aplicada pelo operador. Nada foi gravado.
+            logger.error("atlas: coluna ausente em atlas_apontamento — sql/021 aplicada?")
+            raise ApiError(503, "recurso_indisponivel", MENSAGEM_INDISPONIVEL) from exc
         if _errno(exc) == _ER_CHECK:
             # CHECK do banco recusou o que a validação deixou passar: bug, não indisponibilidade.
             logger.error("atlas: CHECK do banco recusou a escrita (validação divergente do schema)")
@@ -110,5 +121,5 @@ async def apontar_erro_atlas(entrada: ApontamentoEntrada, request: Request,
     # Depois do commit do negócio, em transação própria; nunca lança (regra 20).
     await run_in_threadpool(uso.registrar, "atlas_erro_apontar", "atlas_apontamento",
                             contact_id=ctx.contact_id, sub=ctx.associado.sub, request_id=request_id,
-                            detalhes={"tipo": entrada.tipo})
+                            detalhes={"tipo": entrada.tipo, "corpo": entrada.corpo})
     return {"id": novo_id}

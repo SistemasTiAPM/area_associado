@@ -173,6 +173,9 @@ _BLOCO = _enum(*BLOCOS_HOME)
 _DISPOSITIVO = _enum("mobile", "desktop", "pwa")
 _FORMA_PAGAMENTO = _enum("pdf", "linha_digitavel", "pix")
 _SISTEMA_ATLAS = _regex(_RE_SISTEMA_ATLAS)
+# Corpo do atlas (ADR-0031): `m` masculino, `f` feminino. Evento sem a chave é do masculino
+# (anterior ao corpo feminino).
+_CORPO_ATLAS = _enum("m", "f")
 
 
 @dataclass(frozen=True)
@@ -279,16 +282,23 @@ CATALOGO: dict[str, Acao] = {
                         nivel=_enum("leve", "detalhado"), webgl=_enum("2", "1", "ausente"),
                         sistemas=_int_ate(32), ms_primeiro_quadro=_int_ate(600_000),
                         qps=_int_ate(240), mb_baixados=_int_ate(512), triangulos_mil=_int_ate(20_000),
-                        acabamento=_enum("fisico", "simples"), perdas=_int_ate(9)),
+                        acabamento=_enum("fisico", "simples"), perdas=_int_ate(9), corpo=_CORPO_ATLAS),
     # Atlas v1 (ADR-0029). O que foi consultado NÃO é registrado: nenhuma destas ações leva o
     # identificador da estrutura nem o termo buscado — só o sistema (uma dúzia de valores),
     # o caminho até a ficha e contagens. `_validar` ainda recusa `entidade_id` que não seja a rota.
+    # Com o corpo feminino (ADR-0031) as ações levam também o corpo (`m`/`f`): o mesmo sistema
+    # existe nos dois, e sem o corpo não se sabe de qual é a medida.
     "atlas_estrutura_ver": _a("rota", "ui", sistema=_SISTEMA_ATLAS,
-                              origem=_enum("modelo", "busca", "lista", "trilha", "link")),
-    "atlas_buscar": _a("rota", "ui", resultados=_int_ate(64)),
-    "atlas_sistema_alternar": _a("rota", "ui", sistema=_SISTEMA_ATLAS, estado=_enum("ligado", "desligado")),
-    # Apontamento de erro gravado (`atlas_apontamento`, sql/020): só o tipo, sem `entidade_id`.
-    "atlas_erro_apontar": _a("atlas_apontamento", "servidor", tipo=_enum("nome", "texto", "modelo", "outro")),
+                              origem=_enum("modelo", "busca", "lista", "trilha", "link"), corpo=_CORPO_ATLAS),
+    "atlas_buscar": _a("rota", "ui", resultados=_int_ate(64), corpo=_CORPO_ATLAS),
+    "atlas_sistema_alternar": _a("rota", "ui", sistema=_SISTEMA_ATLAS, estado=_enum("ligado", "desligado"),
+                                 corpo=_CORPO_ATLAS),
+    # Troca de corpo no seletor do atlas: `corpo` é o corpo para o qual a pessoa foi.
+    "atlas_corpo_trocar": _a("rota", "ui", corpo=_CORPO_ATLAS),
+    # Apontamento de erro gravado (`atlas_apontamento`, sql/020 e sql/021): só o tipo e o corpo,
+    # sem `entidade_id`.
+    "atlas_erro_apontar": _a("atlas_apontamento", "servidor", tipo=_enum("nome", "texto", "modelo", "outro"),
+                             corpo=_CORPO_ATLAS),
 }
 
 ACOES_UI: frozenset[str] = frozenset(nome for nome, a in CATALOGO.items() if "ui" in a.origens)

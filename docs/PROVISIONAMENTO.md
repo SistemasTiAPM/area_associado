@@ -377,6 +377,36 @@ docker compose exec area-associado python -m scripts.db_check   # resultado : co
 Se o `sha256sum` mostrar outro valor, **não aplique**: o arquivo foi alterado depois deste registro.
 A lista de erros apontados é lida pelo operador com `scripts/atlas_apontamentos.sql` (`docs/ATLAS.md` §6).
 
+### 2.12 Atlas de anatomia, corpo feminino — `sql/021_atlas_apontamento_corpo` (2026-12-18, ADR-0031)
+
+Um único `ALTER TABLE atlas_apontamento`: entra a coluna `corpo` (`'m'` ou `'f'`, `NOT NULL DEFAULT 'm'`),
+`estrutura_id` passa de `VARCHAR(10)` a `VARCHAR(16)` e o CHECK do identificador passa a aceitar `FMA` + até
+7 dígitos ou `UBERON` + 7 dígitos (UBERON só no corpo `f`). **Nenhum GRANT**: a tabela continua só INSERT
+para a aplicação (fora de `TABELAS_COM_UPDATE`). Sem semente. **Não reaplicável**: a segunda execução falha
+inteira com o erro 3821 (`Check constraint 'ck_atlas_apontamento_estrutura' is not found`), sem alterar nada.
+Ensaiada em MySQL 8.4 descartável com `sql/000`–`021` em 18/12/2026 (suíte completa).
+
+**Ordem: aplicar antes do deploy do código da ADR-0031.** A aplicação anterior continua gravando sem
+conhecer a coluna (vale o `DEFAULT 'm'`). Com o código novo e sem a migração, "Apontar erro" responde 503
+`recurso_indisponivel`, o resto do atlas funciona e a exportação de dados do titular sai com `corpo = m`.
+
+```bash
+cd /home/ubuntu/area_associado
+M="mysql --defaults-extra-file=$HOME/.rds-admin.cnf --ssl-mode=REQUIRED area_associado"
+sha256sum sql/021_atlas_apontamento_corpo.sql   # 64965a9df15d34c741fd0a14ac7a935d8a1f25c39445a3786f40618da0b80886
+$M < sql/021_atlas_apontamento_corpo.sql && \
+$M -e "INSERT INTO schema_migrations (versao, arquivo, sha256) VALUES ('021','021_atlas_apontamento_corpo.sql','64965a9df15d34c741fd0a14ac7a935d8a1f25c39445a3786f40618da0b80886');" && \
+echo "OK 021"
+$M -e "SHOW COLUMNS FROM atlas_apontamento;"                                   # 10 colunas; estrutura_id varchar(16); corpo char(1), padrão m
+$M -N -e "SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema='area_associado' AND table_name='atlas_apontamento' AND constraint_type='CHECK' AND constraint_name IN ('ck_atlas_apontamento_estrutura_id','ck_atlas_apontamento_corpo','ck_atlas_apontamento_corpo_estrutura');"   # 3
+$M -e "SHOW GRANTS FOR 'apm_area'@'%';" | grep -c atlas_apontamento            # 0 (nenhuma concessão própria)
+docker compose exec area-associado python -m scripts.db_check   # resultado : conforme; migracoes … 021
+```
+
+Se o `sha256sum` mostrar outro valor, **não aplique**: o arquivo foi alterado depois deste registro. Se o
+`$M < sql/021…` falhar com o erro 3821, a migração já tinha sido aplicada: confira as colunas e registre o
+sha256 se ainda não estiver em `schema_migrations`.
+
 ## 3. Conferir
 
 ```bash

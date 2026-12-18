@@ -69,7 +69,7 @@
       },
       "ApontamentoEntrada": {
         "additionalProperties": false,
-        "description": "Esquema fechado. `comentario` ausente, `null` ou só espaços = sem comentário.",
+        "description": "Esquema fechado. `comentario` ausente, `null` ou só espaços = sem comentário.\n`corpo` ausente = masculino (o cliente anterior ao corpo feminino não o envia).",
         "properties": {
           "comentario": {
             "anyOf": [
@@ -83,8 +83,17 @@
             ],
             "title": "Comentario"
           },
+          "corpo": {
+            "default": "m",
+            "enum": [
+              "m",
+              "f"
+            ],
+            "title": "Corpo",
+            "type": "string"
+          },
           "estrutura": {
-            "pattern": "^FMA[0-9]{1,7}$",
+            "pattern": "^(?:FMA[0-9]{1,7}|UBERON[0-9]{7})$",
             "title": "Estrutura",
             "type": "string"
           },
@@ -1124,7 +1133,7 @@
                     }
                   ]
                 },
-                "maxProperties": 10,
+                "maxProperties": 11,
                 "propertyNames": {
                   "maxLength": 32
                 },

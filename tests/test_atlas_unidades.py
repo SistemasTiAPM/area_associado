@@ -1,4 +1,4 @@
-"""Atlas de anatomia v1 — apontamento de erro, unidades sem banco (ADR-0029; `sql/020`).
+"""Atlas de anatomia — apontamento de erro, unidades sem banco (ADR-0029, ADR-0031; `sql/020`, `sql/021`).
 
 Cobre: normalização do comentário, validação do domínio, a rota
 `POST /api/v1/atlas/apontamentos` (ordem sessão → CSRF → flag → limite; contrato
@@ -82,7 +82,8 @@ class _BancoFalso:
             recentes = [linha for linha in self.linhas
                         if linha["c"] == parametros["c"] and linha["agora"] > parametros["desde"]]
             repetidos = sum(1 for linha in recentes
-                            if linha["e"] == parametros["e"] and linha["t"] == parametros["t"])
+                            if (linha["corpo"], linha["e"], linha["t"]) == (
+                                parametros["corpo"], parametros["e"], parametros["t"]))
             contagem = SimpleNamespace(total=len(recentes), repetidos=repetidos)
             return SimpleNamespace(one=lambda: contagem)
         if sql is atlas._SQL_INSERIR:
@@ -110,6 +111,7 @@ def test_dominio_grava_depois_de_travar_o_associado_e_devolve_o_id(banco):
     assert banco.travas == [CID]  # ADR-0020: contagem e gravação com a linha do associado travada
     [linha] = banco.linhas
     assert linha["c"] == CID and linha["e"] == "FMA24474" and linha["t"] == "nome" and linha["versao"] == VERSAO
+    assert linha["corpo"] == "m"  # sem o corpo, vale o masculino (o cliente anterior ao feminino não o envia)
     assert linha["comentario"] == "Fêmur direito, não esquerdo." and linha["request_id"] == "b" * 16
     assert linha["sub_hash"] == "a" * 64 and isinstance(linha["agora"], datetime) and linha["agora"].tzinfo is None
 
@@ -120,6 +122,17 @@ def test_dominio_grava_depois_de_travar_o_associado_e_devolve_o_id(banco):
     ({"estrutura": "FMA12345678"}, "estrutura"),
     ({"estrutura": "FMA24474 OR 1=1"}, "estrutura"),
     ({"estrutura": None}, "estrutura"),
+    ({"estrutura": "UBERON0000995"}, "estrutura"),                    # UBERON só existe no corpo feminino
+    ({"estrutura": "UBERON0000995", "corpo": "m"}, "estrutura"),
+    ({"estrutura": "UBERON995", "corpo": "f"}, "estrutura"),          # UBERON tem 7 dígitos
+    ({"estrutura": "UBERON00009950", "corpo": "f"}, "estrutura"),
+    ({"estrutura": "uberon0000995", "corpo": "f"}, "estrutura"),
+    ({"estrutura": "UBERON0000995\n", "corpo": "f"}, "estrutura"),
+    ({"estrutura": "CL0000057", "corpo": "f"}, "estrutura"),
+    ({"corpo": "F"}, "corpo"),
+    ({"corpo": "x"}, "corpo"),
+    ({"corpo": ""}, "corpo"),
+    ({"corpo": None}, "corpo"),
     ({"tipo": "imagem"}, "tipo"),
     ({"versao": "0123456789ABCDEF"}, "versao"),
     ({"versao": "0123"}, "versao"),
@@ -164,6 +177,25 @@ def test_dominio_recusa_repeticao_da_mesma_estrutura_e_tipo_na_janela(banco):
     banco.linhas[0]["agora"] -= timedelta(hours=24, seconds=1)
     _apontar()
     assert len(banco.linhas) == 5
+
+
+def test_dominio_no_corpo_feminino_aceita_fma_e_uberon_e_conta_a_repeticao_por_corpo(banco):
+    assert atlas.CORPOS == ("m", "f")
+    # A mesma estrutura nos dois corpos são duas fichas: apontar numa não bloqueia a outra.
+    _apontar()
+    _apontar(corpo="f")
+    with pytest.raises(atlas.LimiteApontamentos) as erro:
+        _apontar(corpo="f", comentario="de novo")
+    assert erro.value.motivo == "repetido"
+    _apontar(corpo="f", estrutura="UBERON0000995", tipo="texto")
+    assert [(linha["corpo"], linha["e"], linha["t"]) for linha in banco.linhas] == [
+        ("m", "FMA24474", "nome"), ("f", "FMA24474", "nome"), ("f", "UBERON0000995", "texto")]
+    # O teto diário é do associado, somando os dois corpos.
+    for n in range(7):
+        _apontar(corpo="f" if n % 2 else "m", estrutura=f"FMA{3000 + n}")
+    with pytest.raises(atlas.LimiteApontamentos) as erro:
+        _apontar(corpo="f", estrutura="UBERON0002107")
+    assert erro.value.motivo == "diario" and len(banco.linhas) == 10
 
 
 # ------------------------------------------------------------------ rota
@@ -218,12 +250,31 @@ def test_rota_grava_responde_201_com_o_id_e_registra_uso_so_com_o_tipo(api):
     [evento] = estado.usos
     assert (evento["acao"], evento["entidade"], evento["entidade_id"], evento["origem"]) == (
         "atlas_erro_apontar", "atlas_apontamento", None, "servidor")
-    assert json.loads(evento["detalhes"]) == {"tipo": "texto"} and evento["contact_id"] == CID
+    assert json.loads(evento["detalhes"]) == {"tipo": "texto", "corpo": "m"} and evento["contact_id"] == CID
     assert "FMA" not in str(evento) and "fêmur" not in str(evento)
+    assert linha["corpo"] == "m"
     # Sem comentário (ausente, null ou só espaços) grava NULL.
     for n, extra in enumerate(({}, {"comentario": None}, {"comentario": "  \n "}), start=1):
         r = c.post(ROTA, json=_corpo(estrutura=f"FMA{n}", **extra))
         assert r.status_code == 201 and estado.banco.linhas[-1]["comentario"] is None, extra
+
+
+def test_rota_grava_o_corpo_feminino_com_identificador_uberon_ou_fma(api):
+    c, estado = api
+    r = c.post(ROTA, json=_corpo(estrutura="UBERON0000995", corpo="f", tipo="modelo"))
+    assert r.status_code == 201 and r.json() == {"id": 1}
+    assert c.post(ROTA, json=_corpo(corpo="f")).status_code == 201
+    # A mesma estrutura e o mesmo tipo no masculino são outro apontamento.
+    assert c.post(ROTA, json=_corpo()).status_code == 201
+    assert [(linha["corpo"], linha["e"], linha["t"]) for linha in estado.banco.linhas] == [
+        ("f", "UBERON0000995", "modelo"), ("f", "FMA24474", "nome"), ("m", "FMA24474", "nome")]
+    # evento_uso leva o tipo e o corpo; a estrutura continua fora (ADR-0029, ADR-0031).
+    assert [json.loads(evento["detalhes"]) for evento in estado.usos] == [
+        {"tipo": "modelo", "corpo": "f"}, {"tipo": "nome", "corpo": "f"}, {"tipo": "nome", "corpo": "m"}]
+    assert "UBERON" not in str(estado.usos) and "FMA" not in str(estado.usos)
+    # Repetição no mesmo corpo: 429.
+    r = c.post(ROTA, json=_corpo(estrutura="UBERON0000995", corpo="f", tipo="modelo"))
+    assert r.status_code == 429 and r.json()["detalhes"] == [{"campo": "limite", "mensagem": "repetido"}]
 
 
 def test_rota_com_flag_desligada_responde_404_sem_gravar(api):
@@ -265,6 +316,14 @@ def test_rota_sem_sessao_responde_401_e_sem_csrf_403_sem_gravar(api):
     (_corpo(estrutura="FMA12345678"), "estrutura"),
     (_corpo(estrutura="24474"), "estrutura"),
     (_corpo(estrutura="FMA24474\n"), "estrutura"),
+    (_corpo(estrutura="UBERON0000995"), "estrutura"),            # UBERON fora do corpo feminino
+    (_corpo(estrutura="UBERON0000995", corpo="m"), "estrutura"),
+    (_corpo(estrutura="UBERON995", corpo="f"), "estrutura"),
+    (_corpo(estrutura="UBERON0000995\n", corpo="f"), "estrutura"),
+    (_corpo(corpo="F"), "corpo"),                                 # corpo desconhecido
+    (_corpo(corpo="feminino"), "corpo"),
+    (_corpo(corpo=None), "corpo"),
+    (_corpo(corpo=1), "corpo"),
     (_corpo(tipo="imagem"), "tipo"),                             # tipo desconhecido
     (_corpo(tipo=None), "tipo"),
     (_corpo(comentario="x" * 501), "comentario"),                # comentário > 500
@@ -338,6 +397,10 @@ def test_rota_sem_a_migracao_ou_com_o_banco_fora_responde_503_sem_registrar_uso(
     estado.banco.falha = ProgrammingError("INSERT", {}, Exception(1146, "Table 'atlas_apontamento' doesn't exist"))
     r = c.post(ROTA, json=_corpo())
     assert r.status_code == 503 and r.json()["erro"] == "recurso_indisponivel"
+    # `sql/021` ainda não aplicada: a coluna `corpo` não existe (PyMySQL entrega como OperationalError).
+    estado.banco.falha = OperationalError("SELECT", {}, Exception(1054, "Unknown column 'corpo' in 'field list'"))
+    r = c.post(ROTA, json=_corpo(corpo="f"))
+    assert r.status_code == 503 and r.json()["erro"] == "recurso_indisponivel" and "corpo" not in r.text
     estado.banco.falha = OperationalError("SELECT", {}, Exception(2013, "Lost connection"))
     r = c.post(ROTA, json=_corpo())
     assert r.status_code == 503 and r.json()["erro"] == "fonte_indisponivel"
@@ -365,12 +428,15 @@ def test_rota_esta_no_contrato_openapi_e_so_aceita_post(api):
     entrada = esquema["components"]["schemas"]["ApontamentoEntrada"]
     assert entrada["additionalProperties"] is False
     assert set(entrada["required"]) == {"estrutura", "tipo", "versao"}
-    assert set(entrada["properties"]) == {"estrutura", "tipo", "comentario", "versao"}
+    assert set(entrada["properties"]) == {"estrutura", "corpo", "tipo", "comentario", "versao"}
+    assert entrada["properties"]["corpo"]["enum"] == ["m", "f"] and entrada["properties"]["corpo"]["default"] == "m"
+    assert entrada["properties"]["estrutura"]["pattern"] == atlas.RE_ESTRUTURA.pattern
 
 
 # ------------------------------------------------------- catálogo de uso
 def test_catalogo_de_uso_do_atlas_nunca_leva_a_estrutura_nem_o_termo():
-    assert {"atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar", "atlas_medicao"} <= uso.ACOES_UI
+    assert {"atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar", "atlas_medicao",
+            "atlas_corpo_trocar"} <= uso.ACOES_UI
     assert "atlas_erro_apontar" in uso.CATALOGO and "atlas_erro_apontar" not in uso.ACOES_UI
 
     rota, det = uso._validar(uso.Evento("atlas_estrutura_ver", "rota", "/area/atlas",
@@ -407,7 +473,8 @@ def test_catalogo_de_uso_do_atlas_nunca_leva_a_estrutura_nem_o_termo():
     assert json.loads(det) == {"sistema": "musculos"}
 
     # `entidade_id` das ações do atlas só pode ser a rota: a estrutura não entra por essa porta.
-    for acao in ("atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar", "atlas_medicao"):
+    for acao in ("atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar", "atlas_medicao",
+                 "atlas_corpo_trocar"):
         for entidade_id in ("FMA24474", "/area/atlas/FMA24474", "/area/atlas/fma24474", "/area/atlas/_",
                             "/area/atlas#e=FMA24474", "/area/perfil"):
             with pytest.raises(ValueError, match="entidade_id"):
@@ -421,6 +488,9 @@ def test_catalogo_de_uso_do_atlas_nunca_leva_a_estrutura_nem_o_termo():
     eid, det = uso._validar(uso.Evento("atlas_erro_apontar", "atlas_apontamento", None,
                                        {"tipo": "modelo", "estrutura": "FMA24474", "comentario": "x"}), "servidor")
     assert eid is None and json.loads(det) == {"tipo": "modelo"}
+    _, det = uso._validar(uso.Evento("atlas_erro_apontar", "atlas_apontamento", None,
+                                     {"tipo": "nome", "corpo": "f"}), "servidor")
+    assert json.loads(det) == {"tipo": "nome", "corpo": "f"}
     _, det = uso._validar(uso.Evento("atlas_erro_apontar", "atlas_apontamento", None, {"tipo": "imagem"}), "servidor")
     assert det is None
     with pytest.raises(ValueError, match="entidade_id"):
@@ -429,9 +499,35 @@ def test_catalogo_de_uso_do_atlas_nunca_leva_a_estrutura_nem_o_termo():
         uso._validar(uso.Evento("atlas_erro_apontar", "atlas_apontamento", None, {"tipo": "nome"}), "ui")
 
 
-def test_sistemas_do_pipeline_cabem_no_validador_de_sistema():
-    """O slug aceito em `evento_uso` precisa cobrir os sistemas que o pipeline gera."""
-    sistemas = json.loads((RAIZ / "ferramentas/atlas/sistemas.json").read_text(encoding="utf-8"))["sistemas"]
+def test_catalogo_de_uso_do_atlas_leva_o_corpo_e_so_m_ou_f():
+    """ADR-0031: o mesmo sistema existe nos dois corpos; o evento diz de qual é."""
+    casos = {
+        "atlas_estrutura_ver": {"sistema": "reprodutor", "origem": "lista"},
+        "atlas_buscar": {"resultados": 3},
+        "atlas_sistema_alternar": {"sistema": "mama", "estado": "ligado"},
+        "atlas_corpo_trocar": {},
+        "atlas_medicao": {"classe": "celular", "nivel": "leve"},
+    }
+    for acao, detalhes in casos.items():
+        for corpo in ("m", "f"):
+            _, det = uso._validar(uso.Evento(acao, "rota", "/area/atlas", {**detalhes, "corpo": corpo}), "ui")
+            assert json.loads(det) == {**detalhes, "corpo": corpo}, acao
+        # Valor fora do par cai sozinho; o resto do evento é mantido.
+        for invalido in ("F", "feminino", "x", "", 1, None, ["f"]):
+            _, det = uso._validar(uso.Evento(acao, "rota", "/area/atlas", {**detalhes, "corpo": invalido}), "ui")
+            assert (json.loads(det) if det else {}) == detalhes, (acao, invalido)
+    # A troca de corpo não leva mais nada: nem a estrutura que estava aberta, nem o sistema.
+    _, det = uso._validar(uso.Evento("atlas_corpo_trocar", "rota", "/area/atlas", {
+        "corpo": "f", "estrutura": "UBERON0000995", "sistema": "reprodutor", "de": "m"}), "ui")
+    assert json.loads(det) == {"corpo": "f"}
+    # O teto de chaves da rota de uso acompanha o catálogo (a medição é a maior: 11 chaves).
+    assert len(uso.CATALOGO["atlas_medicao"].detalhes) == 11 and uso.DETALHES_CHAVES_UI_MAX >= 11
+
+
+@pytest.mark.parametrize("arquivo", ["sistemas.json", "sistemas-feminino.json"])
+def test_sistemas_do_pipeline_cabem_no_validador_de_sistema(arquivo):
+    """O slug aceito em `evento_uso` precisa cobrir os sistemas que o pipeline gera, nos dois corpos."""
+    sistemas = json.loads((RAIZ / "ferramentas/atlas" / arquivo).read_text(encoding="utf-8"))["sistemas"]
     assert sistemas and all(uso._RE_SISTEMA_ATLAS.match(s["id"]) for s in sistemas), [s["id"] for s in sistemas]
 
 
@@ -451,16 +547,17 @@ class _Resultado:
 
 
 class _DbExportacao:
-    def __init__(self, apontamentos=(), erro: Exception | None = None) -> None:
+    def __init__(self, apontamentos=(), erro: Exception | None = None, erro_so_com: str | None = None) -> None:
         self.apontamentos = apontamentos
         self.erro = erro
+        self.erro_so_com = erro_so_com  # o erro só acontece na consulta que contém este trecho
         self.consultas: list[tuple[str, dict]] = []
         self.savepoints = 0
 
     def execute(self, sql, parametros=None):
         self.consultas.append((str(sql), dict(parametros or {})))
         if "atlas_apontamento" in str(sql):
-            if self.erro is not None:
+            if self.erro is not None and (self.erro_so_com is None or self.erro_so_com in str(sql)):
                 raise self.erro
             return _Resultado(self.apontamentos)
         return _Resultado([])
@@ -474,23 +571,24 @@ class _DbExportacao:
 def test_exportacao_do_titular_traz_os_apontamentos_do_atlas():
     assert "apontamentos_atlas" in titular.GRUPOS_EXPORTADOS
     linhas = [
-        SimpleNamespace(estrutura_id="FMA24474", tipo="nome", comentario="Lado trocado.", versao_conteudo=VERSAO,
-                        criado_em=datetime(2027, 1, 5, 12, 30, 0, 123456)),
-        SimpleNamespace(estrutura_id="FMA7088", tipo="modelo", comentario=None, versao_conteudo=VERSAO,
-                        criado_em=datetime(2027, 1, 4, 9, 0)),
+        SimpleNamespace(estrutura_id="FMA24474", corpo="m", tipo="nome", comentario="Lado trocado.",
+                        versao_conteudo=VERSAO, criado_em=datetime(2027, 1, 5, 12, 30, 0, 123456)),
+        SimpleNamespace(estrutura_id="UBERON0000995", corpo="f", tipo="modelo", comentario=None,
+                        versao_conteudo=VERSAO, criado_em=datetime(2027, 1, 4, 9, 0)),
     ]
     db = _DbExportacao(linhas)
     dados = titular._coletar(db, CID)
     assert set(titular.GRUPOS_EXPORTADOS) <= set(dados)
     assert dados["apontamentos_atlas"] == [
-        {"estrutura": "FMA24474", "tipo": "nome", "comentario": "Lado trocado.", "versao_conteudo": VERSAO,
-         "criado_em": "2027-01-05T12:30:00.123456Z"},
-        {"estrutura": "FMA7088", "tipo": "modelo", "comentario": None, "versao_conteudo": VERSAO,
-         "criado_em": "2027-01-04T09:00:00Z"},
+        {"estrutura": "FMA24474", "corpo": "m", "tipo": "nome", "comentario": "Lado trocado.",
+         "versao_conteudo": VERSAO, "criado_em": "2027-01-05T12:30:00.123456Z"},
+        {"estrutura": "UBERON0000995", "corpo": "f", "tipo": "modelo", "comentario": None,
+         "versao_conteudo": VERSAO, "criado_em": "2027-01-04T09:00:00Z"},
     ]
     # Só do próprio titular, por parâmetro; nada de contact_id ou sub_hash no arquivo.
     [(sql, parametros)] = [c for c in db.consultas if "atlas_apontamento" in c[0]]
     assert "WHERE contact_id = :c" in sql and parametros["c"] == CID and db.savepoints == 1
+    assert " corpo AS corpo" in sql
     assert CID not in str(dados) and "sub_hash" not in str(dados)
 
 
@@ -500,3 +598,24 @@ def test_exportacao_sem_a_sql_020_sai_sem_a_secao_e_outro_erro_propaga():
     outro = ProgrammingError("SELECT", {}, Exception(1064, "You have an error in your SQL syntax"))
     with pytest.raises(ProgrammingError):
         titular._coletar(_DbExportacao(erro=outro), CID)
+
+
+def test_exportacao_sem_a_sql_021_entrega_os_apontamentos_como_do_corpo_masculino():
+    """Sem a coluna `corpo` só existia o masculino: a consulta é refeita com o valor fixo."""
+    sem_coluna = OperationalError("SELECT", {}, Exception(1054, "Unknown column 'corpo' in 'field list'"))
+    linhas = [SimpleNamespace(estrutura_id="FMA24474", corpo="m", tipo="nome", comentario=None,
+                              versao_conteudo=VERSAO, criado_em=datetime(2027, 1, 5, 12, 30))]
+    db = _DbExportacao(linhas, erro=sem_coluna, erro_so_com="corpo AS corpo")
+    assert titular._coletar(db, CID)["apontamentos_atlas"] == [
+        {"estrutura": "FMA24474", "corpo": "m", "tipo": "nome", "comentario": None, "versao_conteudo": VERSAO,
+         "criado_em": "2027-01-05T12:30:00Z"}]
+    consultas = [sql for sql, _ in db.consultas if "atlas_apontamento" in sql]
+    assert len(consultas) == 2 and "'m' AS corpo" in consultas[1] and db.savepoints == 2
+    # Sem a coluna E sem a tabela não acontece (a 021 altera a tabela da 020), mas a tabela pode
+    # sumir entre as duas tentativas: continua saindo sem a seção.
+    ausente = ProgrammingError("SELECT", {}, Exception(1146, "Table 'atlas_apontamento' doesn't exist"))
+    assert titular._coletar(_DbExportacao(erro=ausente), CID)["apontamentos_atlas"] == []
+    # Outro erro operacional (conexão) propaga: a exportação não sai pela metade.
+    queda = OperationalError("SELECT", {}, Exception(2013, "Lost connection"))
+    with pytest.raises(OperationalError):
+        titular._coletar(_DbExportacao(erro=queda), CID)

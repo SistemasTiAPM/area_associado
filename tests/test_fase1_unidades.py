@@ -74,9 +74,11 @@ def test_catalogo_cobre_as_acoes_dos_requisitos_e_da_spec_v2():
     # + solicitacao_mensagem_enviar (conversa com a Central, ADR-0024)
     # + dados_exportar e exclusao_pedir (direitos do titular, ADR-0025)
     # + atlas_medicao (medição do atlas de anatomia, ADR-0028)
-    # + atlas_estrutura_ver, atlas_buscar, atlas_sistema_alternar e atlas_erro_apontar (atlas v1, ADR-0029).
-    assert len(uso.CATALOGO) == 60 and "solicitacao_mensagem_enviar" in uso.CATALOGO
-    assert {"atlas_medicao", "atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar"} <= uso.ACOES_UI
+    # + atlas_estrutura_ver, atlas_buscar, atlas_sistema_alternar e atlas_erro_apontar (atlas v1, ADR-0029)
+    # + atlas_corpo_trocar (corpo feminino do atlas, ADR-0031).
+    assert len(uso.CATALOGO) == 61 and "solicitacao_mensagem_enviar" in uso.CATALOGO
+    assert {"atlas_medicao", "atlas_estrutura_ver", "atlas_buscar", "atlas_sistema_alternar",
+            "atlas_corpo_trocar"} <= uso.ACOES_UI
     assert "atlas_erro_apontar" in set(uso.CATALOGO) - uso.ACOES_UI
     assert {"dados_exportar", "exclusao_pedir"} <= set(uso.CATALOGO) - uso.ACOES_UI
     assert "fatura_pdf_baixar" not in uso.CATALOGO and "fatura_segunda_via" in uso.CATALOGO

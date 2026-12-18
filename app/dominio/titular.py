@@ -28,7 +28,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import bindparam, text
-from sqlalchemy.exc import IntegrityError, ProgrammingError
+from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from . import limites_negocio
@@ -40,6 +40,7 @@ EXPORTACAO_INTERVALO = timedelta(days=7)
 FORMATO_EXPORTACAO = "minha-apm-dados/1"
 _ER_DUPLICADO = 1062
 _ER_TABELA_AUSENTE = 1146
+_ER_COLUNA_AUSENTE = 1054  # ER_BAD_FIELD_ERROR: chega como OperationalError no PyMySQL
 _ALFABETO_PROTOCOLO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 _TENTATIVAS_PROTOCOLO = 4
 
@@ -157,23 +158,44 @@ def _linhas(db: Session, sql: str, parametros: dict[str, Any]) -> list[Any]:
     return list(db.execute(text(sql), parametros).all())
 
 
-def _apontamentos_atlas(db: Session, contact_id: str) -> list[Any]:
-    """Erros que o titular apontou no atlas de anatomia (`sql/020`, ADR-0029).
+_SQL_APONTAMENTOS_ATLAS = (
+    "SELECT estrutura_id, {corpo} AS corpo, tipo, comentario, versao_conteudo, criado_em FROM atlas_apontamento "
+    "WHERE contact_id = :c ORDER BY criado_em DESC, id DESC LIMIT :n"
+)
 
-    A `sql/020` é aplicada pelo operador fora do deploy: sem a tabela não há
-    apontamento a entregar, e a exportação não pode falhar por isso. O
-    savepoint devolve a transação limpa; qualquer outro erro propaga."""
+
+def _apontamentos_atlas(db: Session, contact_id: str) -> list[Any]:
+    """Erros que o titular apontou no atlas de anatomia (`sql/020` e `sql/021`; ADR-0029, ADR-0031).
+
+    As duas migrações são aplicadas pelo operador fora do deploy, e a exportação
+    não pode falhar por isso:
+    - sem a tabela (`sql/020`) não há apontamento a entregar;
+    - sem a coluna `corpo` (`sql/021`) todo apontamento é do corpo masculino,
+      o único que existia: a consulta é refeita com o valor fixo.
+    Cada tentativa roda num savepoint, que devolve a transação limpa; qualquer
+    outro erro propaga."""
+    parametros = {"c": contact_id, "n": _MAX_LINHAS}
     try:
+        try:
+            with db.begin_nested():
+                return _linhas(db, _SQL_APONTAMENTOS_ATLAS.format(corpo="corpo"), parametros)
+        except OperationalError as exc:
+            if _errno(exc) != _ER_COLUNA_AUSENTE:
+                raise
+            logger.warning("titular: atlas_apontamento sem a coluna corpo (sql/021 não aplicada)")
         with db.begin_nested():
-            return _linhas(db,
-                "SELECT estrutura_id, tipo, comentario, versao_conteudo, criado_em FROM atlas_apontamento "
-                "WHERE contact_id = :c ORDER BY criado_em DESC, id DESC LIMIT :n", {"c": contact_id, "n": _MAX_LINHAS})
+            return _linhas(db, _SQL_APONTAMENTOS_ATLAS.format(corpo="'m'"), parametros)
     except ProgrammingError as exc:
-        args = getattr(getattr(exc, "orig", None), "args", ())
-        if not (args and args[0] == _ER_TABELA_AUSENTE):
+        if _errno(exc) != _ER_TABELA_AUSENTE:
             raise
         logger.warning("titular: atlas_apontamento ausente (sql/020 não aplicada); exportação sem a seção")
         return []
+
+
+def _errno(exc: Exception) -> int | None:
+    """Código do erro do MySQL dentro da exceção do SQLAlchemy (`orig.args[0]`)."""
+    args = getattr(getattr(exc, "orig", None), "args", ())
+    return args[0] if args and isinstance(args[0], int) else None
 
 
 def _coletar(db: Session, contact_id: str) -> dict[str, Any]:
@@ -266,7 +288,7 @@ def _coletar(db: Session, contact_id: str) -> dict[str, Any]:
             "protocolo": p.protocolo, "tipo": p.tipo, "status": p.status, "criado_em": _iso(p.criado_em),
             "concluido_em": _iso(p.concluido_em)} for p in pedidos],
         "apontamentos_atlas": [{
-            "estrutura": a.estrutura_id, "tipo": a.tipo, "comentario": a.comentario,
+            "estrutura": a.estrutura_id, "corpo": a.corpo, "tipo": a.tipo, "comentario": a.comentario,
             "versao_conteudo": a.versao_conteudo, "criado_em": _iso(a.criado_em)} for a in apontamentos],
         "uso": {
             "itens": [{"acao": u.acao, "entidade": u.entidade, "entidade_id": u.entidade_id, "origem": u.origem,
