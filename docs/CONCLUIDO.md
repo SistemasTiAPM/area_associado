@@ -30,6 +30,26 @@ escrita no CRM (P-05); mapear flows de `contact` antes de liberar a escrita (P-2
 
 ---
 
+## 2026-12-18 — Deploy `fbd2f7e1`: celular sem barra inferior no ar (ADR-0030)
+
+A pedido do William. Commit `fbd2f7e` (`feat(shell)`) enviado ao GitHub (`f4662d3..fbd2f7e`).
+
+- **📦 `scripts/deploy.sh`:** imagem `fbd2f7e1`, container `healthy`, smoke `db_check`, `check_oidc`, `csp_check`
+  e `/health` público ok. O build reaproveitou as camadas do build de conferência feito minutos antes sobre a
+  mesma árvore (Vitest 370, `atlas: 29 arquivos conferidos`). Anterior: `ab14670e` (rollback:
+  `scripts/deploy.sh --rollback`).
+- **Conferência:** `/health` 200, `/` 303, `/db-health` 403, `/area` sem sessão 303, manifesto do atlas 200. No
+  container em produção, o CSS servido não tem mais `.nav-inferior` e tem `.menu-movel`; o JavaScript não tem
+  mais a navegação "Atalhos". Nenhum erro no log depois da troca.
+- **Flag `atlas_anatomia`:** relida antes e depois do deploy, **`ligada = 1` desde 12:57 UTC de 18/12** (ligada
+  pelo operador; janela de teste da P-99). O deploy não a altera. Enquanto estiver ligada, o atlas está no menu de
+  todos; a abertura depende da P-91, então ela volta a `0` ao fim da janela.
+- **Atlas, de passagem:** com a flag ligada, a rota de uso gravou 4 `atlas_medicao` de um contato entre 12:58 e
+  13:52 UTC. É a primeira evidência em produção de que a correção de `6ea994a` funciona; a leitura dos números
+  fica para quando o William pedir (P-99).
+- **Não conferido:** o menu num celular real (Safari do iPhone e Chrome do Android).
+- **Não feito:** o serviço de jobs segue na imagem `13f92574`; `sql/018` segue pendente (P-90).
+
 ## 2026-12-18 — Celular sem barra inferior: a navegação é só o menu lateral (ADR-0030)
 
 Pedido do William em 18/12: no celular a área tinha a barra inferior (estilo aplicativo) e o menu lateral ao

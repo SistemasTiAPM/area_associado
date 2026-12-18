@@ -8,7 +8,7 @@ resolvido, ele **sai daqui e entra em [CONCLUIDO.md](CONCLUIDO.md)** com data e 
 - **Referências:** decisões em [docs/adr/](adr/), requisitos em [REQUISITOS-minha-apm.md](REQUISITOS-minha-apm.md),
   plano por fases em [REQUISITOS-minha-apm.md §12](REQUISITOS-minha-apm.md) e no roteiro abaixo.
 
-## 📍 Onde paramos — 2026-12-18 (atlas de anatomia: **v1 no ar desde 17/12, com a flag `atlas_anatomia` desligada e a `sql/020` aplicada; desde 18/12 no deploy `ab14670e`, que corrige os dois defeitos achados na janela de teste de 17/12**; falta nova janela de teste, P-99; Onda 3: rodada 1 no ar com as flags desligadas; rodada 2 no ar no web, jobs ainda na imagem anterior; **celular sem barra inferior (ADR-0030) feito e testado em 18/12, deploy registrado no CONCLUIDO**)
+## 📍 Onde paramos — 2026-12-18 (atlas de anatomia: **v1 no ar desde 17/12, com a flag `atlas_anatomia` desligada e a `sql/020` aplicada; desde 18/12 no deploy `ab14670e`, que corrige os dois defeitos achados na janela de teste de 17/12**; falta nova janela de teste, P-99; Onda 3: rodada 1 no ar com as flags desligadas; rodada 2 no ar no web, jobs ainda na imagem anterior; **celular sem barra inferior (ADR-0030) no ar desde 18/12, deploy `fbd2f7e1`; falta conferir num celular real e a P-101**)
 
 **Últimos commits:** área na `main` (`SistemasTiAPM/area_associado`, ver [CONCLUIDO.md](CONCLUIDO.md));
 hub `8bb3c43` na `main` de `SistemasTiAPM/mcp_hub`. Ambos no GitHub.
